@@ -1,0 +1,17 @@
+name: Gerar APK
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew app:assembleGenericDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tasks-apk
+          path: app/build/outputs/apk/generic/debug/*.apk
