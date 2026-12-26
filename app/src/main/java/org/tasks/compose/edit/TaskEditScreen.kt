@@ -92,6 +92,7 @@ import tasks.kmp.generated.resources.delete_task
 import tasks.kmp.generated.resources.menu_discard_changes
 import timber.log.Timber
 import java.util.Locale
+import androidx.compose.ui.platform.LocalResources
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
