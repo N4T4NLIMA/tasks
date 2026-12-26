@@ -22,6 +22,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -253,6 +256,9 @@ fun TaskEditScreen(
                                 }
                             },
                         )
+                        if (editViewModel.quickAddAvailable) {
+                            QuickAddPreview(editViewModel, viewState.task.title)
+                        }
                     }
 
                     TAG_DUE_DATE -> DueDateRow(
@@ -410,5 +416,39 @@ fun TaskEditScreenPreview() {
 //        TaskEditScreen(
 //
 //        )
+    }
+}
+
+/** Mostra o que será reconhecido ao salvar e permite manter o texto como foi digitado. */
+@Composable
+private fun QuickAddPreview(editViewModel: TaskEditViewModel, title: String?) {
+    val enabled = editViewModel.quickAddEnabled.collectAsStateWithLifecycle().value
+    val parsed = remember(title) { editViewModel.parseQuickAdd(title) }
+    if (parsed.tokens.isEmpty()) {
+        return
+    }
+    val summary = listOfNotNull(
+        parsed.date?.let { "${it.day}/${it.month.ordinal + 1}/${it.year}" },
+        parsed.time?.toString(),
+        parsed.rrule?.let { "↻" },
+        parsed.list?.let { "#$it" },
+        parsed.tags.takeIf { it.isNotEmpty() }?.joinToString(" ") { "*$it" },
+        parsed.priority?.let { "p${it.ordinal + 1}" },
+    ).joinToString(" · ")
+    Column(modifier = Modifier.padding(start = 56.dp, end = 16.dp)) {
+        if (enabled) {
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        TextButton(onClick = { editViewModel.quickAddEnabled.value = !enabled }) {
+            Text(
+                text = stringResource(
+                    if (enabled) R.string.quick_add_keep_text else R.string.quick_add_interpret
+                )
+            )
+        }
     }
 }

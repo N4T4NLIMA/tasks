@@ -84,6 +84,9 @@ import org.tasks.location.LocationService
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.Preferences
+import org.tasks.quickadd.Priority
+import org.tasks.quickadd.QuickAdd
+import org.tasks.quickadd.QuickAddParser
 import org.tasks.repeats.anchoredToDueDate
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -282,6 +285,73 @@ class TaskEditViewModel @Inject constructor(
             }
         }
 
+    /** Só vale para tarefas criadas em branco: textos compartilhados já chegam interpretados. */
+    val quickAddAvailable = task.isNew && task.title.isNullOrBlank()
+    val quickAddEnabled = MutableStateFlow(true)
+
+    private val quickAddParser = QuickAddParser(dayFirst = java.util.Locale.getDefault().country != "US")
+
+    private val quickAddLists: List<CaldavCalendar> =
+        if (quickAddAvailable) {
+            runBlocking { caldavDao.getCalendars() }.filterNot { it.readOnly() }
+        } else {
+            emptyList()
+        }
+
+    fun parseQuickAdd(title: String?): QuickAdd {
+        val now = java.time.LocalDateTime.now()
+        return quickAddParser.parse(
+            text = title.orEmpty(),
+            now = kotlinx.datetime.LocalDateTime(
+                now.year, now.monthValue, now.dayOfMonth, now.hour, now.minute,
+            ),
+            lists = quickAddLists.mapNotNull { it.name },
+        )
+    }
+
+    private suspend fun applyQuickAdd() {
+        val parsed = parseQuickAdd(_viewState.value.task.title)
+        if (parsed.tokens.isEmpty()) {
+            return
+        }
+        setTitle(parsed.title)
+        parsed.date?.let { date ->
+            val time = parsed.time
+            val millis = DateTime(
+                date.year, date.month.ordinal + 1, date.day, time?.hour ?: 12, time?.minute ?: 0,
+            ).millis
+            setDueDate(
+                if (time == null) millis else createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, millis)
+            )
+        }
+        parsed.rrule?.let { rrule ->
+            _viewState.update { it.copy(task = it.task.copy(recurrence = rrule)) }
+        }
+        parsed.priority?.let {
+            setPriority(
+                when (it) {
+                    Priority.HIGH -> Task.Priority.HIGH
+                    Priority.MEDIUM -> Task.Priority.MEDIUM
+                    Priority.LOW -> Task.Priority.LOW
+                    Priority.NONE -> Task.Priority.NONE
+                }
+            )
+        }
+        quickAddLists.firstOrNull { it.name == parsed.list }?.let { calendar ->
+            caldavDao.getAccountByUuid(calendar.account!!)?.let { account ->
+                setList(CaldavFilter(calendar = calendar, account = account))
+            }
+        }
+        if (parsed.tags.isNotEmpty()) {
+            val tags = parsed.tags.mapNotNull { name ->
+                tagDataDao.getTagByName(name)
+                    ?: tagDataDao.createDirty(TagData(name = name))
+                    ?: tagDataDao.getTagByName(name)
+            }
+            setTags(_viewState.value.tags + tags)
+        }
+    }
+
     fun hasChanges(): Boolean {
         val viewState = _viewState.value
         return originalState.value != viewState ||
@@ -316,6 +386,9 @@ class TaskEditViewModel @Inject constructor(
             return@withContext false
         }
         clear()
+        if (quickAddAvailable && quickAddEnabled.value) {
+            applyQuickAdd()
+        }
         val viewState = _viewState.value
         val isNew = viewState.isNew
         val original = if (isNew) null else task.copy()
