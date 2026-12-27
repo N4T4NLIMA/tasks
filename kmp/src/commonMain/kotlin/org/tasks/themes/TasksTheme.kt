@@ -5,7 +5,10 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -63,6 +66,7 @@ fun isDarkTheme(theme: Int): Boolean = when (theme) {
     else -> isSystemInDarkTheme()
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TasksTheme(
     theme: Int = BaseTheme.DEFAULT,
@@ -75,37 +79,36 @@ fun TasksTheme(
         seedColor = Color(seedColor),
         isDark = isDark,
     )
-    val colorScheme = when (theme) {
-        0 -> generated.copy(
-            surface = Color(0xFFF0F0F0),
-            background = Color.White,
-            surfaceContainerLowest = Color.White,
+    // superfícies tonais do Material 3, geradas a partir da cor escolhida
+    val tonal = if (isDark) {
+        generated.copy(
+            background = generated.surface,
+            surfaceContainerLowest = generated.surfaceContainer,
         )
+    } else {
+        generated.copy(
+            background = generated.surface,
+            surface = generated.surfaceContainer,
+        )
+    }
+    val colorScheme = when (theme) {
+        // preto puro
         1 -> generated.copy(
             background = Color.Black,
             surface = Color.Black,
             surfaceContainerLowest = Color(0xFF121212),
         )
-        2 -> generated.copy(
-            surface = Color(0xFF0F1416),
-            background = Color(0xFF0F1416),
-            surfaceContainerLowest = Color(0xFF1B2023),
-        )
+        // papel de parede
         3 -> generated.copy(
             background = Color.Transparent,
             surface = Color(0x99000000),
         )
-        else -> if (isDark) generated.copy(
-            surface = Color(0xFF0F1416),
-            background = Color(0xFF0F1416),
-            surfaceContainerLowest = Color(0xFF1B2023),
-        ) else generated.copy(
-            surface = Color(0xFFF0F0F0),
-            background = Color.White,
-            surfaceContainerLowest = Color.White,
-        )
+        else -> tonal
     }
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialExpressiveTheme(
+        colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+    ) {
         CompositionLocalProvider(
             LocalIsDarkTheme provides isDark,
             LocalThemeColor provides seedColor,

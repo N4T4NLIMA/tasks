@@ -233,6 +233,10 @@ data class Task @OptIn(ExperimentalSerializationApi::class) constructor(
         get() = getTransitory(TRANS_RANDOM) ?: 0L
         set(value) = putTransitory(TRANS_RANDOM, value)
 
+    fun removeTransitory(key: String) {
+        transitoryData?.remove(key)
+    }
+
     fun putTransitory(key: String, value: Any) {
         if (transitoryData == null) {
             transitoryData = HashMap()

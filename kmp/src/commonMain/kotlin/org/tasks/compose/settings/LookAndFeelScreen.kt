@@ -70,6 +70,9 @@ fun LookAndFeelScreen(
     onDefaultFilter: () -> Unit,
     onLanguage: () -> Unit,
     onTranslations: () -> Unit,
+    squareCheckboxTitle: String? = null,
+    squareCheckbox: Boolean = false,
+    onSquareCheckbox: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -138,6 +141,18 @@ fun LookAndFeelScreen(
                     summary = stringResource(Res.string.markdown_description),
                     checked = markdownEnabled,
                     onCheckedChange = onMarkdown,
+                )
+            }
+        }
+
+        if (squareCheckboxTitle != null) {
+            Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+            SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+                SwitchPreferenceRow(
+                    title = squareCheckboxTitle,
+                    checked = squareCheckbox,
+                    onCheckedChange = onSquareCheckbox,
                 )
             }
         }

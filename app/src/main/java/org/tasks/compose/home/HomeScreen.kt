@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.imePadding
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.compose.AndroidFragment
 import androidx.fragment.compose.rememberFragmentState
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.todoroo.astrid.activity.MainActivity
 import com.todoroo.astrid.activity.MainActivityViewModel
 import com.todoroo.astrid.activity.TaskListFragment
 import com.todoroo.astrid.activity.TaskListFragment.Companion.EXTRA_FILTER
@@ -94,6 +97,13 @@ fun HomeScreen(
         beforeAdd = { drawerState.close() },
     )
 
+    val activity = LocalActivity.current
+    val settingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        (activity as? MainActivity)?.restartActivity()
+    }
+
     TouchSlopMultiplier {
         ModalNavigationDrawer(
             drawerState = drawerState,
@@ -143,6 +153,11 @@ fun HomeScreen(
                                 }
                             },
                             searchButtonInset = searchButtonInset,
+                            searchOnTop = true,
+                            onSettingsClick = {
+                                scope.launch { drawerState.close() }
+                                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
+                            },
                         )
 
                         SystemBarScrim(

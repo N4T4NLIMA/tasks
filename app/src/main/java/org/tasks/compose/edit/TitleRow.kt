@@ -32,6 +32,7 @@ fun TitleRow(
     requestFocus: Boolean,
     multiline: Boolean,
     save: () -> Unit,
+    highlight: ((String) -> List<IntRange>)? = null,
 ) {
     TaskEditRow(
         icon = {
@@ -60,6 +61,7 @@ fun TitleRow(
                     requestFocus = requestFocus,
                     multiline = multiline,
                     onDone = save,
+                    highlight = highlight,
                 )
                 Spacer(modifier = Modifier.height(11.dp))
             }

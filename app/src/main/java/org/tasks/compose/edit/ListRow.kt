@@ -29,7 +29,7 @@ fun ListRow(
                 if (list != null) {
                     FilterChip(
                         filter = list,
-                        defaultIcon = TasksIcons.LIST,
+                        defaultIcon = TasksIcons.DEFAULT_LIST,
                         showText = true,
                         showIcon = true,
                         onClick = { onClick() },

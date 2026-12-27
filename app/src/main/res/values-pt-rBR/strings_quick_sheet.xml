@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qs_title_hint">Nome da tarefa, ex.: Pagar aluguel amanhã 18h p1 #Casa</string>
+    <string name="qs_description">Descrição</string>
+    <string name="qs_date">Data</string>
+    <string name="qs_time">Hora</string>
+    <string name="qs_repeat">Repetir</string>
+    <string name="qs_priority">Prioridade</string>
+    <string name="qs_tags">Etiqueta</string>
+    <string name="qs_reminder">Lembrete</string>
+    <string name="qs_location">Local</string>
+    <string name="qs_subtask">Subtarefa</string>
+    <string name="qs_more">Mais opções</string>
+    <string name="qs_today">Hoje</string>
+    <string name="qs_tomorrow">Amanhã</string>
+    <string name="qs_next_week">Próxima semana</string>
+    <string name="qs_pick">Escolher…</string>
+    <string name="qs_default">Padrão</string>
+    <string name="qs_daily">Todo dia</string>
+    <string name="qs_weekly">Toda semana</string>
+    <string name="qs_monthly">Todo mês</string>
+    <string name="qs_yearly">Todo ano</string>
+    <string name="qs_custom">Repetição personalizada</string>
+    <string name="qs_high">Alta</string>
+    <string name="qs_medium">Média</string>
+    <string name="qs_low">Baixa</string>
+    <string name="qs_none">Sem prioridade</string>
+    <string name="qs_list">Lista</string>
+    <string name="qs_save">Salvar tarefa</string>
+    <string name="qs_speak">Falar</string>
+</resources>

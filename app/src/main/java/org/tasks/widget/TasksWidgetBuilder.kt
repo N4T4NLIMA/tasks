@@ -38,6 +38,7 @@ import org.tasks.tasklist.SectionedDataSource
 import org.tasks.tasklist.headerColor
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.startOfDay
+import org.tasks.ui.CheckBoxProvider
 import org.tasks.ui.CheckBoxProvider.Companion.getCheckboxRes
 import timber.log.Timber
 import kotlin.math.max
@@ -169,7 +170,7 @@ internal class TasksWidgetBuilder(
                         hPad,
                         settings.vPad
                     )
-                    setImageViewResource(R.id.widget_complete_box, task.getCheckboxRes())
+                    setImageViewResource(R.id.widget_complete_box, task.getCheckboxRes(CheckBoxProvider.isSquare(context)))
                     setColorFilter(R.id.widget_complete_box, priorityColor(task.priority))
                     setOnClickFillInIntent(
                         R.id.widget_complete_box,

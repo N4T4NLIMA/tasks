@@ -194,14 +194,14 @@ fun TaskDefaultsScreen(
                 DefaultRow.LIST ->
                     PreferenceRow(
                         title = stringResource(Res.string.default_list),
-                        icon = TasksIcons.LIST,
+                        icon = TasksIcons.DEFAULT_LIST,
                         summary = defaultListName,
                         onClick = onDefaultList,
                     )
                 DefaultRow.TAGS ->
                     PreferenceRow(
                         title = stringResource(Res.string.default_tags),
-                        icon = TasksIcons.LABEL,
+                        icon = TasksIcons.DEFAULT_TAG,
                         summary = defaultTagsSummary,
                         onClick = onDefaultTags,
                     )

@@ -96,7 +96,7 @@ import tasks.kmp.generated.resources.user
 data class ListSettingsState(
     val name: String = "",
     val color: Int = 0,
-    val icon: String = TasksIcons.LIST,
+    val icon: String = TasksIcons.DEFAULT_LIST,
     val nameError: String? = null,
     val isLoading: Boolean = false,
     val snackbar: String? = null,
@@ -126,10 +126,10 @@ data class ListSettingsState(
 
     val hasChanges: Boolean
         get() {
-            val cal = calendar ?: return name.isNotBlank() || color != 0 || icon != TasksIcons.LIST
+            val cal = calendar ?: return name.isNotBlank() || color != 0 || icon != TasksIcons.DEFAULT_LIST
             return name.trim() != (cal.name ?: "") ||
                     color != cal.color ||
-                    icon != (cal.icon ?: TasksIcons.LIST)
+                    icon != (cal.icon ?: TasksIcons.DEFAULT_LIST)
         }
 
     val useEmailForSharing: Boolean

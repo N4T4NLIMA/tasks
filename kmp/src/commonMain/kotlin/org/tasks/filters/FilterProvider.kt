@@ -183,7 +183,7 @@ class FilterProvider @Inject constructor(
                         SubheaderType.PREFERENCE,
                         collapseTags.name,
                         if (showCreate && configuration.canCreateTags) REQUEST_NEW_TAGS else 0,
-                        icon = TasksIcons.LABEL,
+                        icon = TasksIcons.DEFAULT_TAG,
                         childCount = children.size,
                     )
                 )

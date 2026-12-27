@@ -43,7 +43,7 @@ open class TagSettingsViewModel(
         val tag: TagData = TagData(),
         val name: String = "",
         val color: Int = 0,
-        val icon: String = TasksIcons.LABEL,
+        val icon: String = TasksIcons.DEFAULT_TAG,
         val nameError: String? = null,
         val isLoading: Boolean = false,
         val showColorPicker: Boolean = false,
@@ -58,11 +58,11 @@ open class TagSettingsViewModel(
 
         val hasChanges: Boolean
             get() = if (isNew) {
-                name.isNotBlank() || color != 0 || icon != TasksIcons.LABEL
+                name.isNotBlank() || color != 0 || icon != TasksIcons.DEFAULT_TAG
             } else {
                 name.trim() != tag.name ||
                         color != (tag.color ?: 0) ||
-                        icon != (tag.icon ?: TasksIcons.LABEL)
+                        icon != (tag.icon ?: TasksIcons.DEFAULT_TAG)
             }
     }
 
@@ -71,7 +71,7 @@ open class TagSettingsViewModel(
             tag = tagData,
             name = tagData.name ?: "",
             color = tagData.color ?: 0,
-            icon = tagData.icon ?: TasksIcons.LABEL,
+            icon = tagData.icon ?: TasksIcons.DEFAULT_TAG,
             pickerColors = buildPickerColors(isDark),
             hasPro = purchaseState.purchasedThemes(),
             hasColorWheel = hasColorWheel,
@@ -173,7 +173,7 @@ open class TagSettingsViewModel(
         val isRename = TagData.normalize(name) != tag.normalizedName
         val nameChanged = name != tag.name
         val colorChanged = s.color != (tag.color ?: 0)
-        val iconChanged = s.icon != (tag.icon ?: TasksIcons.LABEL)
+        val iconChanged = s.icon != (tag.icon ?: TasksIcons.DEFAULT_TAG)
         val remoteId = tag.remoteId!!
         if (isRename) {
             val row = tagMetadataSync.renameTag(remoteId, name, s.color, s.icon, colorChanged, iconChanged, tag.order)

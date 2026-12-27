@@ -242,7 +242,7 @@ fun TasksAccountScreen(
                         PreferenceRow(
                             title = stringResource(Res.string.email_to_task_calendar),
                             summary = state.inboundCalendarName,
-                            icon = TasksIcons.LIST,
+                            icon = TasksIcons.DEFAULT_LIST,
                             onClick = { showCalendarDialog = true },
                         )
                     }
@@ -277,7 +277,7 @@ fun TasksAccountScreen(
                                     modifier = Modifier
                                         .padding(start = SettingsContentPadding)
                                         .size(SettingsIconSize),
-                                    label = shared.icon.iconOr(TasksIcons.LIST),
+                                    label = shared.icon.iconOr(TasksIcons.DEFAULT_LIST),
                                     tint = when (shared.color) {
                                         0 -> MaterialTheme.colorScheme.onSurface
                                         else -> Color(shared.color)

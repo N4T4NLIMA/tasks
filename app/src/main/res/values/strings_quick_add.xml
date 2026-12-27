@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="quick_add_keep_text">Keep text as typed</string>
-    <string name="quick_add_interpret">Recognize dates and tags</string>
+    <string name="quick_add_interpret">Recognize everything again</string>
 </resources>

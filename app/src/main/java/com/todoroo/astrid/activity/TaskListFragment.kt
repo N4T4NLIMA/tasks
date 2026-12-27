@@ -6,12 +6,22 @@
 package com.todoroo.astrid.activity
 
 import android.Manifest
+import org.tasks.time.startOfDay
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import org.tasks.compose.quickadd.QuickAddStore
+import org.tasks.compose.quickadd.QuickAddSheet
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
+import org.tasks.filters.TodayFilter
+import org.tasks.compose.home.NavDestination
+import org.tasks.compose.home.FloatingNavBar
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Parcelable
 import android.speech.RecognizerIntent
@@ -143,7 +153,6 @@ import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
-import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.ResourceResolver.getData
 import org.tasks.resources.getString
@@ -226,6 +235,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var windowInsets: PaddingValues? = null
     private var recyclerViewState: Parcelable? = null
     private var hasWritableList = true
+    /** Texto inicial da adição rápida; nulo quando ela está fechada. */
+    private var quickAddText by mutableStateOf<String?>(null)
     private val listPickerLauncher = registerForListPickerResult {
         val selected = taskAdapter.getSelected()
         lifecycleScope.launch {
@@ -233,10 +244,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         finishActionMode()
     }
-    private val settingsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        (activity as? MainActivity)?.restartActivity()
-    }
-
     private val sortRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -291,6 +298,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 startActionMode()
             }
             recyclerViewState = savedInstanceState.getParcelable(EXTRA_RECYCLER_STATE)
+            quickAddText = savedInstanceState.getString(EXTRA_QUICK_ADD)
         }
     }
 
@@ -304,6 +312,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         val state = recyclerViewState
             ?: binding.bodyStandard.recyclerView.layoutManager?.onSaveInstanceState()
         outState.putParcelable(EXTRA_RECYCLER_STATE, state)
+        outState.putString(EXTRA_QUICK_ADD, quickAddText)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -364,7 +373,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             left = startInset,
             right = endInset,
         )
-        binding.bottomAppBar.updatePadding(bottom = bottomInset)
+        binding.bottomBar.updatePadding(bottom = bottomInset)
         val scrimLayoutParams = binding.systemBarScrim.layoutParams
         scrimLayoutParams.height = bottomInset
         binding.systemBarScrim.layoutParams = scrimLayoutParams
@@ -383,8 +392,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             swipeRefreshLayout = bodyStandard.swipeLayout
             emptyRefreshLayout = bodyEmpty.swipeLayoutEmpty
             recyclerView = bodyStandard.recyclerView
-            fab.setOnClickListener { createNewTask() }
-            fab.isVisible = filter.isWritable
         }
         themeColor = if (filter.tint != 0) colorProvider.getThemeColor(filter.tint, true) else defaultThemeColor
         (filter as? AstridOrderingFilter)?.filterOverride = null
@@ -407,7 +414,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         val baseFooterHeight = resources.getDimensionPixelSize(R.dimen.task_list_footer_height)
         val additionalFabSpace = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
-            56f,
+            96f,
             resources.displayMetrics
         ).toInt()
         recyclerView.updatePadding(bottom = baseFooterHeight + additionalFabSpace)
@@ -455,29 +462,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         binding.toolbar.title = filter.title
         binding.toolbar.setTitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall)
         binding.toolbar.setTitleTextColor(themeColor.primaryColor)
-        binding.appbarlayout.addOnOffsetChangedListener { _, verticalOffset ->
-            if (verticalOffset == 0 && binding.bottomAppBar.isScrolledDown) {
-                binding.bottomAppBar.performShow()
-            }
-        }
-
         val typedValue = TypedValue()
         requireContext().theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true)
         val scrimColor = typedValue.data
         binding.systemBarScrim.setBackgroundColor((scrimColor and 0x00FFFFFF) or 0xCC000000.toInt()) // 80% opacity
-        with (binding.fab) {
-            backgroundTintList = ColorStateList.valueOf(themeColor.primaryColor)
-            imageTintList = ColorStateList.valueOf(themeColor.colorOnPrimary)
-        }
-        with (binding.bottomAppBar) {
-            setOnMenuItemClickListener(this@TaskListFragment)
-            setNavigationOnClickListener {
-                activity?.hideKeyboard()
-                onClickMenu()
-            }
-        }
+        setupBottomBar()
         setupToolbarMenu()
-        setupBottomAppBarMenu()
         bannerAdapter.content = {
             val context = LocalContext.current
             val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
@@ -687,7 +677,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private fun setupToolbarMenu() {
         val toolbar = binding.toolbar
         toolbar.setOnMenuItemClickListener(this)
-        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_settings_24px)
+        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_more_vert_24px)
         val menu = toolbar.menu
         menu.clear()
         toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
@@ -700,20 +690,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }?.let {
             toolbar.inflateMenu(it)
         }
-        if (isBoardSupported(requireContext())) {
-            val board = menu.findItem(R.id.menu_board).setVisible(true)
-            lifecycleScope.launch { board.title = getString(Res.string.board) }
-        }
-    }
-
-    private fun setupBottomAppBarMenu() {
-        val appBar = binding.bottomAppBar
-        val menu = appBar.menu
-        menu.clear()
         if (filter is PlaceFilter) {
-            appBar.inflateMenu(R.menu.menu_location_actions)
+            toolbar.inflateMenu(R.menu.menu_location_actions)
         }
-        appBar.inflateMenu(R.menu.menu_task_list_fragment_bottom)
+        toolbar.inflateMenu(R.menu.menu_task_list_fragment_bottom)
         val sortMenu = menu.findItem(R.id.menu_sort)
         if (!filter.supportsSorting()) {
             sortMenu.isEnabled = false
@@ -730,8 +710,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 expand.title = getString(Res.string.expand_subtasks)
             }
         }
-        menu.findItem(R.id.menu_voice_add).isVisible = device.voiceInputAvailable() && filter.isWritable
         menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable
+        menu.findItem(R.id.menu_reschedule_overdue).isVisible = filter.isWritable
+        if (isBoardSupported(requireContext())) {
+            val board = menu.findItem(R.id.menu_board).setVisible(true)
+            lifecycleScope.launch { board.title = getString(Res.string.board) }
+        }
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
@@ -749,36 +733,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 }
                 true
             }
-            R.id.menu_settings -> {
-                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
-                true
-            }
-            R.id.menu_search -> {
-                lifecycleScope.launch {
-                    parentFragmentManager.fragments
-                        .filterIsInstance<TaskEditFragment>()
-                        .firstOrNull()
-                        ?.save(remove = false)
-                    mainViewModel.setTask(null)
-                    mainViewModel.openSearch()
-                }
-                true
-            }
-            R.id.menu_voice_add -> {
-                safeStartActivityForResult(
-                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(
-                                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                            )
-                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                            putExtra(
-                                    RecognizerIntent.EXTRA_PROMPT,
-                                    getString(R.string.voice_create_prompt)
-                            )
-                        },
-                        VOICE_RECOGNITION_REQUEST_CODE
-                )
+            R.id.menu_reschedule_overdue -> {
+                rescheduleOverdue()
                 true
             }
             R.id.menu_sort -> {
@@ -885,11 +841,118 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
+    private fun setupBottomBar() {
+        binding.bottomBar.setContent {
+            TasksTheme(
+                theme = theme.themeBase.index,
+                primary = themeColor.primaryColor,
+            ) {
+                FloatingNavBar(
+                    selected = when (filter) {
+                        is MyTasksFilter -> NavDestination.TASKS
+                        is TodayFilter -> NavDestination.TODAY
+                        else -> null
+                    },
+                    showAdd = filter.isWritable,
+                    onTasks = {
+                        lifecycleScope.launch { mainViewModel.setFilter(MyTasksFilter.create()) }
+                    },
+                    onToday = {
+                        lifecycleScope.launch { mainViewModel.setFilter(TodayFilter.create()) }
+                    },
+                    onSearch = { openSearch() },
+                    onBrowse = {
+                        activity?.hideKeyboard()
+                        onClickMenu()
+                    },
+                    onAdd = { createNewTask() },
+                    onVoice = if (device.voiceInputAvailable()) {
+                        { startVoiceInput() }
+                    } else {
+                        null
+                    },
+                )
+                QuickAddHost()
+            }
+        }
+    }
+
+    @Composable
+    private fun QuickAddHost() {
+        val initial = quickAddText ?: return
+        val store = remember { QuickAddStore(taskCreator, caldavDao, tagDataDao) }
+        QuickAddSheet(
+            initialText = initial,
+            store = store,
+            voiceAvailable = device.voiceInputAvailable(),
+            currentListName = (filter as? CaldavFilter)?.title,
+            onDismiss = { quickAddText = null },
+            onSave = { draft ->
+                quickAddText = null
+                lifecycleScope.launch {
+                    shortcutManager.reportShortcutUsed(ShortcutManager.SHORTCUT_NEW_TASK)
+                    val task = store.save(draft, filter)
+                    firebase.addTask("fab")
+                    taskAdapter.onTaskCreated(task.uuid)
+                    loadTaskListContent()
+                }
+            },
+            onOpenEditor = { draft ->
+                quickAddText = null
+                lifecycleScope.launch {
+                    onTaskListItemClicked(store.unsaved(draft, filter))
+                    firebase.addTask("fab")
+                }
+            },
+        )
+    }
+
+    /** Abre o seletor de data do app para todas as tarefas atrasadas desta lista. */
+    fun rescheduleOverdue() {
+        lifecycleScope.launch {
+            val today = currentTimeMillis().startOfDay()
+            val overdue = withContext(Dispatchers.Default) {
+                taskDao.fetchTasks(listViewModel.queryPreferences(filter), filter)
+                    .map { it.task }
+                    .filter { it.dueDate in 1 until today && !it.isCompleted && !it.readOnly }
+            }
+            if (overdue.isNotEmpty()) {
+                newDateTimePicker(
+                    preferences.getBoolean(R.string.p_auto_dismiss_datetime_list_screen, false),
+                    *overdue.toTypedArray()
+                ).show(parentFragmentManager, FRAG_TAG_DATE_TIME_PICKER)
+            }
+        }
+    }
+
+    private fun openSearch() {
+        lifecycleScope.launch {
+            parentFragmentManager.fragments
+                .filterIsInstance<TaskEditFragment>()
+                .firstOrNull()
+                ?.save(remove = false)
+            mainViewModel.setTask(null)
+            mainViewModel.openSearch()
+        }
+    }
+
+    private fun startVoiceInput() {
+        safeStartActivityForResult(
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_create_prompt))
+            },
+            VOICE_RECOGNITION_REQUEST_CODE
+        )
+    }
+
     private fun createNewTask() = lifecycleScope.launch {
         if (hasWritableList) {
-            shortcutManager.reportShortcutUsed(ShortcutManager.SHORTCUT_NEW_TASK)
-            onTaskListItemClicked(addTask(""))
-            firebase.addTask("fab")
+            quickAddText = ""
         } else {
             Timber.e("createNewTask(): No writable list")
             val account = caldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
@@ -898,10 +961,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
             )
         }
-    }
-
-    private suspend fun addTask(title: String): Task {
-        return taskCreator.createWithValues(filter, title)
     }
 
     private fun setupRefresh(layout: SwipeRefreshLayout) {
@@ -930,7 +989,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
 
     private fun makeSnackbar(text: String): Snackbar? = activity?.let {
         Snackbar.make(binding.taskListCoordinator, text, 4000)
-                .setAnchorView(R.id.fab)
+                .setAnchorView(R.id.bottom_bar)
                 .setBackgroundTint(it.getColor(R.color.dialog_background))
                 .setTextColor(MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnSurface, 0))
                 .setActionTextColor(themeColor.primaryColor)
@@ -977,12 +1036,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 lifecycleScope.launch {
                     val match: List<String>? = data!!.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                     if (!match.isNullOrEmpty() && match[0].isNotEmpty()) {
-                        var recognizedSpeech = match[0]
-                        recognizedSpeech = (recognizedSpeech.substring(0, 1)
-                            .uppercase(Locale.getDefault())
-                                + recognizedSpeech.substring(1).lowercase(Locale.getDefault()))
-                        onTaskListItemClicked(addTask(recognizedSpeech))
-                        firebase.addTask("voice")
+                        quickAddText = match[0].replaceFirstChar { it.uppercase(Locale.getDefault()) }
                     }
                 }
             }
@@ -1311,6 +1365,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         private const val EXTRA_SELECTED_TASK_IDS = "extra_selected_task_ids"
         private const val EXTRA_RECYCLER_STATE = "extra_recycler_state"
         private const val VOICE_RECOGNITION_REQUEST_CODE = 1234
+        private const val EXTRA_QUICK_ADD = "extra_quick_add"
         const val EXTRA_FILTER = "extra_filter"
         private const val FRAG_TAG_DATE_TIME_PICKER = "frag_tag_date_time_picker"
         private const val FRAG_TAG_PRIORITY_PICKER = "frag_tag_priority_picker"

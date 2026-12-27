@@ -1,5 +1,5 @@
 [versions]
-applicationId = "org.tasks"
+applicationId = "io.github.n4t4nlima.tasks"
 agp = "9.4.1"
 android-compileSdk = "37"
 android-compileSdkMinor = "2"

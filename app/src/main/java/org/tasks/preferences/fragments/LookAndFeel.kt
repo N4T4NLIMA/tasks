@@ -1,5 +1,10 @@
 package org.tasks.preferences.fragments
 
+import org.tasks.ui.CheckBoxProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
@@ -110,6 +115,9 @@ class LookAndFeel : Fragment() {
     ) = content {
         SettingsTheme(theme) {
             val translationsUrl = stringResource(Res.string.url_translations)
+            var squareCheckbox by remember {
+                mutableStateOf(CheckBoxProvider.isSquare(requireContext()))
+            }
             LookAndFeelScreen(
                 themeName = baseThemeName(viewModel.themeIndex),
                 dynamicColorAvailable = viewModel.dynamicColorAvailable,
@@ -121,6 +129,19 @@ class LookAndFeel : Fragment() {
                 openLastViewedList = viewModel.settings.openLastViewedList,
                 defaultFilterName = viewModel.defaultFilterName,
                 localeName = viewModel.localeName,
+                squareCheckboxTitle = androidx.compose.ui.res.stringResource(R.string.square_checkbox),
+                squareCheckbox = squareCheckbox,
+                onSquareCheckbox = { enabled ->
+                    squareCheckbox = enabled
+                    requireContext()
+                        .getSharedPreferences(
+                            "${requireContext().packageName}_preferences",
+                            android.content.Context.MODE_PRIVATE,
+                        )
+                        .edit()
+                        .putBoolean(getString(R.string.p_square_checkbox), enabled)
+                        .apply()
+                },
                 onTheme = {
                     newThemePickerDialog(theme.themeBase.index)
                         .show(parentFragmentManager, FRAG_TAG_THEME_PICKER)

@@ -109,8 +109,13 @@ class QuickAddParserTest {
     }
 
     @Test fun desfazer() {
-        val r = QuickAddParser().parse("Ler Amanhã", now, ignored = setOf(4))
+        val r = QuickAddParser().parse("Ler Amanhã", now, ignored = setOf("amanhã"))
         assertEquals("Ler Amanhã", r.title)
         assertNull(r.date)
+        val kept = QuickAddParser().parse("  Pagar todo dia 5 p1", now, ignored = setOf("todo dia 5"))
+        assertEquals("Pagar todo dia 5", kept.title)
+        assertNull(kept.date)
+        assertNull(kept.rrule)
+        assertEquals(Priority.HIGH, kept.priority)
     }
 }

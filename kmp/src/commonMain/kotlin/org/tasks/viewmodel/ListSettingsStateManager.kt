@@ -28,7 +28,7 @@ class ListSettingsStateManager(
         ListSettingsState(
             name = calendar.name ?: "",
             color = calendar.color,
-            icon = calendar.icon ?: TasksIcons.LIST,
+            icon = calendar.icon ?: TasksIcons.DEFAULT_LIST,
             calendar = calendar,
             account = account,
             pickerColors = pickerColors,
