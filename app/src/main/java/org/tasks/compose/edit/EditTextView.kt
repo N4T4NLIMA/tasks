@@ -3,6 +3,8 @@ package org.tasks.compose.edit
 import android.content.Context.INPUT_METHOD_SERVICE
 import android.graphics.Paint
 import android.text.InputType
+import android.text.style.BackgroundColorSpan
+import android.text.Spanned
 import android.util.TypedValue
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -11,6 +13,7 @@ import android.widget.EditText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -40,7 +44,9 @@ fun EditTextView(
     onDone: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewId: Int = View.NO_ID,
+    highlight: ((String) -> List<IntRange>)? = null,
 ) {
+    val highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f).toArgb()
     val context = LocalContext.current
     var shouldRequestFocus by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -130,6 +136,22 @@ fun EditTextView(
             } else {
                 view.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
             }
+            // Ler `text` aqui faz o destaque ser refeito a cada alteração do título.
+            val current = view.text?.toString() ?: text.orEmpty()
+            view.text?.let { editable ->
+                editable.getSpans(0, editable.length, QuickAddSpan::class.java)
+                    .forEach(editable::removeSpan)
+                highlight?.invoke(current)?.forEach { range ->
+                    editable.setSpan(
+                        QuickAddSpan(highlightColor),
+                        range.first,
+                        range.last + 1,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    )
+                }
+            }
         },
     )
 }
+
+private class QuickAddSpan(color: Int) : BackgroundColorSpan(color)

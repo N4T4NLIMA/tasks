@@ -8,6 +8,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -228,7 +232,17 @@ fun TaskEditScreen(
             viewState.displayOrder.forEach { tag ->
                 when (tag) {
                     TAG_TITLE -> {
+                        val ignored = editViewModel.quickAddIgnored.collectAsStateWithLifecycle().value
                         TitleRow(
+                            highlight = if (editViewModel.quickAddAvailable) {
+                                { text ->
+                                    // `ignored` é capturado para o destaque mudar ao desmarcar
+                                    ignored.let { editViewModel.parseQuickAdd(text) }
+                                        .tokens.map { it.range }
+                                }
+                            } else {
+                                null
+                            },
                             text = viewState.task.title,
                             onChanged = { text: CharSequence? ->
                                 editViewModel.setTitle(text.toString().trim { it <= ' ' })
@@ -257,7 +271,7 @@ fun TaskEditScreen(
                             },
                         )
                         if (editViewModel.quickAddAvailable) {
-                            QuickAddPreview(editViewModel, viewState.task.title)
+                            QuickAddPreview(editViewModel, viewState.task.title, ignored)
                         }
                     }
 
@@ -419,12 +433,17 @@ fun TaskEditScreenPreview() {
     }
 }
 
-/** Mostra o que será reconhecido ao salvar e permite manter o texto como foi digitado. */
+/** Mostra o que será reconhecido ao salvar; tocar em um trecho o mantém como texto. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuickAddPreview(editViewModel: TaskEditViewModel, title: String?) {
-    val enabled = editViewModel.quickAddEnabled.collectAsStateWithLifecycle().value
-    val parsed = remember(title) { editViewModel.parseQuickAdd(title) }
-    if (parsed.tokens.isEmpty()) {
+private fun QuickAddPreview(
+    editViewModel: TaskEditViewModel,
+    title: String?,
+    ignored: Set<String>,
+) {
+    val text = title.orEmpty()
+    val parsed = remember(text, ignored) { editViewModel.parseQuickAdd(text) }
+    if (parsed.tokens.isEmpty() && ignored.isEmpty()) {
         return
     }
     val summary = listOfNotNull(
@@ -436,19 +455,26 @@ private fun QuickAddPreview(editViewModel: TaskEditViewModel, title: String?) {
         parsed.priority?.let { "p${it.ordinal + 1}" },
     ).joinToString(" · ")
     Column(modifier = Modifier.padding(start = 56.dp, end = 16.dp)) {
-        if (enabled) {
+        if (summary.isNotEmpty()) {
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        TextButton(onClick = { editViewModel.quickAddEnabled.value = !enabled }) {
-            Text(
-                text = stringResource(
-                    if (enabled) R.string.quick_add_keep_text else R.string.quick_add_interpret
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            parsed.tokens.forEach { token ->
+                val part = text.substring(token.range)
+                AssistChip(
+                    onClick = { editViewModel.quickAddIgnored.value = ignored + part.lowercase() },
+                    label = { Text("$part  ✕") },
                 )
-            )
+            }
+            if (ignored.isNotEmpty()) {
+                TextButton(onClick = { editViewModel.quickAddIgnored.value = emptySet() }) {
+                    Text(stringResource(R.string.quick_add_interpret))
+                }
+            }
         }
     }
 }

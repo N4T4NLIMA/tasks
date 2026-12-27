@@ -6,9 +6,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import org.tasks.data.entity.Task
 import org.tasks.kmp.org.tasks.themes.ColorProvider.priorityColor
+import org.tasks.ui.CheckBoxProvider
 import org.tasks.ui.CheckBoxProvider.Companion.getCheckboxRes
 
 @Composable
@@ -36,7 +38,9 @@ fun CheckBox(
 ) {
     IconButton(onClick = onCompleteClick, modifier = modifier) {
         Icon(
-            painter = painterResource(id = getCheckboxRes(isCompleted, isRecurring)),
+            painter = painterResource(
+                id = getCheckboxRes(isCompleted, isRecurring, CheckBoxProvider.isSquare(LocalContext.current))
+            ),
             tint = Color(
                 priorityColor(
                     priority = priority,

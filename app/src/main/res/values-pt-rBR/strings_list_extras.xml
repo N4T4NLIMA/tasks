@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="square_checkbox">Caixas de seleção quadradas</string>
+    <string name="reschedule_header">Reagendar</string>
+    <string name="reschedule_overdue">Reagendar atrasadas</string>
+</resources>

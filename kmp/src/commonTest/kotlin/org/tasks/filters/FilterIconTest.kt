@@ -21,12 +21,12 @@ class FilterIconTest {
 
     @Test
     fun aLegacyIconNumberFallsBackToTheTypeIcon() {
-        assertEquals(TasksIcons.LABEL, TagFilter(TagData(icon = "3")).getIcon(pro))
+        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "3")).getIcon(pro))
     }
 
     @Test
     fun anUnknownIconNameFallsBackToTheTypeIcon() {
-        assertEquals(TasksIcons.LABEL, TagFilter(TagData(icon = "not_an_icon")).getIcon(pro))
+        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "not_an_icon")).getIcon(pro))
     }
 
     @Test

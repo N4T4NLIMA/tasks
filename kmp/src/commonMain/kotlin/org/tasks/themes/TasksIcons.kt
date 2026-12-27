@@ -49,6 +49,9 @@ object TasksIcons {
     const val CANCEL = "cancel"
     const val CHECK = "check"
     const val CHECKLIST = "checklist"
+    /** Ícones padrão, iguais aos símbolos da adição rápida (# e *). */
+    const val DEFAULT_LIST = "tag"
+    const val DEFAULT_TAG = "asterisk"
     const val CHECK_BOX = "check_box"
     const val CHECK_BOX_OUTLINE_BLANK = "check_box_outline_blank"
     const val CHECK_CIRCLE = "check_circle"

@@ -316,7 +316,7 @@ class TaskViewHolder internal constructor(
                         }?.let {
                             FilterChip(
                                 filter = it,
-                                defaultIcon = TasksIcons.LIST,
+                                defaultIcon = TasksIcons.DEFAULT_LIST,
                                 onClick = onClick,
                                 showText = showText,
                                 showIcon = showIcon,
@@ -336,7 +336,7 @@ class TaskViewHolder internal constructor(
                             .forEach {
                                 FilterChip(
                                     filter = it,
-                                    defaultIcon = TasksIcons.LABEL,
+                                    defaultIcon = TasksIcons.DEFAULT_TAG,
                                     onClick = onClick,
                                     showText = showText,
                                     showIcon = showIcon,

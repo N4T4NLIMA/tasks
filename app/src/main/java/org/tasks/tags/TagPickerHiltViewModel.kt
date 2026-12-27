@@ -31,5 +31,5 @@ class TagPickerHiltViewModel @Inject constructor(
     }
 
     fun getIcon(tagData: TagData): String =
-        TagFilter(tagData).getIcon(inventory) ?: TasksIcons.LABEL
+        TagFilter(tagData).getIcon(inventory) ?: TasksIcons.DEFAULT_TAG
 }

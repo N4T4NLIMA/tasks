@@ -4,18 +4,23 @@ import android.content.Context
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
+import com.todoroo.astrid.core.SortHelper
 import androidx.recyclerview.widget.RecyclerView
 import org.tasks.R
 import org.tasks.filters.Filter
+import org.tasks.tasklist.SectionedDataSource
 
 class HeaderViewHolder(
         private val context: Context,
         view: View,
-        callback: (Long) -> Unit
+        callback: (Long) -> Unit,
+        onReschedule: () -> Unit,
 ) : RecyclerView.ViewHolder(view) {
     private val title: TextView = view.findViewById(R.id.header)
     private val chevron: ImageView = view.findViewById(R.id.chevron)
     private val row = view.findViewById<View>(R.id.header_row)
+    private val reschedule = view.findViewById<TextView>(R.id.reschedule)
     private var sortGroup = -1L
     private var rotation = 0f
 
@@ -32,6 +37,10 @@ class HeaderViewHolder(
             rotation = if (section.collapsed) -180f else 0f
             chevron.rotation = rotation
         }
+        reschedule.isVisible = header != null &&
+                groupMode == SortHelper.SORT_DUE &&
+                section.value == SectionedDataSource.HEADER_OVERDUE &&
+                filter.isWritable
     }
 
     private fun rotate() {
@@ -40,6 +49,7 @@ class HeaderViewHolder(
     }
 
     init {
+        reschedule.setOnClickListener { onReschedule() }
         row.setOnClickListener {
             rotate()
             callback(sortGroup)

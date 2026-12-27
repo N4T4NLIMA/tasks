@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="quick_add_keep_text">Manter o texto como digitei</string>
-    <string name="quick_add_interpret">Reconhecer datas e etiquetas</string>
+    <string name="quick_add_interpret">Reconhecer tudo de novo</string>
 </resources>

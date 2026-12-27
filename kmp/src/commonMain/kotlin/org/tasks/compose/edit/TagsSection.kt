@@ -56,7 +56,7 @@ fun TagsSection(
             ChipGroup {
                 tags.sortedBy(TagData::name).forEach { tag ->
                     Chip(
-                        icon = tag.icon ?: TasksIcons.LABEL,
+                        icon = tag.icon ?: TasksIcons.DEFAULT_TAG,
                         name = tag.name,
                         theme = tag.color ?: 0,
                         showText = true,

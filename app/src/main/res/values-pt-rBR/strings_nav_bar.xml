@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_tasks">Tarefas</string>
+    <string name="nav_today">Hoje</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_browse">Navegar</string>
+    <string name="nav_voice_task">Falar tarefa</string>
+</resources>

@@ -494,7 +494,7 @@ fun TaskEditScreen(
                         TagPickerDialog(
                             viewModel = tagPickerViewModel,
                             initialTags = state.tags,
-                            getTagIcon = { it.icon ?: TasksIcons.LABEL },
+                            getTagIcon = { it.icon ?: TasksIcons.DEFAULT_TAG },
                             getTagColor = { tag ->
                                 filterPickerViewModel.getColor(tag.color ?: 0, isDark)
                                     ?.let { Color(it) } ?: Color.Unspecified

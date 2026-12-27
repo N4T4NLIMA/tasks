@@ -40,13 +40,13 @@ class QuickAddParser(private val dayFirst: Boolean = true) {
 
     /**
      * @param lists nomes das listas existentes.
-     * @param ignored posições iniciais de trechos que o usuário desmarcou.
+     * @param ignored textos que o usuário desmarcou (sem diferenciar maiúsculas).
      */
     fun parse(
         text: String,
         now: LocalDateTime,
         lists: List<String> = emptyList(),
-        ignored: Set<Int> = emptySet(),
+        ignored: Set<String> = emptySet(),
     ): QuickAdd {
         val words = Regex("\\S+").findAll(text).map { Word(it.value, it.range) }.toList()
         val today = now.date
@@ -58,9 +58,15 @@ class QuickAddParser(private val dayFirst: Boolean = true) {
         val tags = mutableListOf<String>()
         val tokens = mutableListOf<Token>()
 
+        // por texto, e não por posição, para continuar valendo enquanto o título é editado
+        val masked = ignored.flatMap { skip ->
+            Regex("(?<!\\S)" + Regex.escape(skip) + "(?!\\S)", RegexOption.IGNORE_CASE)
+                .findAll(text).map { it.range }.toList()
+        }
+
         var i = 0
         while (i < words.size) {
-            if (words[i].range.first in ignored) {
+            if (masked.any { words[i].range.first in it }) {
                 i++
                 continue
             }

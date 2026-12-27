@@ -43,7 +43,7 @@ abstract class BaseCaldavCalendarSettingsActivity : BaseListSettingsActivity() {
             ?.let { runBlocking { caldavDao.getAccountByUuid(it)!! } }
             ?: intent.getParcelableExtra(EXTRA_CALDAV_ACCOUNT)!!
     }
-    override val defaultIcon = TasksIcons.LIST
+    override val defaultIcon = TasksIcons.DEFAULT_LIST
 
     protected val snackbar = SnackbarHostState() // to be used by descendants
 
@@ -174,7 +174,7 @@ abstract class BaseCaldavCalendarSettingsActivity : BaseListSettingsActivity() {
 
     private fun colorChanged(): Boolean = baseViewModel.color != caldavCalendar!!.color
 
-    private fun iconChanged(): Boolean = baseViewModel.icon != (caldavCalendar!!.icon ?: TasksIcons.LIST)
+    private fun iconChanged(): Boolean = baseViewModel.icon != (caldavCalendar!!.icon ?: TasksIcons.DEFAULT_LIST)
 
     private val newName: String
         get() = baseViewModel.title.trim { it <= ' '}

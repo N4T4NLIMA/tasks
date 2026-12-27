@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="square_checkbox">Square checkboxes</string>
+    <string name="reschedule_header">Reschedule</string>
+    <string name="reschedule_overdue">Reschedule overdue</string>
+</resources>

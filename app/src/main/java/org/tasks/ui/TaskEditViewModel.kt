@@ -287,7 +287,8 @@ class TaskEditViewModel @Inject constructor(
 
     /** Só vale para tarefas criadas em branco: textos compartilhados já chegam interpretados. */
     val quickAddAvailable = task.isNew && task.title.isNullOrBlank()
-    val quickAddEnabled = MutableStateFlow(true)
+    /** Trechos que o usuário pediu para manter como texto. */
+    val quickAddIgnored = MutableStateFlow(emptySet<String>())
 
     private val quickAddParser = QuickAddParser(dayFirst = java.util.Locale.getDefault().country != "US")
 
@@ -306,6 +307,7 @@ class TaskEditViewModel @Inject constructor(
                 now.year, now.monthValue, now.dayOfMonth, now.hour, now.minute,
             ),
             lists = quickAddLists.mapNotNull { it.name },
+            ignored = quickAddIgnored.value,
         )
     }
 
@@ -386,7 +388,7 @@ class TaskEditViewModel @Inject constructor(
             return@withContext false
         }
         clear()
-        if (quickAddAvailable && quickAddEnabled.value) {
+        if (quickAddAvailable) {
             applyQuickAdd()
         }
         val viewState = _viewState.value

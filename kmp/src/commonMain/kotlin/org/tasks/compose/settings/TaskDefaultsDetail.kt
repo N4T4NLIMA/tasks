@@ -173,7 +173,7 @@ fun TaskDefaultsDetail(
             TagPickerDialog(
                 viewModel = tagPickerViewModel,
                 initialTags = tags,
-                getTagIcon = { it.icon ?: TasksIcons.LABEL },
+                getTagIcon = { it.icon ?: TasksIcons.DEFAULT_TAG },
                 getTagColor = { tag ->
                     Color(
                         resolveColor(tag.color ?: 0, isDark, purchaseState) ?: surfaceVariantArgb

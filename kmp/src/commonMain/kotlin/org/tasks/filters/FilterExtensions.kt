@@ -9,8 +9,8 @@ fun Filter.getIcon(purchaseState: PurchaseState): String? {
         icon?.takeIf(::iconExists)?.let { return it }
     }
     return when (this) {
-        is TagFilter -> TasksIcons.LABEL
-        is CaldavFilter -> TasksIcons.LIST
+        is TagFilter -> TasksIcons.DEFAULT_TAG
+        is CaldavFilter -> TasksIcons.DEFAULT_LIST
         is CustomFilter -> TasksIcons.FILTER_LIST
         is PlaceFilter -> TasksIcons.PLACE
         else -> icon

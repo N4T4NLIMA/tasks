@@ -59,6 +59,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -105,6 +106,7 @@ import tasks.kmp.generated.resources.new_place
 import tasks.kmp.generated.resources.new_tag
 import tasks.kmp.generated.resources.not_signed_in
 import tasks.kmp.generated.resources.search
+import tasks.kmp.generated.resources.settings
 import tasks.kmp.generated.resources.sign_in
 
 val DrawerItemInset = 8.dp
@@ -127,6 +129,8 @@ fun TaskListDrawer(
     listState: LazyListState = rememberLazyListState(),
     searchButtonInset: Dp = 16.dp,
     showSearchButton: Boolean = true,
+    onSettingsClick: (() -> Unit)? = null,
+    searchOnTop: Boolean = false,
 ) {
     // The query lives in the view model, not here. Where the sidebar is pinned to a rail the modal
     // sheet's copy of this drawer is composed alongside the sidebar's, and a local copy let the two
@@ -134,7 +138,7 @@ fun TaskListDrawer(
     // the sidebar showing a query the view model had already thrown away - over results that never
     // refreshed again, because a blank query is not searched for. Reading it from the one place it
     // is written means clearing it clears every copy at once.
-    val query = if (showSearchButton) drawerState.menuQuery else ""
+    val query = if (showSearchButton || searchOnTop) drawerState.menuQuery else ""
 
     // Open because this copy was asked to open it, or because there is a query to show. Both copies
     // filter by the same query, so a copy that mounts into a search already in progress has to show
@@ -154,7 +158,7 @@ fun TaskListDrawer(
         wasOpen = drawerOpen
     }
 
-    val arrangement = if (query.isNotBlank()) Arrangement.Bottom else Arrangement.Top
+    val arrangement = if (query.isNotBlank() && !searchOnTop) Arrangement.Bottom else Arrangement.Top
     val displayedFilters = if (query.isNotBlank()) drawerState.searchItems else drawerState.drawerItems
     val systemBarPadding = WindowInsets.systemBars.asPaddingValues()
     val bottomNavPadding = systemBarPadding.calculateBottomPadding()
@@ -177,6 +181,26 @@ fun TaskListDrawer(
             ),
             verticalArrangement = arrangement,
         ) {
+            if (searchOnTop) {
+                item(key = "search") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = DrawerItemInset, end = DrawerItemInset, bottom = 8.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        SearchBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = query,
+                            onTextChange = { onQueryChange(it) },
+                            placeHolder = stringResource(Res.string.search),
+                            onCloseClicked = { onQueryChange("") },
+                            onSearchClicked = {},
+                        )
+                    }
+                }
+            }
             itemsIndexed(items = displayedFilters, key = { _, it -> it.key() }) { index, item ->
                 val isFirst = index == 0 ||
                         item is DrawerItem.Header ||
@@ -199,7 +223,7 @@ fun TaskListDrawer(
                             top = if (isFirst && index > 0) 8.dp else 0.dp,
                         ),
                     shape = shape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = Color.Transparent,
                 ) {
                     when (item) {
                         is DrawerItem.Filter -> FilterItem(
@@ -219,6 +243,26 @@ fun TaskListDrawer(
                             expanded = expanded,
                             onClick = onSignIn,
                             onExpandDrawer = onExpandDrawer,
+                        )
+                    }
+                }
+            }
+            if (onSettingsClick != null && query.isBlank()) {
+                item(key = "settings") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = DrawerItemInset, vertical = 12.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(onClick = onSettingsClick)
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SymbolIcon(name = TasksIcons.SETTINGS, contentDescription = null)
+                        Text(
+                            text = stringResource(Res.string.settings),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 16.dp),
                         )
                     }
                 }
