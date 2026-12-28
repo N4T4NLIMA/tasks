@@ -40,6 +40,14 @@ allprojects {
             select(candidates.first { (it.id as? ModuleComponentIdentifier)?.module == "jakarta.inject-api" })
         }
     }
+    // Robolectric baixa o Android durante os testes e o Maven Central costuma recusar no GitHub
+    tasks.withType<Test>().configureEach {
+        systemProperty(
+            "robolectric.dependency.repo.url",
+            "https://maven-central.storage-download.googleapis.com/maven2",
+        )
+        systemProperty("robolectric.dependency.repo.id", "maven-central-mirror")
+    }
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
             val composeReports = project.properties["composeMetrics"] ?: project.buildDir.absolutePath
