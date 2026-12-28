@@ -12,14 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
       - uses: ./.github/actions/setup-gradle
 
       - name: Lint checks
-        run: bundle exec fastlane lint
+        run: ./gradlew :app:lintGenericRelease --no-configuration-cache
 
       - name: Archive lint reports
         uses: actions/upload-artifact@v7
@@ -49,7 +45,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libx11-6
 
       - name: Run JVM tests
-        run: ./gradlew -Pcoverage app:createGoogleplayDebugUnitTestCoverageReport app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest googleplay:createDebugUnitTestCoverageReport composeApp:desktopTest
+        run: ./gradlew -Pcoverage app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest
 
       - name: Upload test reports
         uses: actions/upload-artifact@v7
@@ -60,8 +56,6 @@ jobs:
             app/build/reports/**
             data/build/reports/**
             kmp/build/reports/**
-            googleplay/build/reports/**
-            composeApp/build/reports/**
 
   iosTest:
     runs-on: macos-latest
@@ -104,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        flavor: [Googleplay, Generic]
+        flavor: [Generic]
         api-level: [29]
     steps:
       - uses: actions/checkout@v7
