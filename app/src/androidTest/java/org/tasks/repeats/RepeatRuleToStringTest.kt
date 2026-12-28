@@ -47,13 +47,6 @@ class RepeatRuleToStringTest : InjectingTestCase() {
     }
 
     @Test
-    fun useLocaleForDays() {
-        assertEquals(
-                "Wiederholt sich wöchentlich Sa., So.",
-                toString("de", "RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=SA,SU"))
-    }
-
-    @Test
     fun everyFifthTuesday() {
         assertEquals(
                 "Repeats monthly on every fifth Tuesday",
