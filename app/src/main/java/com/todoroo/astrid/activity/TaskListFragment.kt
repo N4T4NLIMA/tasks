@@ -238,7 +238,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var recyclerViewState: Parcelable? = null
     private var hasWritableList = true
     private var hasOverdue by mutableStateOf(false)
-    private var keyboardOpen by mutableStateOf(false)
+    private var hideBottomBar by mutableStateOf(false)
     /** Texto inicial da adição rápida; nulo quando ela está fechada. */
     private var quickAddText by mutableStateOf<String?>(null)
     private val listPickerLauncher = registerForListPickerResult {
@@ -352,7 +352,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     }
 
     fun setKeyboardOpen(open: Boolean) {
-        keyboardOpen = open
+        hideBottomBar = open
     }
 
     fun setNavigationClickListener(onClick: () -> Unit) {
@@ -878,7 +878,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 primary = themeColor.primaryColor,
             ) {
                 // com o teclado aberto a barra some, para não subir junto com ele
-                if (!keyboardOpen) FloatingNavBar(
+                if (!hideBottomBar) FloatingNavBar(
                     hasOverdue = hasOverdue,
                     selected = when (filter) {
                         is MyTasksFilter -> NavDestination.TASKS
