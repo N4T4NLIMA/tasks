@@ -20,14 +20,6 @@ class PricingNavigationTest {
     }
 
     @Test
-    fun payingForEtebaseOpensTheEtebaseForm() {
-        assertEquals(
-            AfterPaywall.Open(EtebaseSignInDestination),
-            afterPaywall(Platform.ETEBASE.name),
-        )
-    }
-
-    @Test
     fun payingForMicrosoftHandsTheSignInBackToTheAddAccountScreen() {
         assertEquals(
             AfterPaywall.SignIn(Platform.MICROSOFT),

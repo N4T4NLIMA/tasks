@@ -16,7 +16,6 @@ import org.tasks.billing.StoreBillingProvider
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.metadata.TagMetadataActivation
 import org.tasks.compose.AppPlatform
-import org.tasks.etebase.EtebaseClientFactory
 import org.tasks.logging.LogExporter
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.QueryPreferences
@@ -60,7 +59,6 @@ class KoinBridgeTest {
     @Test
     fun interfacesTheAppAsksForUseTheAndroidImplementations() {
         assertSame(bridge.keyStoreEncryption(), koin.get<Encryption>())
-        assertSame(bridge.etebaseClientProvider(), koin.get<EtebaseClientFactory>())
         assertSame(bridge.composeRefreshBroadcaster(), koin.get<RefreshEvents>())
         assertSame(bridge.appPlatform(), koin.get<AppPlatform>())
         assertSame(bridge.logExporter(), koin.get<LogExporter>())
@@ -82,7 +80,6 @@ class KoinBridgeTest {
             QueryPreferences::class,
             TagMetadataActivation::class,
             Encryption::class,
-            EtebaseClientFactory::class,
             RefreshEvents::class,
             AppPlatform::class,
             LogExporter::class,

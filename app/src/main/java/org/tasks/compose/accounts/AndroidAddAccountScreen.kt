@@ -44,12 +44,11 @@ fun AddAccountPreview() {
     TasksSettingsTheme {
         AddAccountScreen(
             configuration = PlatformConfiguration(
-                supportsTasksOrg = true,
+                supportsTasksOrg = false,
                 supportsCaldav = true,
-                supportsGoogleTasks = true,
-                supportsMicrosoft = true,
-                supportsOpenTasks = true,
-                supportsEteSync = true,
+                supportsGoogleTasks = false,
+                supportsMicrosoft = false,
+                supportsOpenTasks = false,
                 billingProvider = org.tasks.billing.BillingProvider.GOOGLE_PLAY,
             ),
             hasTasksAccount = false,

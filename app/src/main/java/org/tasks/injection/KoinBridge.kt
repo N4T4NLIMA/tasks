@@ -64,9 +64,6 @@ import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.Database
 import org.tasks.di.appModule
-import org.tasks.etebase.EtebaseClientFactory
-import org.tasks.etebase.EtebaseClientProvider
-import org.tasks.etebase.EtebaseSynchronizer
 import org.tasks.fcm.PushTokenManager
 import org.tasks.filters.CaldavListCache
 import org.tasks.filters.FilterPreferenceCodec
@@ -137,7 +134,6 @@ interface HiltBridge {
     fun taskDeleter(): TaskDeleter
     fun subtaskTreeWriter(): SubtaskTreeWriter
     fun iCalendar(): iCalendar
-    fun etebaseSynchronizer(): EtebaseSynchronizer
     fun caldavSynchronizer(): CaldavSynchronizer
     fun taskCompleter(): TaskCompleter
     fun repeatTaskHelper(): RepeatTaskHelper
@@ -158,7 +154,6 @@ interface HiltBridge {
     fun alarmDao(): AlarmDao
     fun caldavClientFactory(): CaldavClientFactory
     fun keyStoreEncryption(): KeyStoreEncryption
-    fun etebaseClientProvider(): EtebaseClientProvider
     fun microsoftClientProvider(): MicrosoftClientProvider
     fun stripeCheckouts(): StripeCheckouts
     fun composeRefreshBroadcaster(): ComposeRefreshBroadcaster
@@ -212,7 +207,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.taskDeleter() }
     factory { bridge.subtaskTreeWriter() }
     factory { bridge.iCalendar() }
-    factory { bridge.etebaseSynchronizer() }
     factory { bridge.caldavSynchronizer() }
     factory { bridge.taskCompleter() }
     factory { bridge.repeatTaskHelper() }
@@ -233,7 +227,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.alarmDao() }
     factory { bridge.caldavClientFactory() }
     factory { bridge.keyStoreEncryption() }
-    factory { bridge.etebaseClientProvider() }
     factory { bridge.microsoftClientProvider() }
     factory { bridge.stripeCheckouts() }
     factory { bridge.composeRefreshBroadcaster() }
@@ -241,7 +234,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.invokerFactory() }
     factory { bridge.logExporter() }
     factory<Encryption> { bridge.keyStoreEncryption() }
-    factory<EtebaseClientFactory> { bridge.etebaseClientProvider() }
     factory<RefreshEvents> { bridge.composeRefreshBroadcaster() }
     factory<AppPlatform> { bridge.appPlatform() }
     factory<LogExporter> { bridge.logExporter() }

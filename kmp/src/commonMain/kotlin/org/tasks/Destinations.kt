@@ -17,7 +17,6 @@ data object TaskListDestination : NavKey
 data object CaldavSignInDestination : NavKey
 
 @Serializable
-data object EtebaseSignInDestination : NavKey
 
 @Serializable
 data object SettingsDestination : NavKey

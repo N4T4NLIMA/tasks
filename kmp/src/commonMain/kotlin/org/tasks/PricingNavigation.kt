@@ -60,7 +60,6 @@ internal fun afterPaywall(source: String): AfterPaywall = if (source == SOURCE_L
     AfterPaywall.Open(LinkDesktopDestination)
 } else when (Platform.fromSource(source)) {
     Platform.CALDAV -> AfterPaywall.Open(CaldavSignInDestination)
-    Platform.ETEBASE -> AfterPaywall.Open(EtebaseSignInDestination)
     Platform.GOOGLE_TASKS -> AfterPaywall.SignIn(Platform.GOOGLE_TASKS)
     Platform.MICROSOFT -> AfterPaywall.SignIn(Platform.MICROSOFT)
     Platform.DAVX5 -> AfterPaywall.OpenUrl(Platform.DAVX5)

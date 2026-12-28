@@ -233,7 +233,6 @@ dependencies {
     implementation(libs.google.api.drive)
     implementation(libs.google.oauth2)
     implementation(libs.androidx.work)
-    implementation(libs.etebase.android)
     implementation(libs.colorpicker)
     implementation(libs.osmdroid)
     implementation(libs.androidx.recyclerview)

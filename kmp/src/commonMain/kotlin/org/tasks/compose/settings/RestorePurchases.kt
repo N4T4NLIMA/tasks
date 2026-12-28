@@ -35,7 +35,6 @@ fun StripePurchases.rememberRestoreCallbacks(
 fun restoreSuccessButtonText(source: String?): String? {
     val platform = when (source?.let(Platform::fromSource)) {
         Platform.CALDAV -> Res.string.caldav
-        Platform.ETEBASE -> Res.string.etesync
         Platform.GOOGLE_TASKS -> Res.string.gtasks_GPr_header
         Platform.MICROSOFT,
         Platform.DAVX5,
