@@ -3,11 +3,9 @@ package org.tasks.compose.home
 import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.activity.compose.LocalActivity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.PaddingValues
@@ -97,13 +95,6 @@ fun HomeScreen(
         beforeAdd = { drawerState.close() },
     )
 
-    val activity = LocalActivity.current
-    val settingsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        (activity as? MainActivity)?.restartActivity()
-    }
-
     TouchSlopMultiplier {
         ModalNavigationDrawer(
             drawerState = drawerState,
@@ -154,10 +145,6 @@ fun HomeScreen(
                             },
                             searchButtonInset = searchButtonInset,
                             searchOnTop = true,
-                            onSettingsClick = {
-                                scope.launch { drawerState.close() }
-                                settingsLauncher.launch(Intent(context, MainPreferences::class.java))
-                            },
                         )
 
                         SystemBarScrim(
@@ -201,7 +188,8 @@ fun HomeScreen(
                                     scope.launch { drawerState.open() }
                                 }
                             }
-                            LaunchedEffect(fragment, windowInsets, keyboardOpen.value) {
+                            LaunchedEffect(fragment.value, windowInsets, keyboardOpen.value) {
+                                fragment.value?.setKeyboardOpen(keyboardOpen.value)
                                 fragment.value?.applyInsets(
                                     if (keyboardOpen.value) {
                                         PaddingValues(

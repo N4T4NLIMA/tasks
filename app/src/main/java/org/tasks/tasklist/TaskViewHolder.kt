@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.TextView
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -22,6 +23,7 @@ import com.google.android.material.color.MaterialColors
 import org.tasks.R
 import org.tasks.compose.chips.ChipGroup
 import org.tasks.compose.chips.FilterChip
+import org.tasks.compose.chips.LocalQuietChips
 import org.tasks.compose.StartDateChip
 import org.tasks.compose.chips.SubtaskChip
 import org.tasks.data.INDENT_STEP_DP
@@ -266,6 +268,7 @@ class TaskViewHolder internal constructor(
                 theme = theme.themeBase.index,
                 primary = theme.themeColor.primaryColor,
             ) {
+                CompositionLocalProvider(LocalQuietChips provides true) {
                 ChipGroup(
                     modifier = Modifier.padding(
                         end = 16.dp,
@@ -345,6 +348,7 @@ class TaskViewHolder internal constructor(
                             }
                     }
                 }
+                }
             }
         }
     }
@@ -387,8 +391,8 @@ class TaskViewHolder internal constructor(
         setTopPadding(rowPaddingPx, nameView, completeBox, dueDate)
         setBottomPadding(rowPaddingPx, completeBox, dueDate)
         nameView.textSize = fontSize.toFloat()
-        description.textSize = fontSize.toFloat()
-        val fontSizeDetails = max(10, fontSize - 2)
+        val fontSizeDetails = max(10, fontSize - 3)
+        description.textSize = fontSizeDetails.toFloat()
         dueDate.textSize = fontSizeDetails.toFloat()
         with(binding.root) {
             tag = this@TaskViewHolder
