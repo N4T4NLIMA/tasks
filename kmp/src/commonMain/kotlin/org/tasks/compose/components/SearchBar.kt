@@ -1,6 +1,8 @@
 package org.tasks.compose.components
 
 import org.tasks.themes.TasksIcons
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -41,11 +46,34 @@ fun SearchBar(
             tint = MaterialTheme.colorScheme.onSurface,
         )
     },
+    /** Só abre o teclado quando o usuário toca no campo (ex.: busca no menu lateral). */
+    focusOnTapOnly: Boolean = false,
 ) {
     var canFocus by remember { mutableStateOf(false) }
+    var hadFocus by remember { mutableStateOf(false) }
     TextField(
         modifier = modifier
             .height(SEARCH_BAR_HEIGHT)
+            .then(
+                if (focusOnTapOnly) {
+                    Modifier
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(
+                                    requireUnconsumed = false,
+                                    pass = PointerEventPass.Initial,
+                                )
+                                canFocus = true
+                            }
+                        }
+                        .onFocusChanged {
+                            if (hadFocus && !it.hasFocus) canFocus = false
+                            hadFocus = it.hasFocus
+                        }
+                } else {
+                    Modifier
+                }
+            )
             .focusProperties {
                 this.canFocus = canFocus
             },
@@ -95,6 +123,6 @@ fun SearchBar(
         ),
     )
     LaunchedEffect(Unit) {
-        canFocus = true
+        if (!focusOnTapOnly) canFocus = true
     }
 }
