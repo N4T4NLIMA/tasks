@@ -36,14 +36,12 @@ import tasks.kmp.generated.resources.mcp_server
 import tasks.kmp.generated.resources.microsoft
 import tasks.kmp.generated.resources.microsoft_selection_description
 import tasks.kmp.generated.resources.microsoft_selection_description_googleplay
-import tasks.kmp.generated.resources.pebble
 import tasks.kmp.generated.resources.radicale
 import tasks.kmp.generated.resources.silentsuite
 import tasks.kmp.generated.resources.tasker
 import tasks.kmp.generated.resources.tasks_org_account
 import tasks.kmp.generated.resources.thunderbird
 import tasks.kmp.generated.resources.todoagenda
-import tasks.kmp.generated.resources.wear_os
 import tasks.kmp.generated.resources.works_with_acalendar_description
 import tasks.kmp.generated.resources.works_with_android
 import tasks.kmp.generated.resources.works_with_android_description
@@ -65,7 +63,6 @@ import tasks.kmp.generated.resources.works_with_ksync_description
 import tasks.kmp.generated.resources.works_with_launchers
 import tasks.kmp.generated.resources.works_with_mcp_description
 import tasks.kmp.generated.resources.works_with_nextcloud_description
-import tasks.kmp.generated.resources.works_with_pebble_description
 import tasks.kmp.generated.resources.works_with_radicale_description
 import tasks.kmp.generated.resources.works_with_tag_official
 import tasks.kmp.generated.resources.works_with_tag_sync
@@ -74,12 +71,7 @@ import tasks.kmp.generated.resources.works_with_services
 import tasks.kmp.generated.resources.works_with_sync
 import tasks.kmp.generated.resources.works_with_tasker_description
 import tasks.kmp.generated.resources.works_with_todoagenda_description
-import tasks.kmp.generated.resources.works_with_wear_requires_googleplay
-import tasks.kmp.generated.resources.works_with_wearables
 import tasks.kmp.generated.resources.works_with_thunderbird_description
-import tasks.kmp.generated.resources.works_with_wear_description
-import tasks.kmp.generated.resources.works_with_xr_description
-import tasks.kmp.generated.resources.android_xr
 import tasks.kmp.generated.resources.works_with_xandikos_description
 import tasks.kmp.generated.resources.xandikos
 
@@ -183,42 +175,6 @@ val worksWithCatalog = listOf(
                 tags = setOf(WorksWithTag.DESKTOP),
                 links = WorksWithLinks(
                     web = "https://support.apple.com/guide/reminders/welcome/mac",
-                ),
-            ),
-        ),
-    ),
-    WorksWithGroup(
-        title = Res.string.works_with_wearables,
-        entries = listOf(
-            WorksWithEntry(
-                title = Res.string.wear_os,
-                description = Res.string.works_with_wear_description,
-                icon = TasksIcons.WATCH,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
-                requiresStore = AppStore.GOOGLE_PLAY,
-                requiresStoreDescription = Res.string.works_with_wear_requires_googleplay,
-                links = WorksWithLinks(
-                    web = TasksUrls.GOOGLE_PLAY_LISTING,
-                    play = "org.tasks",
-                ),
-            ),
-            WorksWithEntry(
-                title = Res.string.pebble,
-                description = Res.string.works_with_pebble_description,
-                icon = TasksIcons.DEVICES_OTHER,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
-                links = WorksWithLinks(web = TasksUrls.PEBBLE_LISTING),
-            ),
-            WorksWithEntry(
-                title = Res.string.android_xr,
-                description = Res.string.works_with_xr_description,
-                icon = TasksIcons.HEAD_MOUNTED_DEVICE,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
-                requiresStore = AppStore.GOOGLE_PLAY,
-                requiresStoreDescription = Res.string.works_with_wear_requires_googleplay,
-                links = WorksWithLinks(
-                    web = TasksUrls.GOOGLE_PLAY_LISTING,
-                    play = "org.tasks",
                 ),
             ),
         ),

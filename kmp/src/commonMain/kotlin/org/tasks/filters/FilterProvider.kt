@@ -95,9 +95,6 @@ class FilterProvider @Inject constructor(
     suspend fun filterPickerItems(): List<FilterListItem> =
             getAllFilters(showCreate = false, showCreateList = true, showSignIn = true)
 
-    suspend fun wearableFilters(): List<FilterListItem> =
-            getAllFilters(showCreate = false, forceExpand = true, hideUnused = true)
-
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
             getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
 
