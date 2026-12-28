@@ -43,13 +43,6 @@ class SectionedDataSource(
     val taskCount: Int
         get() = tasks.size
 
-    /** Tarefas em aberto, contando também as que estão em grupos recolhidos. */
-    val openCount: Int
-        get() = tasks.count { !it.isCompleted } +
-                sections.values
-                    .filter { it.collapsed && it.value != HEADER_COMPLETED }
-                    .sumOf { it.count }
-
     override val size: Int
         get() = tasks.size + sections.size
 
@@ -161,9 +154,8 @@ class SectionedDataSource(
         for (i in sections.indices) {
             val section = sections[i]
             section.firstPosition -= adjustment
-            val next = sections.getOrNull(i + 1)?.firstPosition?.minus(adjustment) ?: tasks.size
-            section.count = next - section.firstPosition
             if (section.collapsed) {
+                val next = sections.getOrNull(i + 1)?.firstPosition?.minus(adjustment) ?: tasks.size
                 tasks.subList(section.firstPosition, next).clear()
                 adjustment += next - section.firstPosition
             }
@@ -186,7 +178,7 @@ class SectionedDataSource(
         val newSectionedPosition = old.sectionedPosition + offset
         val previousSection = if (isHeader(newSectionedPosition - 1)) sections[newSectionedPosition - 1] else null
         val newFirstPosition = previousSection?.firstPosition ?: (old.firstPosition + offset)
-        val new = AdapterSection(newFirstPosition, old.value, newSectionedPosition, old.collapsed, old.header, old.count)
+        val new = AdapterSection(newFirstPosition, old.value, newSectionedPosition, old.collapsed, old.header)
         sections[new.sectionedPosition] = new
     }
 

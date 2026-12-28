@@ -1,17 +1,6 @@
 package org.tasks.ui
 
 import android.content.Context
-import android.text.format.DateFormat as AndroidDateFormat
-import com.todoroo.astrid.core.SortHelper
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
-import java.util.Locale
-import kotlin.math.abs
-import org.tasks.kmp.org.tasks.time.DateFormatter
-import org.tasks.kmp.org.tasks.time.DateStyle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -97,29 +86,6 @@ class TaskListViewModel @Inject constructor(
 ) {
     private val _banner = MutableStateFlow<Banner?>(null)
     val banner = _banner.asStateFlow()
-
-    /** Datas curtas nos cabeçalhos: "Hoje · dom., 27 de dez.", "Seg., 4 de jan." */
-    override suspend fun formatHeader(
-        value: Long,
-        groupMode: Int,
-        dateFormatter: DateFormatter,
-    ): String {
-        if (groupMode != SortHelper.SORT_DUE || value <= 0) {
-            return super.formatHeader(value, groupMode, dateFormatter)
-        }
-        val locale = Locale.getDefault()
-        val day = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
-        val today = LocalDate.now()
-        val skeleton = if (day.year == today.year) "EEEdMMM" else "EEEdMMMyyyy"
-        val date = day.format(
-            DateTimeFormatter.ofPattern(AndroidDateFormat.getBestDateTimePattern(locale, skeleton), locale)
-        )
-        return if (abs(ChronoUnit.DAYS.between(today, day)) <= 1) {
-            "${dateFormatter.relativeDay(value, DateStyle.FULL)} · $date"
-        } else {
-            date.replaceFirstChar { it.titlecase(locale) }
-        }
-    }
 
     fun updateBannerState() {
         viewModelScope.launch(Dispatchers.IO) {

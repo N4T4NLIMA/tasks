@@ -105,12 +105,6 @@ open class TaskListViewModel(
     private val _state = MutableStateFlow(State())
     val state = _state.asStateFlow()
 
-    protected open suspend fun formatHeader(
-        value: Long,
-        groupMode: Int,
-        dateFormatter: DateFormatter,
-    ): String = headerFormatter.headerString(value, groupMode, dateFormatter)
-
     fun setFilter(filter: Filter) {
         _state.update { it.copy(filter = filter) }
     }
@@ -208,7 +202,7 @@ open class TaskListViewModel(
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)
                     dataSource.formatHeaders { value ->
                         try {
-                            formatHeader(value, prefs.groupMode, dateFormatter)
+                            headerFormatter.headerString(value, prefs.groupMode, dateFormatter)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
