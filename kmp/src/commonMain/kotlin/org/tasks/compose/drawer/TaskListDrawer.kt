@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +67,9 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -106,7 +109,6 @@ import tasks.kmp.generated.resources.new_place
 import tasks.kmp.generated.resources.new_tag
 import tasks.kmp.generated.resources.not_signed_in
 import tasks.kmp.generated.resources.search
-import tasks.kmp.generated.resources.settings
 import tasks.kmp.generated.resources.sign_in
 
 val DrawerItemInset = 8.dp
@@ -129,7 +131,6 @@ fun TaskListDrawer(
     listState: LazyListState = rememberLazyListState(),
     searchButtonInset: Dp = 16.dp,
     showSearchButton: Boolean = true,
-    onSettingsClick: (() -> Unit)? = null,
     searchOnTop: Boolean = false,
 ) {
     // The query lives in the view model, not here. Where the sidebar is pinned to a rail the modal
@@ -150,8 +151,18 @@ fun TaskListDrawer(
     // copy that cleared on mount wiped the search the sidebar was showing every time a task was
     // opened or closed in that width band.
     var wasOpen by remember { mutableStateOf(drawerOpen) }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // rolar o menu fecha o teclado da busca
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (searchOnTop && listState.isScrollInProgress) focusManager.clearFocus()
+    }
     LaunchedEffect(drawerOpen) {
         if (wasOpen && !drawerOpen) {
+            if (searchOnTop) {
+                focusManager.clearFocus()
+                keyboard?.hide()
+            }
             searchRequested = false
             onQueryChange("")
         }
@@ -170,7 +181,9 @@ fun TaskListDrawer(
             .testTag(TestTags.NAVIGATION_DRAWER)
             .fillMaxSize()
             .consumeWindowInsets(PaddingValues(bottom = bottomNavPadding))
-            .imePadding(),
+            .imePadding()
+            // tocar em uma área vazia fecha o teclado
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -196,7 +209,8 @@ fun TaskListDrawer(
                             onTextChange = { onQueryChange(it) },
                             placeHolder = stringResource(Res.string.search),
                             onCloseClicked = { onQueryChange("") },
-                            onSearchClicked = {},
+                            onSearchClicked = { focusManager.clearFocus() },
+                            focusOnTapOnly = true,
                         )
                     }
                 }
@@ -243,26 +257,6 @@ fun TaskListDrawer(
                             expanded = expanded,
                             onClick = onSignIn,
                             onExpandDrawer = onExpandDrawer,
-                        )
-                    }
-                }
-            }
-            if (onSettingsClick != null && query.isBlank()) {
-                item(key = "settings") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = DrawerItemInset, vertical = 12.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable(onClick = onSettingsClick)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SymbolIcon(name = TasksIcons.SETTINGS, contentDescription = null)
-                        Text(
-                            text = stringResource(Res.string.settings),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 16.dp),
                         )
                     }
                 }

@@ -90,6 +90,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.tasks.preferences.MainPreferences
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
@@ -235,6 +237,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private var windowInsets: PaddingValues? = null
     private var recyclerViewState: Parcelable? = null
     private var hasWritableList = true
+    private var hasOverdue by mutableStateOf(false)
+    private var hideBottomBar by mutableStateOf(false)
     /** Texto inicial da adição rápida; nulo quando ela está fechada. */
     private var quickAddText by mutableStateOf<String?>(null)
     private val listPickerLauncher = registerForListPickerResult {
@@ -244,6 +248,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         finishActionMode()
     }
+    private val settingsRequest =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            (activity as? MainActivity)?.restartActivity()
+        }
+
     private val sortRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -287,6 +296,13 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
 
     override fun onRefresh() {
         syncAdapters.sync(SyncSource.USER_INITIATED)
+        // sem conta para sincronizar nada muda no estado, então o indicador é encerrado aqui
+        viewLifecycleOwner.lifecycleScope.launch {
+            delay(3_000)
+            val ongoing = listViewModel.state.value.syncOngoing
+            binding.bodyStandard.swipeLayout.isRefreshing = ongoing
+            binding.bodyEmpty.swipeLayoutEmpty.isRefreshing = ongoing
+        }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -333,6 +349,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         caldavDao.watchHasWritableList()
             .onEach { hasWritableList = it }
             .launchIn(viewLifecycleOwner.lifecycleScope)
+    }
+
+    fun setKeyboardOpen(open: Boolean) {
+        hideBottomBar = open
     }
 
     fun setNavigationClickListener(onClick: () -> Unit) {
@@ -443,6 +463,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     val results = it.tasks
                     if (results is TasksResults.Results) {
                         submitList(results.tasks)
+                        val open = results.tasks.openCount
+                        binding.toolbar.subtitle =
+                            resources.getQuantityString(R.plurals.Ntasks, open, open)
+                        hasOverdue = taskDao.countOverdue(currentTimeMillis().startOfDay()) > 0
                         if (results.tasks.isEmpty()) {
                             swipeRefreshLayout.visibility = View.GONE
                             emptyRefreshLayout.visibility = View.VISIBLE
@@ -460,8 +484,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         setupRefresh(swipeRefreshLayout)
         setupRefresh(emptyRefreshLayout)
         binding.toolbar.title = filter.title
-        binding.toolbar.setTitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall)
-        binding.toolbar.setTitleTextColor(themeColor.primaryColor)
+        binding.toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Tasks_ListTitle)
+        binding.toolbar.setSubtitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+        binding.toolbar.setTitleTextColor(MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0))
+        binding.toolbar.setSubtitleTextColor(MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
         val typedValue = TypedValue()
         requireContext().theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true)
         val scrimColor = typedValue.data
@@ -733,6 +759,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 }
                 true
             }
+            R.id.menu_settings -> {
+                settingsRequest.launch(Intent(requireContext(), MainPreferences::class.java))
+                true
+            }
             R.id.menu_reschedule_overdue -> {
                 rescheduleOverdue()
                 true
@@ -847,7 +877,9 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 theme = theme.themeBase.index,
                 primary = themeColor.primaryColor,
             ) {
-                FloatingNavBar(
+                // com o teclado aberto a barra some, para não subir junto com ele
+                if (!hideBottomBar) FloatingNavBar(
+                    hasOverdue = hasOverdue,
                     selected = when (filter) {
                         is MyTasksFilter -> NavDestination.TASKS
                         is TodayFilter -> NavDestination.TODAY

@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.todoroo.astrid.core.SortHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import org.tasks.R
 import org.tasks.filters.Filter
 import org.tasks.tasklist.SectionedDataSource
@@ -21,6 +22,7 @@ class HeaderViewHolder(
     private val chevron: ImageView = view.findViewById(R.id.chevron)
     private val row = view.findViewById<View>(R.id.header_row)
     private val reschedule = view.findViewById<TextView>(R.id.reschedule)
+    private val count: TextView = view.findViewById(R.id.count)
     private var sortGroup = -1L
     private var rotation = 0f
 
@@ -33,7 +35,15 @@ class HeaderViewHolder(
         } else {
             row.visibility = View.VISIBLE
             this.title.text = header
-            this.title.setTextColor(section.headerColor(context, groupMode))
+            val accent = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, 0)
+            this.title.setTextColor(
+                if (groupMode == SortHelper.SORT_DUE && section.value == SectionedDataSource.HEADER_OVERDUE) {
+                    context.getColor(R.color.overdue)
+                } else {
+                    section.headerColor(context, groupMode, accent)
+                }
+            )
+            count.text = section.count.toString()
             rotation = if (section.collapsed) -180f else 0f
             chevron.rotation = rotation
         }

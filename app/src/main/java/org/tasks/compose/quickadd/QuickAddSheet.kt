@@ -6,11 +6,16 @@ import android.speech.RecognizerIntent
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +34,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +82,8 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val CHIP_HEIGHT = 40.dp
+private val CHIP_SHAPE = RoundedCornerShape(12.dp)
 private const val DAILY = "FREQ=DAILY"
 private const val WEEKLY = "FREQ=WEEKLY"
 private const val MONTHLY = "FREQ=MONTHLY"
@@ -87,7 +93,7 @@ private const val YEARLY = "FREQ=YEARLY"
  * Adição rápida com linguagem natural. O que o usuário escolhe nos botões vale mais do que o que
  * foi entendido do texto. Lembrete, local, subtarefa e "Mais opções" continuam no editor completo.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickAddSheet(
     initialText: String,
@@ -268,7 +274,12 @@ fun QuickAddSheet(
                     .fillMaxWidth()
                     .padding(top = 8.dp, bottom = 12.dp),
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // uma linha só: o restante aparece arrastando para o lado
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val today = LocalDate.now()
                 MenuChip(
                     label = when (date) {
@@ -278,6 +289,14 @@ fun QuickAddSheet(
                         else -> date.format(DateTimeFormatter.ofPattern("EEE, d MMM"))
                     },
                     selected = date != null,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_outline_event_24px),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                 ) { close ->
                     Item(R.string.qs_today) { pickedDay = today.toEpochDay(); close() }
                     Item(R.string.qs_tomorrow) { pickedDay = today.plusDays(1).toEpochDay(); close() }
@@ -285,6 +304,8 @@ fun QuickAddSheet(
                     Item(R.string.qs_pick) { showDatePicker = true; close() }
                 }
                 FilterChip(
+                    modifier = Modifier.height(CHIP_HEIGHT),
+                    shape = CHIP_SHAPE,
                     selected = time != null,
                     onClick = { showTimePicker = true },
                     label = {
@@ -328,6 +349,16 @@ fun QuickAddSheet(
                         }
                     ),
                     selected = priority != null,
+                    icon = {
+                        Dot(
+                            when (priority) {
+                                Task.Priority.HIGH -> Color(0xFFF44336)
+                                Task.Priority.MEDIUM -> Color(0xFFFFB300)
+                                Task.Priority.LOW -> Color(0xFF42A5F5)
+                                else -> Color.Gray
+                            }
+                        )
+                    },
                 ) { close ->
                     Item(R.string.qs_high) { pickedPriority = Task.Priority.HIGH; close() }
                     Item(R.string.qs_medium) { pickedPriority = Task.Priority.MEDIUM; close() }
@@ -359,20 +390,26 @@ fun QuickAddSheet(
                     R.string.qs_more,
                 ).forEach { label ->
                     FilterChip(
+                        modifier = Modifier.height(CHIP_HEIGHT),
+                        shape = CHIP_SHAPE,
                         selected = false,
                         onClick = { onOpenEditor(draft()) },
                         label = { Text(stringResource(label)) },
                     )
                 }
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box {
                     var open by remember { mutableStateOf(false) }
                     TextButton(onClick = { open = true }) {
+                        Dot(list?.tint?.takeIf { it != 0 }?.let { Color(it) } ?: Color.Gray)
                         Text(
-                            "# " + (list?.title ?: currentListName
-                                ?: stringResource(R.string.qs_default))
+                            text = (list?.title ?: currentListName
+                                ?: stringResource(R.string.qs_default)) + "  ▾",
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -466,15 +503,28 @@ fun QuickAddSheet(
 private fun MenuChip(
     label: String,
     selected: Boolean,
+    icon: (@Composable () -> Unit)? = null,
     items: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilterChip(selected = selected, onClick = { open = true }, label = { Text(label) })
+        FilterChip(
+            modifier = Modifier.height(CHIP_HEIGHT),
+            shape = CHIP_SHAPE,
+            selected = selected,
+            onClick = { open = true },
+            leadingIcon = icon,
+            label = { Text(label, maxLines = 1) },
+        )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             items { open = false }
         }
     }
+}
+
+@Composable
+private fun Dot(color: Color) {
+    Box(Modifier.size(14.dp).background(color, CircleShape))
 }
 
 @Composable
