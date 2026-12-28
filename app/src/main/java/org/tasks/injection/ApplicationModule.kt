@@ -21,7 +21,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.tasks.BuildConfig
 import org.tasks.LocalBroadcastManager
-import org.tasks.R
 import org.tasks.analytics.Analytics
 import org.tasks.analytics.CrashReporting
 import org.tasks.analytics.Firebase
@@ -96,9 +95,6 @@ import org.tasks.jobs.WorkManager
 import org.tasks.notifications.Notifier
 import org.tasks.opentasks.OpenTaskContentObserver
 import org.tasks.opentasks.OpenTasksSynchronizer
-import org.tasks.pebble.PebbleMessageHandler
-import org.tasks.pebble.PebbleRefresher
-import org.tasks.pebble.PebbleService
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
@@ -108,18 +104,14 @@ import org.tasks.repeats.RepeatRuleToString
 import org.tasks.security.AndroidKeyStoreEncryption
 import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.TaskCleanup
-import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.microsoft.AndroidMicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.sync.microsoft.MicrosoftSynchronizer
 import org.tasks.sync.microsoft.MicrosoftTokenProvider
-import org.tasks.tasklist.HeaderFormatter
-import org.tasks.themes.ColorProvider
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.PendingTaskSaves
-import org.tasks.watch.WatchServiceLogic
 import java.util.Locale
 import java.util.concurrent.Executors
 import javax.inject.Singleton
@@ -623,55 +615,4 @@ class ApplicationModule {
 
     @Provides
     fun providesTaskCleanup(impl: AndroidCleanup): TaskCleanup = impl
-
-    @Provides
-    fun providesPebbleRefresher(
-        @ApplicationContext context: Context,
-    ) = PebbleRefresher(context)
-
-    @Provides
-    fun providesWatchServiceLogic(
-        taskDao: TaskDao,
-        taskSaver: TaskSaver,
-        preferences: Preferences,
-        taskCompleter: TaskCompleter,
-        headerFormatter: HeaderFormatter,
-        analytics: Analytics,
-        filterProvider: FilterProvider,
-        purchaseState: PurchaseState,
-        colorProvider: ColorProvider,
-        defaultFilterProvider: DefaultFilterProvider,
-        taskCreator: TaskCreator,
-        @ApplicationContext context: Context,
-    ) = WatchServiceLogic(
-        taskDao = taskDao,
-        taskSaver = taskSaver,
-        appPreferences = preferences,
-        taskCompleter = taskCompleter,
-        headerFormatter = headerFormatter,
-        analytics = analytics,
-        filterProvider = filterProvider,
-        purchaseState = purchaseState,
-        colorProvider = colorProvider,
-        defaultFilterProvider = defaultFilterProvider,
-        taskCreator = taskCreator,
-        context = context,
-    )
-
-    @Provides
-    fun providesPebbleMessageHandler(
-        watchServiceLogic: WatchServiceLogic,
-        firebase: Firebase,
-    ) = PebbleMessageHandler(
-        watchService = watchServiceLogic,
-        analytics = firebase,
-    )
-
-    @Provides
-    @Singleton
-    fun providesPebbleService(
-        @ApplicationContext context: Context,
-        messageHandler: PebbleMessageHandler,
-        @ApplicationScope scope: CoroutineScope,
-    ) = PebbleService(context, messageHandler, scope)
 }

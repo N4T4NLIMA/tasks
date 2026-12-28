@@ -46,7 +46,6 @@ import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
 import org.tasks.notifications.NotificationManager.Companion.createMiscellaneousNotificationChannel
 import org.tasks.opentasks.OpenTaskContentObserver
-import org.tasks.pebble.PebbleService
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.receivers.ExternalRefreshWork
@@ -79,7 +78,6 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
     @Inject lateinit var dirtyDao: Lazy<DirtyDao>
     @Inject lateinit var firebase: Firebase
-    @Inject lateinit var pebbleService: PebbleService
     @Inject lateinit var pushTokenManager: Lazy<PushTokenManager>
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -204,7 +202,6 @@ class TasksApplication : Application(), Configuration.Provider {
         locationService.get().registerAllGeofences()
         CaldavClient.registerFactories()
         pushTokenManager.get().registerTokenForAllAccounts()
-        pebbleService.register()
         Timber.d("Background work started")
     }
 

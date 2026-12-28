@@ -655,7 +655,6 @@
     <string name="works_with_servers">Auto-hospedagem</string>
     <string name="works_with_mobile">Aplicativos móveis</string>
     <string name="works_with_desktop_apps">Aplicativos desktop</string>
-    <string name="works_with_wearables">Vestíveis</string>
     <string name="works_with_services">Serviços de tarefa</string>
     <string name="works_with_launchers">Launchers</string>
     <string name="works_with_calendars">Calendários e widgets</string>
@@ -682,9 +681,6 @@
     <string name="works_with_ios">Tasks.org para iOS</string>
     <string name="works_with_coming_soon">Em breve</string>
     <string name="works_with_desktop_description">macOS, Windows e Linux</string>
-    <string name="works_with_wear_description">Tasks.org no seu relógio</string>
-    <string name="works_with_wear_requires_googleplay">Requer a versão Google Play do Tasks.org</string>
-    <string name="works_with_pebble_description">Watchapp para relógios inteligentes Pebble</string>
     <string name="works_with_content_provider">API do provedor de conteúdo</string>
     <string name="works_with_content_provider_description">Leia e grave dados do Tasks.org a partir do seu próprio app</string>
     <string name="works_with_missing">Percebeu algo faltando? %1$s ou mande email para %2$s.</string>
