@@ -8,18 +8,15 @@
 
     <TextView
         android:id="@+id/header"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_toStartOf="@+id/reschedule"
         android:gravity="start|center_vertical"
-        android:minHeight="48dp"
-        android:paddingStart="@dimen/keyline_first"
-        android:paddingTop="12dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="8dp"
-        android:textColor="?attr/colorPrimary"
-        android:textSize="14sp"
+        android:padding="@dimen/keyline_first"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/sku_details_row_text_size"
         app:fontFamily="sans-serif-medium" />
 
     <TextView
@@ -28,51 +25,24 @@
         android:layout_height="wrap_content"
         android:layout_alignBottom="@id/header"
         android:layout_alignTop="@id/header"
-        android:layout_toStartOf="@+id/count"
+        android:layout_toStartOf="@+id/chevron"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:gravity="center_vertical"
         android:paddingStart="12dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp"
+        android:paddingEnd="4dp"
         android:text="@string/reschedule_header"
         android:textColor="?attr/colorPrimary"
         android:textSize="14sp"
         android:visibility="gone"
         app:fontFamily="sans-serif-medium" />
 
-    <TextView
-        android:id="@+id/count"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBottom="@id/header"
-        android:layout_alignTop="@id/header"
-        android:layout_toStartOf="@+id/chevron"
-        android:gravity="center_vertical"
-        android:paddingTop="12dp"
-        android:paddingEnd="4dp"
-        android:paddingBottom="8dp"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="12sp" />
-
     <ImageView
         android:id="@+id/chevron"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_alignBottom="@id/header"
         android:layout_alignParentEnd="true"
-        android:layout_marginBottom="8dp"
-        android:layout_marginEnd="@dimen/keyline_first"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/keyline_first"
         android:src="@drawable/ic_keyboard_arrow_up_black_24dp"
         app:tint="?attr/colorOnSurfaceVariant" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_below="@id/header"
-        android:layout_marginStart="@dimen/keyline_first"
-        android:layout_marginEnd="@dimen/keyline_first"
-        android:alpha="0.4"
-        android:background="?attr/colorOutlineVariant" />
 
 </RelativeLayout>

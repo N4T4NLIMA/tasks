@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qs_title_hint">Nome da tarefa, ex.: Pagar aluguel amanhã 18h p1 #Casa *contas</string>
+    <string name="qs_title_hint">Nome da tarefa, ex.: Pagar aluguel amanhã 18h p1 #Casa</string>
     <string name="qs_description">Descrição</string>
     <string name="qs_date">Data</string>
     <string name="qs_time">Hora</string>

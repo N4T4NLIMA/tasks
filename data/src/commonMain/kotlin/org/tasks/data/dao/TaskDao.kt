@@ -56,9 +56,6 @@ FROM (
     @Query("SELECT * FROM tasks WHERE _id IN (:ids)")
     internal abstract suspend fun fetchInternal(ids: List<Long>): List<Task>
 
-    @Query("SELECT COUNT(1) FROM tasks WHERE completed = 0 AND deleted = 0 AND dueDate > 0 AND dueDate < :today")
-    abstract suspend fun countOverdue(today: Long): Int
-
     @Query("SELECT COUNT(1) FROM tasks WHERE timerStart > 0 AND deleted = 0")
     abstract suspend fun activeTimers(): Int
 

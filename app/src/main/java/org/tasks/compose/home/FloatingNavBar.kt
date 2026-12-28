@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -23,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,7 +47,6 @@ fun FloatingNavBar(
     onBrowse: () -> Unit,
     onAdd: () -> Unit,
     onVoice: (() -> Unit)?,
-    hasOverdue: Boolean = false,
 ) {
     Row(
         modifier = Modifier
@@ -74,7 +70,6 @@ fun FloatingNavBar(
                     selected = selected == NavDestination.TODAY,
                     onClick = onToday,
                     iconText = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString(),
-                    badge = hasOverdue,
                 )
                 NavItem(R.drawable.ic_outline_search_24px, R.string.nav_search, false, onSearch)
                 NavItem(R.drawable.ic_nav_browse, R.string.nav_browse, false, onBrowse)
@@ -117,7 +112,6 @@ private fun RowScope.NavItem(
     selected: Boolean,
     onClick: () -> Unit,
     iconText: String? = null,
-    badge: Boolean = false,
 ) {
     val color = if (selected) {
         MaterialTheme.colorScheme.primary
@@ -141,16 +135,6 @@ private fun RowScope.NavItem(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            if (badge) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 4.dp, y = (-1).dp)
-                        .size(7.dp)
-                        .background(colorResource(R.color.overdue), CircleShape)
-                        .zIndex(1f)
-                )
-            }
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
