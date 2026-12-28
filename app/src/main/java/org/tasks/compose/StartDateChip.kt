@@ -3,6 +3,7 @@ package org.tasks.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import org.tasks.compose.chips.LocalQuietChips
 import org.tasks.kmp.org.tasks.time.DateFormatter
 
 @Composable
@@ -19,7 +20,11 @@ fun StartDateChip(
         startDate = startDate,
         compact = compact,
         timeOnly = timeOnly,
-        chipColor = remember { Color(colorProvider(0)) },
+        chipColor = if (LocalQuietChips.current) {
+            Color.Unspecified
+        } else {
+            remember { Color(colorProvider(0)) }
+        },
         dateFormatter = dateFormatter,
     )
 }
