@@ -1,20 +1,15 @@
 @file:Suppress("UnstableApiUsage")
 
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
     kotlin("android")
     id("dagger.hilt.android.plugin")
-    id("com.google.android.gms.oss-licenses-plugin")
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose.compiler)
-    alias(libs.plugins.androidx.baselineprofile)
 }
 
 val appVersionCode: Int by extra
@@ -86,9 +81,6 @@ android {
     @Suppress("LocalVariableName")
     buildTypes {
         debug {
-            configure<CrashlyticsExtension> {
-                mappingFileUploadEnabled = false
-            }
             val tasks_mapbox_key_debug: String? by project
             val tasks_google_key_debug: String? by project
             resValue("string", "mapbox_key", tasks_mapbox_key_debug ?: "")
@@ -113,23 +105,13 @@ android {
             }
             signingConfig = signingConfigs.getByName("release")
         }
-        create("nonMinifiedRelease") {
-            initWith(getByName("release"))
-            isMinifyEnabled = false
-            isShrinkResources = false
-            signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += listOf("release")
-        }
     }
 
     productFlavors {
         create("generic") {
-            dimension = "store"
-            proguardFile("proguard-generic.pro")
-        }
-        create("googleplay") {
             isDefault = true
             dimension = "store"
+            proguardFile("proguard-generic.pro")
         }
     }
     packaging {
@@ -162,16 +144,6 @@ android {
     namespace = "org.tasks"
 }
 
-androidComponents {
-    onVariants(selector().withBuildType("nonMinifiedRelease")) { variant ->
-        variant.sources.java?.addStaticSourceDirectory("src/release/java")
-        variant.sources.res?.addStaticSourceDirectory("src/release/res")
-        variant.flavorName?.takeIf { it.isNotEmpty() }?.let { flavor ->
-            variant.sources.res?.addStaticSourceDirectory("src/${flavor}Release/res")
-        }
-    }
-}
-
 configurations.all {
     exclude(group = "org.apache.httpcomponents")
     exclude(group = "org.checkerframework")
@@ -183,13 +155,10 @@ configurations.all {
 }
 
 val genericImplementation by configurations
-val googleplayImplementation by configurations
-val testGoogleplayImplementation by configurations
 
 dependencies {
     implementation(projects.data)
     implementation(projects.kmp)
-    baselineProfile(projects.baselineprofile)
     implementation(libs.kermit)
     implementation(libs.androidx.navigation)
     implementation(libs.androidx.browser)
@@ -288,23 +257,6 @@ dependencies {
 
     implementation(libs.accompanist.permissions)
 
-    googleplayImplementation(platform(libs.firebase))
-    googleplayImplementation(libs.firebase.crashlytics)
-    googleplayImplementation(libs.posthog.android)
-    googleplayImplementation(libs.firebase.config)
-    googleplayImplementation(libs.firebase.messaging)
-    googleplayImplementation(libs.play.services.location)
-    googleplayImplementation(libs.play.services.maps)
-    googleplayImplementation(projects.googleplay)
-    googleplayImplementation(libs.play.review)
-    googleplayImplementation(libs.play.services.oss.licenses)
-    googleplayImplementation(libs.horologist.datalayer.phone)
-    googleplayImplementation(libs.horologist.datalayer.grpc)
-    googleplayImplementation(libs.horologist.datalayer.core)
-    googleplayImplementation(libs.play.services.wearable)
-    googleplayImplementation(libs.play.services.code.scanner)
-    googleplayImplementation(projects.wearDatalayer)
-
     androidTestImplementation(libs.dagger.hilt.testing)
     kspAndroidTest(libs.dagger.hilt.compiler)
     kspAndroidTest(libs.androidx.hilt.compiler)
@@ -325,5 +277,4 @@ dependencies {
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
     testImplementation(libs.xpp3)
-    testGoogleplayImplementation(testFixtures(projects.googleplay))
 }
