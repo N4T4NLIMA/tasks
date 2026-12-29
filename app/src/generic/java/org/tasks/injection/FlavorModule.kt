@@ -53,7 +53,7 @@ class FlavorModule {
     fun getPlatformConfiguration() = PlatformConfiguration(
         supportsTasksOrg = false,
         supportsCaldav = true,
-        supportsGoogleTasks = false,
+        supportsGoogleTasks = true,
         supportsMicrosoft = false,
         supportsBackupImport = true,
         supportsGeofences = true,
