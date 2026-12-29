@@ -117,7 +117,7 @@ kotlin {
         }
         jvmCommonMain.dependencies {
             api(libs.ical4j)
-            api(libs.google.api.tasks)
+            api(libs.google.api.drive)
             api(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
             compileOnly(libs.slf4j.api)

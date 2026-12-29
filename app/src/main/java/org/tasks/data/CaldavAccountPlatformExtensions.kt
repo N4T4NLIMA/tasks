@@ -1,7 +1,6 @@
 package org.tasks.data
 
 import android.app.Activity
-import org.tasks.activities.GoogleTaskListSettingsActivity
 import org.tasks.caldav.CaldavCalendarSettingsActivity
 import org.tasks.caldav.LocalListSettingsActivity
 import org.tasks.data.entity.CaldavAccount
@@ -12,6 +11,5 @@ fun CaldavAccount.isTasksSubscription(): Boolean {
 
 fun CaldavAccount.listSettingsClass(): Class<out Activity> = when(accountType) {
     CaldavAccount.TYPE_LOCAL -> LocalListSettingsActivity::class.java
-    CaldavAccount.TYPE_GOOGLE_TASKS -> GoogleTaskListSettingsActivity::class.java
     else -> CaldavCalendarSettingsActivity::class.java
 }

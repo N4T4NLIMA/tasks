@@ -39,7 +39,6 @@ import org.tasks.repeats.RepeatRuleToString
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.tasklist.HeaderFormatter
-import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 import java.lang.reflect.Proxy
 import kotlin.reflect.KClass
@@ -118,7 +117,6 @@ class AppGraphTest {
             DesktopLinkService::class,
             FilterPreferenceCodec::class,
             GitHubSponsorClient::class,
-            GoogleTaskListSettingsViewModel::class,
             LogExporter::class,
             McpServerController::class,
             NewListAccounts::class,

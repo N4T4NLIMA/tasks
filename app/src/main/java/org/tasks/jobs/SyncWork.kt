@@ -27,7 +27,6 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.extensions.Context.hasNetworkConnectivity
-import org.tasks.gtasks.AndroidGoogleTaskSynchronizer
 import org.tasks.injection.BaseWorker
 import org.tasks.notifications.NotificationManager
 import org.tasks.preferences.Preferences
@@ -45,7 +44,6 @@ class SyncWork @AssistedInject constructor(
     private val preferences: Preferences,
     private val caldavDao: CaldavDao,
     private val caldavSynchronizer: Lazy<CaldavSynchronizer>,
-    private val googleTaskSynchronizer: Lazy<AndroidGoogleTaskSynchronizer>,
     private val inventory: Inventory,
     private val tasksPreferences: TasksPreferences,
 ) : BaseWorker(context, workerParams, firebase) {
@@ -121,18 +119,9 @@ class SyncWork @AssistedInject constructor(
         }
         val hasNetworkConnectivity = context.hasNetworkConnectivity()
         if (hasNetworkConnectivity && hasTosAcceptance()) {
-            googleTaskJobs().plus(caldavJobs()).awaitAll()
+            caldavJobs().awaitAll()
         }
         inventory.updateTasksAccount()
-    }
-
-    private suspend fun googleTaskJobs(): List<Deferred<Unit>> = coroutineScope {
-        getGoogleAccounts()
-            .map { account ->
-                async(Dispatchers.IO) {
-                    googleTaskSynchronizer.get().sync(account)
-                }
-            }
     }
 
     private suspend fun caldavJobs(): List<Deferred<Unit>> = coroutineScope {
@@ -146,9 +135,6 @@ class SyncWork @AssistedInject constructor(
             }
         }
     }
-
-    private suspend fun getGoogleAccounts() =
-        caldavDao.getAccounts(CaldavAccount.TYPE_GOOGLE_TASKS)
 
     private suspend fun getCaldavAccounts() =
             caldavDao.getAccounts(TYPE_CALDAV, TYPE_TASKS)

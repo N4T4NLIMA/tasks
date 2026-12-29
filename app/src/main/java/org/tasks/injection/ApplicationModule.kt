@@ -26,7 +26,6 @@ import org.tasks.analytics.CrashReporting
 import org.tasks.analytics.Firebase
 import org.tasks.analytics.Reporting
 import org.tasks.audio.SoundPlayer
-import org.tasks.auth.DeviceGoogleTasksSignIn
 import org.tasks.ForegroundActivity
 import org.tasks.sync.microsoft.MicrosoftSignIn
 import org.tasks.auth.OAuthSignInHandler
@@ -375,12 +374,6 @@ class ApplicationModule {
         signIn = signIn,
         oauthPlatforms = setOf(Platform.TASKS_ORG),
         platformSignIns = mapOf(
-            Platform.GOOGLE_TASKS to DeviceGoogleTasksSignIn(
-                googleAccountPicker = googleAccountPicker,
-                caldavDao = caldavDao,
-                analytics = firebase,
-                authorizedOnAccountChosen = true,
-            ),
             Platform.MICROSOFT to microsoftSignIn.from(foregroundActivity::awaitResumed),
         ),
     )
@@ -492,12 +485,10 @@ class ApplicationModule {
         caldavDao: CaldavDao,
         taskDeleter: TaskDeleter,
         caldavClientProvider: CaldavClientProvider,
-        invokerFactory: org.tasks.googleapis.InvokerFactory,
     ) = org.tasks.api.ApiListManager(
         caldavDao = caldavDao,
         taskDeleter = taskDeleter,
         caldavClientProvider = caldavClientProvider,
-        gtasksInvoker = { invokerFactory.getGtasksInvoker(it.username!!) },
     )
 
     @Provides

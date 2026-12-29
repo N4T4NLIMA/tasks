@@ -63,3 +63,5 @@ abstract class BaseInvoker(
         val APP_NAME = "Tasks/${TasksBuildConfig.VERSION_NAME}"
     }
 }
+
+class HttpNotFoundException(message: String?) : IOException(message)

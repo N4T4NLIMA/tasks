@@ -191,7 +191,6 @@ abstract class ApiEngineTestCase {
                 caldavDao = caldavDao,
                 taskDeleter = taskDeleter,
                 caldavClientProvider = mock(),
-                gtasksInvoker = { mock() },
             ),
             tagMetadataEditor = tagMetadataSync,
         )

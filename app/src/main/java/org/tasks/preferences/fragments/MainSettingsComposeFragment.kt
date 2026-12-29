@@ -50,7 +50,6 @@ import org.tasks.preferences.MainSettingsViewModel
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.PreferencesViewModel
 import org.tasks.preferences.ProCardViewModel
-import org.tasks.preferences.fragments.GoogleTasksAccount.Companion.newGoogleTasksAccountPreference
 import org.tasks.preferences.fragments.CaldavAccountFragment.Companion.newCaldavAccountFragment
 import org.tasks.preferences.fragments.LocalAccount.Companion.newLocalAccountPreference
 import org.tasks.preferences.fragments.TasksAccount.Companion.newTasksAccountPreference
@@ -224,12 +223,6 @@ class MainSettingsComposeFragment : Fragment() {
                     )
                 }
             }
-            account.isGoogleTasks -> {
-                activity.startPreference(
-                    newGoogleTasksAccountPreference(account),
-                    getString(R.string.gtasks_GPr_header)
-                )
-            }
             account.isLocalList -> {
                 activity.startPreference(
                     newLocalAccountPreference(account),
@@ -324,7 +317,6 @@ class MainSettingsComposeFragment : Fragment() {
     }
 
     companion object {
-        const val REQUEST_GOOGLE_TASKS = 10014
         const val REQUEST_TASKS_ORG = 10016
         private const val REQUEST_ADD_ACCOUNT = 10017
     }

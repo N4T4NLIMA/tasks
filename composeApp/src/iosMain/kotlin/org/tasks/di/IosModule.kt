@@ -60,7 +60,6 @@ import org.tasks.caldav.VtodoCache
 import org.tasks.compose.IosAppPlatform
 import org.tasks.compose.AppPlatform
 import org.tasks.compose.accounts.Platform
-import org.tasks.data.TaskCreator
 import org.tasks.data.db.CommonMigrations
 import org.tasks.data.db.Database
 import org.tasks.data.db.setBundledDriver
@@ -68,9 +67,6 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
 import org.tasks.fcm.ApnsTokenProvider
 import org.tasks.fcm.FcmTokenProvider
-import org.tasks.googleapis.GoogleTasksAccountSynchronizer
-import org.tasks.googleapis.KtorGoogleTasksApiFactory
-import org.tasks.googleapis.OAuthTokenAccountAccess
 import org.tasks.http.KtorClientFactory
 import org.tasks.jobs.BackgroundWork
 import org.tasks.kmp.IosBuildConfig
@@ -91,7 +87,6 @@ import org.tasks.sse.SseClient
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncRunner
 import org.tasks.sync.SyncSource
-import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
@@ -109,7 +104,7 @@ actual fun platformModule(): Module = module {
         PlatformConfiguration(
             versionCode = TasksBuildConfig.VERSION_CODE,
             supportsCaldav = true,
-            supportsGoogleTasks = true,
+            supportsGoogleTasks = false,
             supportsNotifications = false,
             supportsLogExport = true,
             billingProvider = BillingProvider.APP_STORE,
@@ -161,53 +156,10 @@ actual fun platformModule(): Module = module {
     single<Map<OAuthProvider, NativeAuthorizer>>(NativeAuthorizers) {
         mapOf(OAuthProvider.APPLE to AppleAuthorizer(get(), get()))
     }
-    single {
-        KtorGoogleTasksApiFactory(
-            httpClientFactory = get(),
-            tokenStore = OAuthTokenStore(
-                encryption = get(),
-                caldavDao = get(),
-                oauthClient = get(),
-                refreshWhenExpiryUnknown = false,
-            ),
-        )
-    }
-    factory {
-        GoogleTasksAccountSynchronizer(
-            caldavDao = get(),
-            taskDao = get(),
-            dirtyDao = get(),
-            taskSaver = get(),
-            reporting = get(),
-            googleTaskDao = get(),
-            defaultListProvider = get(),
-            refreshBroadcaster = get(),
-            taskDeleter = get(),
-            alarmDao = get(),
-            appPreferences = get(),
-            repeatTaskHelper = get(),
-            taskCompleter = get(),
-            createTask = { TaskCreator().createBlankTask() },
-            credentials = OAuthTokenAccountAccess,
-            api = { account -> get<KtorGoogleTasksApiFactory>().forAccount(account) },
-        )
-    }
-    viewModel { params ->
-        GoogleTaskListSettingsViewModel(
-            caldavDao = get(),
-            taskDeleter = get(),
-            reporting = get(),
-            purchaseState = get(),
-            invokerFactory = { account -> get<KtorGoogleTasksApiFactory>().forAccount(account) },
-            isDark = params.get(),
-            account = params.get(),
-            calendar = params.get(),
-        )
-    }
     factory<SignInHandler>(PlatformSignInHandler) {
         OAuthSignInHandler(
             signIn = get<TasksOAuthSignIn>(),
-            oauthPlatforms = setOf(Platform.TASKS_ORG, Platform.GOOGLE_TASKS),
+            oauthPlatforms = setOf(Platform.TASKS_ORG),
         )
     }
     single {
@@ -275,9 +227,6 @@ actual fun platformModule(): Module = module {
             val synchronizer = get<CaldavSynchronizer>()
             pass.accounts(CaldavAccount.TYPE_CALDAV, CaldavAccount.TYPE_TASKS).forEach { account ->
                 synchronizer.sync(account, hasPro = pass.hasPro)
-            }
-            pass.accounts(CaldavAccount.TYPE_GOOGLE_TASKS).forEach { account ->
-                get<GoogleTasksAccountSynchronizer>().sync(account, hasPro = pass.googleTasksPro)
             }
         }
     }

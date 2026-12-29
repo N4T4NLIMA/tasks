@@ -31,7 +31,6 @@ import org.tasks.viewmodel.CaldavAccountSettingsViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
-import org.tasks.viewmodel.GoogleTasksAccountViewModel
 import org.tasks.viewmodel.HelpAndFeedbackViewModel
 import org.tasks.viewmodel.LocalAccountViewModel
 import org.tasks.viewmodel.LocalListSettingsViewModel
@@ -139,12 +138,6 @@ val appModule: Module = module {
             caldavDao = get(),
             tasksPreferences = get(),
             reporting = get(),
-        )
-    }
-    viewModel {
-        GoogleTasksAccountViewModel(
-            caldavDao = get(),
-            taskDeleter = get(),
         )
     }
     viewModel {

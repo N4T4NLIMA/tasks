@@ -5,14 +5,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.ActivityResult
-import com.google.api.services.tasks.TasksScopes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.tasks.ui.DisplayableException
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.google_tasks_permission_not_granted
 import java.util.concurrent.atomic.AtomicLong
 
 class GoogleAccountPicker(
@@ -23,7 +20,7 @@ class GoogleAccountPicker(
 
     suspend fun pick(
         loginHint: String?,
-        scope: String = TasksScopes.TASKS,
+        scope: String,
         onAccountChosen: () -> Unit = {},
     ): String = mutex.withLock {
         val accountName = googleAccountManager.getAccount(loginHint)?.name
@@ -35,9 +32,6 @@ class GoogleAccountPicker(
         googleAccountManager.authorize(accountName, scope)?.let { consent ->
             launch(consent)
             if (googleAccountManager.authorize(accountName, scope) != null) {
-                if (scope == TasksScopes.TASKS) {
-                    throw DisplayableException(Res.string.google_tasks_permission_not_granted)
-                }
                 throw CancellationException("Access not granted")
             }
         }

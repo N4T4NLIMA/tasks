@@ -12,14 +12,12 @@ import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
-import org.tasks.googleapis.GtasksInvoker
 import org.tasks.service.TaskDeleter
 
 class ApiListManager(
     private val caldavDao: CaldavDao,
     private val taskDeleter: TaskDeleter,
     private val caldavClientProvider: CaldavClientProvider,
-    private val gtasksInvoker: suspend (CaldavAccount) -> GtasksInvoker,
 ) : ListManager {
     private val remoteCalls = Semaphore(1)
 

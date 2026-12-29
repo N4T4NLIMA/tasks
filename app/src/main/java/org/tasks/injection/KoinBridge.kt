@@ -85,8 +85,6 @@ import org.tasks.service.TaskMigrator
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.tasklist.HeaderFormatter
-import org.tasks.googleapis.InvokerFactory
-import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 
 @EntryPoint
@@ -156,7 +154,6 @@ interface HiltBridge {
     fun stripeCheckouts(): StripeCheckouts
     fun composeRefreshBroadcaster(): ComposeRefreshBroadcaster
     fun appPlatform(): AndroidAppPlatform
-    fun invokerFactory(): InvokerFactory
     fun logExporter(): AndroidLogExporter
     fun storeBillingProvider(): StoreBillingProvider?
 }
@@ -228,7 +225,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.stripeCheckouts() }
     factory { bridge.composeRefreshBroadcaster() }
     factory { bridge.appPlatform() }
-    factory { bridge.invokerFactory() }
     factory { bridge.logExporter() }
     factory<Encryption> { bridge.keyStoreEncryption() }
     factory<RefreshEvents> { bridge.composeRefreshBroadcaster() }
@@ -261,18 +257,4 @@ val androidAppModule: Module = module {
     factory {
         TasksOrgAccountSignInHandler(delegate = get(HiltSignInHandler), caldavDao = get())
     } bind SignInHandler::class
-    viewModel { params ->
-        val invokers = get<InvokerFactory>()
-        GoogleTaskListSettingsViewModel(
-            caldavDao = get(),
-            taskDeleter = get(),
-            reporting = get(),
-            purchaseState = get(),
-            invokerFactory = { account -> invokers.getGtasksInvoker(account.username!!) },
-            hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
-            isDark = params.get(),
-            account = params.get(),
-            calendar = params.get(),
-        )
-    }
 }

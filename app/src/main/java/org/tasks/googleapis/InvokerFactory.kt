@@ -2,7 +2,6 @@ package org.tasks.googleapis
 
 import android.content.Context
 import com.google.api.services.drive.DriveScopes
-import com.google.api.services.tasks.TasksScopes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.R
 import org.tasks.drive.DriveInvoker
@@ -22,9 +21,5 @@ class InvokerFactory @Inject constructor(
                     preferences.getStringValue(R.string.p_google_drive_backup_account) ?: "",
                     DriveScopes.DRIVE_FILE,
             ),
-    )
-
-    fun getGtasksInvoker(account: String) = GtasksInvoker(
-            credentials.adapter(account, TasksScopes.TASKS),
     )
 }

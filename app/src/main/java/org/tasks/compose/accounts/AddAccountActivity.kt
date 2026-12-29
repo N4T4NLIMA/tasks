@@ -12,7 +12,6 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.analytics.AnalyticsEvents
@@ -64,13 +63,7 @@ class AddAccountActivity : ComponentActivity() {
 
     private val syncLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) {
-            result.data
-                ?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)
-                ?.let { /* ignore error, user can try again */ }
-        }
-    }
+    ) {}
 
     private fun doSignIn(platform: Platform) {
         when (platform) {
@@ -79,8 +72,6 @@ class AddAccountActivity : ComponentActivity() {
                     Intent(this, SignInActivity::class.java)
                         .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
                 )
-            Platform.GOOGLE_TASKS ->
-                syncLauncher.launch(Intent(this, GtasksLoginActivity::class.java))
             Platform.MICROSOFT ->
                 microsoftVM.signIn(this)
             Platform.CALDAV ->

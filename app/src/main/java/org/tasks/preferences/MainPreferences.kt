@@ -8,7 +8,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceFragmentCompat
-import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.LocalBroadcastManager
@@ -19,7 +18,6 @@ import tasks.kmp.generated.resources.tasks_org
 import org.tasks.auth.SignInActivity
 import org.tasks.extensions.Context.toast
 import org.tasks.preferences.fragments.MainSettingsComposeFragment
-import org.tasks.preferences.fragments.MainSettingsComposeFragment.Companion.REQUEST_GOOGLE_TASKS
 import org.tasks.preferences.fragments.MainSettingsComposeFragment.Companion.REQUEST_TASKS_ORG
 import org.tasks.preferences.fragments.TasksAccount
 import javax.inject.Inject
@@ -56,9 +54,6 @@ class MainPreferences : BasePreferences() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         when (requestCode) {
-            REQUEST_GOOGLE_TASKS -> if (resultCode != Activity.RESULT_OK) {
-                data?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)?.let { toast(it) }
-            }
             REQUEST_TASKS_ORG -> if (resultCode == Activity.RESULT_OK) {
                 lifecycleScope.launch {
                     val account = viewModel.tasksAccount() ?: return@launch

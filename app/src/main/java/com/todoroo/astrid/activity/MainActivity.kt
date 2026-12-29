@@ -60,7 +60,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.todoroo.astrid.adapter.SubheaderClickHandler
-import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import com.todoroo.astrid.service.TaskCreator
 import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
@@ -439,13 +438,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             val syncLauncher =
-                                rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                                    if (result.resultCode != RESULT_OK) {
-                                        result.data
-                                            ?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)
-                                            ?.let { toast(it) }
-                                    }
-                                }
+                                rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
                             var pendingPlatform by rememberSaveable { mutableStateOf<String?>(null) }
                             val purchased by backStackEntry.savedStateHandle
                                 .getStateFlow("purchased", false)
@@ -458,10 +451,6 @@ class MainActivity : AppCompatActivity() {
                                                 .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
                                         )
 
-                                    Platform.GOOGLE_TASKS ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, GtasksLoginActivity::class.java)
-                                        )
 
                                     Platform.MICROSOFT ->
                                         microsoftVM.signIn(this@MainActivity)
