@@ -133,7 +133,6 @@ class AppGraphTest {
             UpgradeState::class,
         )
 
-        private val notOnAndroidYet = setOf(
-        )
+        private val notOnAndroidYet = emptySet<kotlin.reflect.KClass<*>>()
     }
 }
