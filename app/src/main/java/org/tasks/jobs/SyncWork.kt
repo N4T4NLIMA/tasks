@@ -183,7 +183,7 @@ class SyncWork @AssistedInject constructor(
         caldavDao.getAccounts(CaldavAccount.TYPE_GOOGLE_TASKS)
 
     private suspend fun getCaldavAccounts() =
-            caldavDao.getAccounts(TYPE_CALDAV, TYPE_TASKS, TYPE_ETEBASE, TYPE_MICROSOFT)
+            caldavDao.getAccounts(TYPE_CALDAV, TYPE_TASKS, TYPE_MICROSOFT)
 
     companion object {
         const val EXTRA_SOURCE = "extra_source"
