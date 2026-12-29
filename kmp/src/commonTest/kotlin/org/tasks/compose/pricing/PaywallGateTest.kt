@@ -101,7 +101,6 @@ class PaywallGateTest {
     @Test
     fun googleTasksOnlyUnlocksAFeatureWhenItRequiresPro() {
         val android = PlatformConfiguration(billingProvider = BillingProvider.GOOGLE_PLAY, googleTasksRequiresPro = false)
-        assertTrue(unlocksFeature(Platform.DAVX5.name, android))
         assertFalse(unlocksFeature(Platform.GOOGLE_TASKS.name, android))
         assertFalse(unlocksFeature(Platform.MICROSOFT.name, android))
     }

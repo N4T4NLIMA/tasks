@@ -61,11 +61,8 @@ import tasks.kmp.generated.resources.caldav
 import tasks.kmp.generated.resources.caldav_selection_description
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.cost_free
-import tasks.kmp.generated.resources.davx5
-import tasks.kmp.generated.resources.davx5_selection_description
 import tasks.kmp.generated.resources.google_tasks_selection_description
 import tasks.kmp.generated.resources.gtasks_GPr_header
-import tasks.kmp.generated.resources.ic_davx5_icon_green_bg
 import tasks.kmp.generated.resources.ic_google
 import tasks.kmp.generated.resources.ic_microsoft_tasks
 import tasks.kmp.generated.resources.ic_round_icon
@@ -90,7 +87,6 @@ fun AddAccountScreen(
     needsConsent: Boolean,
     onBack: () -> Unit,
     signIn: (Platform) -> Unit,
-    openUrl: (Platform) -> Unit,
     openLegalUrl: (String) -> Unit,
     onConsent: suspend () -> Unit = {},
     onNameYourPriceInfo: () -> Unit = {},
@@ -199,7 +195,6 @@ fun AddAccountScreen(
                 val supportedAccounts = listOf(
                     Platform.MICROSOFT,
                     Platform.GOOGLE_TASKS,
-                    Platform.DAVX5,
                     Platform.CALDAV,
                 ).filter(configuration::supports)
                 val (proAccounts, freeAccounts) = supportedAccounts.partition {
@@ -277,12 +272,6 @@ fun AddAccountScreen(
                                         icon = Res.drawable.ic_google,
                                         description = stringResource(Res.string.google_tasks_selection_description),
                                         onClick = { signIn(Platform.GOOGLE_TASKS) },
-                                    )
-                                    Platform.DAVX5 -> AccountTypeRow(
-                                        title = stringResource(Res.string.davx5),
-                                        icon = Res.drawable.ic_davx5_icon_green_bg,
-                                        description = stringResource(Res.string.davx5_selection_description),
-                                        onClick = { openUrl(Platform.DAVX5) },
                                     )
                                     Platform.CALDAV -> AccountTypeRow(
                                         title = stringResource(Res.string.caldav),

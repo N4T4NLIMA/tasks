@@ -20,7 +20,6 @@ class PricingModeTest {
     fun selfHostedSyncLeadsWithSupporter() {
         SupporterFeatures.entries.forEach {
             assertEquals(PricingMode.SUPPORTER_FIRST, PricingMode.forSource(Platform.CALDAV.name, it), it.name)
-            assertEquals(PricingMode.SUPPORTER_FIRST, PricingMode.forSource(Platform.DAVX5.name, it), it.name)
         }
     }
 

@@ -16,7 +16,6 @@ fun AddAccountScreenWrapper(
     needsConsent: Boolean,
     onBack: () -> Unit,
     signIn: (Platform) -> Unit,
-    openUrl: (Platform) -> Unit,
     openLegalUrl: (String) -> Unit,
     onConsent: suspend () -> Unit = {},
     onNameYourPriceInfo: () -> Unit = {},
@@ -29,7 +28,6 @@ fun AddAccountScreenWrapper(
         needsConsent = needsConsent,
         onBack = onBack,
         signIn = signIn,
-        openUrl = openUrl,
         openLegalUrl = openLegalUrl,
         onConsent = onConsent,
         onNameYourPriceInfo = onNameYourPriceInfo,
@@ -48,7 +46,6 @@ fun AddAccountPreview() {
                 supportsCaldav = true,
                 supportsGoogleTasks = false,
                 supportsMicrosoft = false,
-                supportsOpenTasks = false,
                 billingProvider = org.tasks.billing.BillingProvider.GOOGLE_PLAY,
             ),
             hasTasksAccount = false,
@@ -56,7 +53,6 @@ fun AddAccountPreview() {
             needsConsent = false,
             onBack = {},
             signIn = {},
-            openUrl = {},
             openLegalUrl = {},
         )
     }

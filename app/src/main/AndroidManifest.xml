@@ -87,11 +87,6 @@
   <!-- ****************************************** -->
   <!-- Exclude OpenTasks and jtxBoard permissions -->
   <!-- ****************************************** -->
-  <uses-permission android:name="org.dmfs.permission.READ_TASKS" tools:node="remove"/>
-  <uses-permission android:name="org.dmfs.permission.WRITE_TASKS" tools:node="remove"/>
-  <permission-group android:name="org.dmfs.tasks.permissiongroup.Tasks" tools:node="remove"/>
-  <permission android:name="org.dmfs.permission.READ_TASKS" tools:node="remove"/>
-  <permission android:name="org.dmfs.permission.WRITE_TASKS" tools:node="remove"/>
   <uses-permission
       android:name="${applicationId}.permission.READ_TASKS"
       tools:ignore="SystemPermissionTypo"
@@ -436,23 +431,6 @@
         android:grantUriPermissions="true"
         tools:ignore="ExportedContentProvider" />
 
-    <receiver
-      android:name="org.dmfs.provider.tasks.TaskProviderBroadcastReceiver"
-      tools:node="remove"/>
-
-    <provider
-      android:name="org.dmfs.provider.tasks.TaskProvider"
-      android:authorities="org.dmfs.tasks"
-      tools:node="remove" />
-
-    <provider
-      android:name="org.dmfs.provider.tasks.TaskProvider"
-      android:authorities="${applicationId}.opentasks"
-      android:exported="true"
-      android:multiprocess="false"
-      android:readPermission="${applicationId}.permission.READ_TASKS"
-      android:writePermission="${applicationId}.permission.WRITE_TASKS"/>
-
     <!-- ========================================================= Plugins = -->
 
     <activity
@@ -487,10 +465,6 @@
 
     <activity
       android:name=".caldav.LocalListSettingsActivity"
-      android:theme="@style/Tasks"/>
-
-    <activity
-      android:name=".opentasks.OpenTasksListSettingsActivity"
       android:theme="@style/Tasks"/>
 
     <activity

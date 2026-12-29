@@ -109,19 +109,6 @@ class AccountLoadedTest {
     }
 
     @Test
-    fun `the opentasks editor waits for the watch`() = runBlocking {
-        val viewModel = OpenTaskAccountViewModel(caldavDao = dao())
-        viewModel.setAccountId(ACCOUNT_ID)
-
-        assertFalse(viewModel.loaded.value)
-
-        rows.emit(account())
-        withTimeout(TIMEOUT) { viewModel.loaded.first { it } }
-
-        assertEquals("CalDAV", viewModel.displayName.value)
-    }
-
-    @Test
     fun `the tasks org account screen waits for the watch`() = runBlocking {
         val accounts = MutableSharedFlow<List<CaldavAccount>>(replay = 1)
         val viewModel = TasksAccountViewModel(

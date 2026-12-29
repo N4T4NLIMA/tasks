@@ -17,7 +17,6 @@
   <string name="microsoft">Microsoft To&#xA0;Do</string>
   <string name="help_url_sync">https://tasks.org/sync</string>
 
-  <string name="url_davx5">https://tasks.org/davx5</string>
   <string name="url_caldav">https://tasks.org/caldav</string>
   <string name="url_etesync">https://tasks.org/etesync</string>
   <string name="url_tasker">https://tasks.org/help/tasker</string>

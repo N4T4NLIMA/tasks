@@ -28,7 +28,6 @@ import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_ETEBASE
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.jobs.BackgroundWork
 import org.tasks.preferences.TasksPreferences
@@ -38,7 +37,6 @@ class SyncAdapters(
     private val backgroundWork: BackgroundWork,
     private val caldavDao: CaldavDao,
     private val dirtyDao: DirtyDao,
-    private val openTaskListsActive: suspend () -> Boolean,
     private val tasksPreferences: TasksPreferences,
     private val refreshBroadcaster: RefreshBroadcaster,
     coroutineContext: CoroutineContext,
@@ -47,9 +45,8 @@ class SyncAdapters(
     private val scope = CoroutineScope(coroutineContext + SupervisorJob())
 
     private val syncRequests = Channel<SyncSource>(Channel.UNLIMITED)
-    private val openTaskSyncActive = Channel<Boolean>(Channel.CONFLATED)
 
-    private data class AccountPresence(val syncable: Boolean, val openTasks: Boolean)
+    private data class AccountPresence(val syncable: Boolean)
 
     private data class PendingSync(
         val source: SyncSource = SyncSource.NONE,
@@ -65,7 +62,6 @@ class SyncAdapters(
         .map { accounts ->
             AccountPresence(
                 syncable = accounts.any { it.accountType in SYNCABLE_TYPES },
-                openTasks = accounts.any { it.accountType == TYPE_OPENTASKS },
             )
         }
         .distinctUntilChanged()
@@ -85,19 +81,6 @@ class SyncAdapters(
                 .collect {
                     val (source, direct) = pending.getAndUpdate { PendingSync() }
                     runSync(source, skipDirtyCheck = direct)
-                }
-        }
-        scope.launch {
-            openTaskSyncActive
-                .receiveAsFlow()
-                .debounce(debounceMs)
-                .collect { newState ->
-                    val currentState =
-                        tasksPreferences.get(TasksPreferences.syncOngoingAndroid, false)
-                    if (currentState != newState && isOpenTaskSyncEnabled()) {
-                        tasksPreferences.set(TasksPreferences.syncOngoingAndroid, newState)
-                        refreshBroadcaster.broadcastRefresh()
-                    }
                 }
         }
         scope.launch {
@@ -140,23 +123,13 @@ class SyncAdapters(
         backgroundWork.sync(source)
     }
 
-    fun setOpenTaskSyncActive(active: Boolean) {
-        openTaskSyncActive.trySend(active)
-    }
-
     fun sync(source: SyncSource) {
         syncRequests.trySend(source)
     }
 
     private suspend fun presence(): AccountPresence = accountPresence.filterNotNull().first()
 
-    private suspend fun isSyncEnabled(): Boolean {
-        val presence = presence()
-        return presence.syncable || presence.openTasks || openTaskListsActive()
-    }
-
-    private suspend fun isOpenTaskSyncEnabled(): Boolean =
-        presence().openTasks || openTaskListsActive()
+    private suspend fun isSyncEnabled(): Boolean = presence().syncable
 
     companion object {
         private val log = Logger.withTag("SyncAdapters")

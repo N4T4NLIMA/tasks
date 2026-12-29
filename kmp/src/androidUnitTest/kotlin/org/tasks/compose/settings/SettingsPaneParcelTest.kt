@@ -53,7 +53,6 @@ class SettingsPaneParcelTest {
             CaldavAccountSettingsPane(accountId = 2),
             GoogleTasksAccountSettingsPane(accountId = 4),
             MicrosoftAccountSettingsPane(accountId = 5),
-            OpenTaskAccountSettingsPane(accountId = 6),
         )
     }
 }

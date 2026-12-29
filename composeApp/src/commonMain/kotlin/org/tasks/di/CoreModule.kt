@@ -382,7 +382,7 @@ val coreModule: Module = module {
             refresh = { get<RefreshBroadcaster>().broadcastRefresh() },
         )
     }
-    single { SyncAdapters(get(), get(), get(), { false }, get(), get(), Dispatchers.IO) }
+    single { SyncAdapters(get(), get(), get(), get(), get(), Dispatchers.IO) }
     factory { AlarmCalculator(Random()) }
     factory<DefaultListProvider> {
         val caldavDao = get<org.tasks.data.dao.CaldavDao>()

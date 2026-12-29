@@ -10,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 import org.tasks.BuildConfig
 import org.tasks.R
 import org.tasks.caldav.FileStorage
-import org.tasks.data.OpenTaskDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.db.Database
 import org.tasks.data.db.setBundledDriver
@@ -67,6 +66,5 @@ internal class ProductionModule {
         preferences: Preferences,
         tasksPreferences: TasksPreferences,
         caldavDao: CaldavDao,
-        openTaskDao: OpenTaskDao,
-    ): WorkManager = WorkManagerImpl(context, preferences, tasksPreferences, caldavDao, openTaskDao)
+    ): WorkManager = WorkManagerImpl(context, preferences, tasksPreferences, caldavDao)
 }

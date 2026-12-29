@@ -19,7 +19,6 @@ import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_ETEBASE
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
@@ -356,17 +355,6 @@ class SyncAdaptersTest {
         val task = createTask()
         setupAccount(task.id, TYPE_ETEBASE)
         task.putTransitory(SYNC_ALARMS, true)
-
-        taskSaver.save(task, task.copy())
-
-        assertDirty(task.id)
-    }
-
-    @Test
-    fun openTasksSyncsOnLocationChange() = runTest(testDispatcher) {
-        val task = createTask()
-        setupAccount(task.id, TYPE_OPENTASKS)
-        task.putTransitory(SYNC_LOCATION, true)
 
         taskSaver.save(task, task.copy())
 

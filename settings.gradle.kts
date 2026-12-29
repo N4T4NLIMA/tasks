@@ -42,7 +42,6 @@ dependencyResolutionManagement {
                 includeModule("com.github.franmontiel", "PersistentCookieJar")
                 includeModule("com.github.jheld", "colorpicker")
                 includeModule("com.github.tasks", "ical4android")
-                includeModule("com.github.tasks.opentasks", "opentasks-provider")
             }
         }
     }

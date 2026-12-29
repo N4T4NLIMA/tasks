@@ -36,14 +36,6 @@ class PricingNavigationTest {
     }
 
     @Test
-    fun payingForDavx5OpensItsPage() {
-        assertEquals(
-            AfterPaywall.OpenUrl(Platform.DAVX5),
-            afterPaywall(Platform.DAVX5.name),
-        )
-    }
-
-    @Test
     fun payingToLinkDesktopOpensTheLinkScreen() {
         assertEquals(
             AfterPaywall.Open(LinkDesktopDestination),

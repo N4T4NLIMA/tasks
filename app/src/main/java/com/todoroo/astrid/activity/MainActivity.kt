@@ -99,7 +99,6 @@ import org.tasks.compose.WelcomeScreen
 import org.tasks.compose.accounts.AddAccountScreenWrapper
 import org.tasks.compose.accounts.AddAccountViewModel
 import org.tasks.compose.accounts.Platform
-import org.tasks.compose.accounts.openUrl
 import org.tasks.compose.home.HomeScreen
 import org.tasks.compose.navigateClearingBackStack
 import org.tasks.compose.popBackStackIfCurrent
@@ -475,7 +474,6 @@ class MainActivity : AppCompatActivity() {
                                     else -> throw IllegalArgumentException()
                                 }
                             }
-                            fun doOpenUrl(platform: Platform) = openUrl(platform)
                             fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
                                 pendingPlatform = platform.name
                                 navController.navigate(
@@ -493,7 +491,6 @@ class MainActivity : AppCompatActivity() {
                                         val platform = Platform.valueOf(name)
                                         when (platform) {
                                             Platform.CALDAV -> doSignIn(platform)
-                                            Platform.DAVX5 -> doOpenUrl(platform)
                                             Platform.TASKS_ORG,
                                             Platform.GOOGLE_TASKS,
                                             Platform.MICROSOFT -> {}
@@ -530,19 +527,6 @@ class MainActivity : AppCompatActivity() {
                                             }
                                         }
                                         else -> doSignIn(platform)
-                                    }
-                                },
-                                openUrl = { platform ->
-                                    firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform.name)
-                                    when (platform) {
-                                        Platform.DAVX5 -> {
-                                            if (inventory.hasPro) {
-                                                doOpenUrl(platform)
-                                            } else {
-                                                requirePurchase(platform)
-                                            }
-                                        }
-                                        else -> doOpenUrl(platform)
                                     }
                                 },
                                 openLegalUrl = { openUri(it) },

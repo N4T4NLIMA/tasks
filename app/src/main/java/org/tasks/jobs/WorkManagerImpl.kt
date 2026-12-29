@@ -23,7 +23,6 @@ import androidx.work.workDataOf
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastS
 import org.tasks.BuildConfig
 import org.tasks.R
-import org.tasks.data.OpenTaskDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
@@ -65,7 +64,6 @@ class WorkManagerImpl(
     private val preferences: Preferences,
     private val tasksPreferences: TasksPreferences,
     private val caldavDao: CaldavDao,
-    private val openTaskDao: OpenTaskDao,
 ): WorkManager {
     private val throttle = Throttle(200, 60000, "WORK")
     private val alarmManager: AlarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -105,9 +103,7 @@ class WorkManagerImpl(
             val immediate = source.immediate
             val builder = OneTimeWorkRequest.Builder(SyncWork::class.java)
                     .setInputData(SyncWork.EXTRA_SOURCE to source.name)
-            if (!openTaskDao.shouldSync()) {
-                builder.setConstraints(networkConstraints)
-            }
+            builder.setConstraints(networkConstraints)
             if (source.expedited) {
                 builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             } else if (!immediate) {

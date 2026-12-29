@@ -53,7 +53,6 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         testInstrumentationRunner = "org.tasks.TestRunner"
-        resValue("string", "opentasks_authority", "$applicationId.opentasks")
     }
 
     signingConfigs {
@@ -173,12 +172,6 @@ dependencies {
         exclude(group = "org.codehaus.groovy", module = "groovy-dateutil")
         exclude(group = "org.slf4j", module = "slf4j-jdk14")
     }
-    implementation(libs.dmfs.opentasks.provider) {
-        exclude("com.github.tasks.opentasks", "opentasks-contract")
-    }
-    implementation(libs.dmfs.rfc5545.datetime)
-    implementation(libs.dmfs.recur)
-    implementation(libs.dmfs.jems)
 
     implementation(libs.dagger.hilt)
     implementation(libs.koin.android)

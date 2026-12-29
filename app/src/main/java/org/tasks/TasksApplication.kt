@@ -45,7 +45,6 @@ import org.tasks.injection.startKoinOverHilt
 import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
 import org.tasks.notifications.NotificationManager.Companion.createMiscellaneousNotificationChannel
-import org.tasks.opentasks.OpenTaskContentObserver
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.receivers.ExternalRefreshWork
@@ -74,7 +73,6 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var upgradeState: UpgradeState
     @Inject lateinit var workManager: Lazy<WorkManager>
     @Inject lateinit var locationService: Lazy<LocationService>
-    @Inject lateinit var contentObserver: Lazy<OpenTaskContentObserver>
     @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
     @Inject lateinit var dirtyDao: Lazy<DirtyDao>
     @Inject lateinit var firebase: Firebase
@@ -198,7 +196,6 @@ class TasksApplication : Application(), Configuration.Provider {
             scheduleRefresh()
             scheduleBlogFeedCheck()
         }
-        OpenTaskContentObserver.registerObserver(context, contentObserver.get())
         locationService.get().registerAllGeofences()
         CaldavClient.registerFactories()
         pushTokenManager.get().registerTokenForAllAccounts()

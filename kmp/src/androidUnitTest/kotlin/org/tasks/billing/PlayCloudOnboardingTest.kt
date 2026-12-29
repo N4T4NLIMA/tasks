@@ -74,15 +74,6 @@ class PlayCloudOnboardingTest {
     }
 
     @Test
-    fun davx5SignsInOutsideTheAppSoCloudStartsNow() = runTest {
-        tasksPreferences.paywallOpened(Platform.DAVX5.name)
-
-        onPurchased(purchase("annual_30"))
-
-        assertTrue(needsCloudOnboarding())
-    }
-
-    @Test
     fun theNextPaywallDecidesForItself() = runTest {
         tasksPreferences.paywallOpened(Platform.CALDAV.name)
         tasksPreferences.paywallOpened("themes")

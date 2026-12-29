@@ -53,7 +53,6 @@ class AddAccountActivity : ComponentActivity() {
                 when (platform) {
                     Platform.TASKS_ORG -> finish()
                     Platform.CALDAV -> doSignIn(platform)
-                    Platform.DAVX5 -> doOpenUrl(platform)
                     Platform.GOOGLE_TASKS,
                     Platform.MICROSOFT -> {}
                 }
@@ -89,8 +88,6 @@ class AddAccountActivity : ComponentActivity() {
             else -> throw IllegalArgumentException()
         }
     }
-
-    private fun doOpenUrl(platform: Platform) = openUrl(platform)
 
     private fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
         pendingPlatform = platform
@@ -140,19 +137,6 @@ class AddAccountActivity : ComponentActivity() {
                                 if (inventory.hasPro) doSignIn(platform) else requirePurchase(platform)
                             }
                             else -> doSignIn(platform)
-                        }
-                    },
-                    openUrl = { platform ->
-                        firebase.logEvent(
-                            R.string.event_add_account,
-                            R.string.param_source to "settings",
-                            R.string.param_selection to platform.name
-                        )
-                        when (platform) {
-                            Platform.DAVX5 -> {
-                                if (inventory.hasPro) doOpenUrl(platform) else requirePurchase(platform)
-                            }
-                            else -> doOpenUrl(platform)
                         }
                     },
                     openLegalUrl = { openUri(it) },

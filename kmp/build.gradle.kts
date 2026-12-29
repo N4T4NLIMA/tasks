@@ -83,12 +83,6 @@ kotlin {
                     exclude(group = "org.slf4j", module = "slf4j-jdk14")
                 }
                 implementation(libs.persistent.cookiejar)
-                implementation(libs.dmfs.opentasks.provider.get().toString()) {
-                    exclude("com.github.tasks.opentasks", "opentasks-contract")
-                }
-                implementation(libs.dmfs.rfc5545.datetime)
-                implementation(libs.dmfs.recur)
-                implementation(libs.dmfs.jems)
             }
         }
         jvmMain {

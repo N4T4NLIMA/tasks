@@ -22,7 +22,6 @@ import org.tasks.caldav.iCalendar.Companion.order
 import org.tasks.caldav.iCalendar.Companion.parent
 import org.tasks.data.CaldavTaskContainer
 import org.tasks.data.Location
-import org.tasks.data.OpenTaskDao
 import org.tasks.data.TaskMover
 import org.tasks.data.convertPictureUri
 import org.tasks.data.dao.CaldavDao
@@ -76,7 +75,6 @@ class Upgrader @Inject constructor(
     private val upgraderDao: UpgraderDao,
     private val database: Database,
     private val vtodoCache: VtodoCache,
-    private val upgrade_11_3: Lazy<Upgrade_11_3>,
     private val upgrade_11_12_3: Lazy<Upgrade_11_12_3>,
     private val upgrade_12_4: Lazy<Upgrade_12_4>,
     private val upgrade_13_2: Lazy<Upgrade_13_2>,
@@ -84,7 +82,6 @@ class Upgrader @Inject constructor(
     private val upgrade_14_11: Lazy<Upgrade_14_11>,
     private val upgrade_14_13: Lazy<Upgrade_14_13>,
     private val upgrade_15_10: Lazy<Upgrade_15_10>,
-    private val openTaskDao: Lazy<OpenTaskDao>,
     private val encryption: Lazy<KeyStoreEncryption>,
     private val microsoftTokens: Lazy<MicrosoftTokenProvider>,
 ) {
@@ -117,12 +114,6 @@ class Upgrader @Inject constructor(
                 filterDao.getFilters()
                         .filter { it.dirtyHack.trim() == "WHERE" }
                         .forEach { filterDao.delete(it) }
-            },
-            step(Upgrade_11_3.VERSION) {
-                with(upgrade_11_3.get()) {
-                    applyiCalendarStartDates()
-                    applyOpenTaskStartDates()
-                }
             },
             step(Upgrade_11_12_3.VERSION) {
                 upgrade_11_12_3.get().migrateDefaultReminderPreference()
@@ -188,10 +179,6 @@ class Upgrader @Inject constructor(
             database = database,
             encryption = encryption.get(),
             vtodoCache = vtodoCache,
-            openTasksStatuses = {
-                Upgrade_15_15_OpenTasksStatus(context, openTaskDao.get(), caldavDao, upgraderDao)
-                    .readOpenTasksStatuses()
-            },
             msalSubjects = { microsoftTokens.get().subjectsByUsername() },
         )
 
