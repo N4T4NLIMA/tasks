@@ -37,7 +37,6 @@ fun restoreSuccessButtonText(source: String?): String? {
         Platform.CALDAV -> Res.string.caldav
         Platform.GOOGLE_TASKS -> Res.string.gtasks_GPr_header
         Platform.MICROSOFT,
-        Platform.DAVX5,
         Platform.TASKS_ORG,
         null -> return null
     }

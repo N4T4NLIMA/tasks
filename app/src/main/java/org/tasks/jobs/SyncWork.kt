@@ -1,10 +1,7 @@
 package org.tasks.jobs
 
-import android.accounts.AccountManager
-import android.content.ContentResolver
 import android.content.Context
 import android.net.ConnectivityManager
-import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.ConnectivityManagerCompat
@@ -25,7 +22,6 @@ import org.tasks.TasksApplication
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavSynchronizer
-import org.tasks.data.OpenTaskDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
@@ -35,7 +31,6 @@ import org.tasks.extensions.Context.hasNetworkConnectivity
 import org.tasks.gtasks.AndroidGoogleTaskSynchronizer
 import org.tasks.injection.BaseWorker
 import org.tasks.notifications.NotificationManager
-import org.tasks.opentasks.OpenTasksSynchronizer
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.sync.microsoft.MicrosoftSynchronizer
@@ -53,9 +48,7 @@ class SyncWork @AssistedInject constructor(
     private val caldavDao: CaldavDao,
     private val caldavSynchronizer: Lazy<CaldavSynchronizer>,
     private val googleTaskSynchronizer: Lazy<AndroidGoogleTaskSynchronizer>,
-    private val openTasksSynchronizer: Lazy<OpenTasksSynchronizer>,
     private val microsoftSynchronizer: Lazy<MicrosoftSynchronizer>,
-    private val openTaskDao: OpenTaskDao,
     private val inventory: Inventory,
     private val tasksPreferences: TasksPreferences,
 ) : BaseWorker(context, workerParams, firebase) {
@@ -134,27 +127,6 @@ class SyncWork @AssistedInject constructor(
             googleTaskJobs().plus(caldavJobs()).awaitAll()
         }
         inventory.updateTasksAccount()
-        if (openTaskDao.shouldSync()) {
-            openTasksSynchronizer.get().sync(hasPro = inventory.hasPro)
-
-            if (source == SyncSource.USER_INITIATED) {
-                AccountManager
-                    .get(context)
-                    .accounts
-                    .filter { OpenTaskDao.SUPPORTED_TYPES.contains(it.type) }
-                    .forEach {
-                        Timber.d("Requesting sync for $it")
-                        ContentResolver.requestSync(
-                            it,
-                            openTaskDao.authority,
-                            Bundle().apply {
-                                putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
-                                putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
-                            }
-                        )
-                    }
-            }
-        }
     }
 
     private suspend fun googleTaskJobs(): List<Deferred<Unit>> = coroutineScope {

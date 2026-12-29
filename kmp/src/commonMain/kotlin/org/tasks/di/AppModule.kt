@@ -40,7 +40,6 @@ import org.tasks.viewmodel.MainSettingsViewModel
 import org.tasks.viewmodel.MicrosoftListSettingsViewModel
 import org.tasks.viewmodel.NavigationDrawerViewModel
 import org.tasks.viewmodel.NotificationsViewModel
-import org.tasks.viewmodel.OpenTaskAccountViewModel
 import org.tasks.viewmodel.ProCardViewModel
 import org.tasks.viewmodel.ReminderChange
 import org.tasks.viewmodel.SearchViewModel
@@ -330,11 +329,6 @@ val appModule: Module = module {
             taskDeleter = get(),
             backgroundWork = get(),
             purchaseState = get(),
-        )
-    }
-    viewModel {
-        OpenTaskAccountViewModel(
-            caldavDao = get(),
         )
     }
     viewModel { params ->

@@ -241,10 +241,7 @@ class AndroidAppPlatform @Inject constructor(
         }
     }
 
-    override fun platformUrl(platform: Platform): String? = when (platform) {
-        Platform.DAVX5 -> context.getString(R.string.url_davx5)
-        else -> null
-    }
+    override fun platformUrl(platform: Platform): String? = null
 
     @Composable
     override fun is24HourFormat(): Boolean = LocalContext.current.is24HourFormat

@@ -50,7 +50,6 @@ class SyncAdaptersDebounceTest {
         backgroundWork = backgroundWork,
         caldavDao = caldavDao,
         dirtyDao = dirtyDao,
-        openTaskListsActive = { false },
         tasksPreferences = mock(),
         refreshBroadcaster = mock(),
         coroutineContext = Dispatchers.Default,

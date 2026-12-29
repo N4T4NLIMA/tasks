@@ -55,7 +55,6 @@ class FlavorModule {
         supportsCaldav = true,
         supportsGoogleTasks = false,
         supportsMicrosoft = false,
-        supportsOpenTasks = false,
         supportsBackupImport = true,
         supportsGeofences = true,
         supportsCalendarEvents = true,

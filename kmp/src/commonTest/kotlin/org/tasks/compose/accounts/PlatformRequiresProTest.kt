@@ -12,7 +12,6 @@ class PlatformRequiresProTest {
         billingProvider = BillingProvider.GOOGLE_PLAY,
         isAndroid = true,
         supportsCaldav = true,
-        supportsOpenTasks = true,
         supportsGoogleTasks = true,
         supportsMicrosoft = true,
         googleTasksRequiresPro = false,
@@ -23,13 +22,11 @@ class PlatformRequiresProTest {
     @Test
     fun caldavRequiresProWhereGoogleTasksDoesNot() {
         assertTrue(Platform.CALDAV.requiresPro(android))
-        assertTrue(Platform.DAVX5.requiresPro(android))
     }
 
     @Test
     fun caldavRequiresProWhereGoogleTasksDoes() {
         assertTrue(Platform.CALDAV.requiresPro(desktop))
-        assertTrue(Platform.DAVX5.requiresPro(desktop))
     }
 
     @Test

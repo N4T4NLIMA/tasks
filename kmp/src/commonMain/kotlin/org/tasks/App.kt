@@ -229,8 +229,6 @@ import org.tasks.compose.settings.LocalAccountSettingsPane
 import org.tasks.compose.settings.LookAndFeelDetail
 import org.tasks.compose.settings.MainSettingsScreen
 import org.tasks.compose.settings.ManageSubscriptionSheetContent
-import org.tasks.compose.settings.OpenTaskAccountSettingsDetail
-import org.tasks.compose.settings.OpenTaskAccountSettingsPane
 import org.tasks.compose.settings.ProCardState
 import org.tasks.compose.settings.SettingsMenuButton
 import org.tasks.compose.settings.SettingsPane
@@ -1142,18 +1140,6 @@ fun App(
                                         platform = platform,
                                         source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
                                     )
-                                }
-                            },
-                            openUrl = { platform ->
-                                reporting.logEvent(
-                                    AnalyticsEvents.ADD_ACCOUNT,
-                                    AnalyticsEvents.PARAM_SOURCE to "onboarding",
-                                    AnalyticsEvents.PARAM_SELECTION to platform.name,
-                                )
-                                if (platform.requiresPro(configuration) && !addAccountViewModel.hasPro) {
-                                    requirePurchase(platform)
-                                } else {
-                                    appPlatform.platformUrl(platform)?.let(openUrl)
                                 }
                             },
                             openLegalUrl = openUrl,
@@ -3052,14 +3038,6 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
-                                    account.isOpenTasks -> {
-                                        scope.launch {
-                                            navigator.navigateTo(
-                                                ListDetailPaneScaffoldRole.Detail,
-                                                OpenTaskAccountSettingsPane(account.id),
-                                            )
-                                        }
-                                    }
                                     else -> {
                                         Logger.w("App") { "Unhandled account click: ${account.accountType}" }
                                     }
@@ -3234,14 +3212,6 @@ private fun SettingsScreen(
                     }
                     is MicrosoftAccountSettingsPane -> {
                         MicrosoftAccountSettingsDetail(
-                            pane = selectedContent,
-                            onNavigateBack = {
-                                scope.launch { navigator.navigateBack() }
-                            },
-                        )
-                    }
-                    is OpenTaskAccountSettingsPane -> {
-                        OpenTaskAccountSettingsDetail(
                             pane = selectedContent,
                             onNavigateBack = {
                                 scope.launch { navigator.navigateBack() }

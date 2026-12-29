@@ -58,7 +58,6 @@ import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.calendars.CalendarHelper
 import org.tasks.compose.accounts.Platform
 import org.tasks.compose.drawer.DrawerConfiguration
-import org.tasks.data.OpenTaskDao
 import org.tasks.data.NewListAccounts
 import org.tasks.data.TaskSaver
 import org.tasks.data.TasksNewListAccounts
@@ -92,8 +91,6 @@ import org.tasks.http.OkHttpKtorClientFactory
 import org.tasks.jobs.BackgroundWork
 import org.tasks.jobs.WorkManager
 import org.tasks.notifications.Notifier
-import org.tasks.opentasks.OpenTaskContentObserver
-import org.tasks.opentasks.OpenTasksSynchronizer
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
@@ -334,45 +331,6 @@ class ApplicationModule {
     )
 
     @Provides
-    fun providesOpenTaskDao(
-        @ApplicationContext context: Context,
-        caldavDao: CaldavDao,
-    ): OpenTaskDao = OpenTaskDao(
-        context = context,
-        caldavDao = caldavDao,
-    )
-
-    @Provides
-    fun providesOpenTasksSynchronizer(
-        caldavDao: CaldavDao,
-        taskDeleter: TaskDeleter,
-        refreshBroadcaster: RefreshBroadcaster,
-        dirtyDao: DirtyDao,
-        reporting: Reporting,
-        iCal: org.tasks.caldav.iCalendar,
-        openTaskDao: OpenTaskDao,
-    ): OpenTasksSynchronizer = OpenTasksSynchronizer(
-        caldavDao = caldavDao,
-        taskDeleter = taskDeleter,
-        refreshBroadcaster = refreshBroadcaster,
-        dirtyDao = dirtyDao,
-        reporting = reporting,
-        iCalendar = iCal,
-        openTaskDao = openTaskDao,
-    )
-
-    @Provides
-    fun providesOpenTaskContentObserver(
-        @ApplicationContext context: Context,
-        syncAdapters: SyncAdapters,
-        tasksPreferences: TasksPreferences,
-    ): OpenTaskContentObserver = OpenTaskContentObserver(
-        context = context,
-        syncAdapters = syncAdapters,
-        tasksPreferences = tasksPreferences,
-    )
-
-    @Provides
     @Singleton
     fun providesKtorClientFactory(httpClientFactory: HttpClientFactory): KtorClientFactory =
         OkHttpKtorClientFactory(httpClientFactory)
@@ -553,14 +511,12 @@ class ApplicationModule {
         backgroundWork: BackgroundWork,
         caldavDao: CaldavDao,
         dirtyDao: DirtyDao,
-        openTaskDao: OpenTaskDao,
         tasksPreferences: TasksPreferences,
         refreshBroadcaster: RefreshBroadcaster,
     ) = SyncAdapters(
         backgroundWork = backgroundWork,
         caldavDao = caldavDao,
         dirtyDao = dirtyDao,
-        openTaskListsActive = { openTaskDao.hasActiveLists() },
         tasksPreferences = tasksPreferences,
         refreshBroadcaster = refreshBroadcaster,
         coroutineContext = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),

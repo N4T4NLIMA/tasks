@@ -6,7 +6,6 @@ enum class Platform {
     TASKS_ORG,
     GOOGLE_TASKS,
     MICROSOFT,
-    DAVX5,
     CALDAV;
 
     companion object {
@@ -18,13 +17,11 @@ fun PlatformConfiguration.supports(platform: Platform): Boolean = when (platform
     Platform.TASKS_ORG -> supportsTasksOrg
     Platform.GOOGLE_TASKS -> supportsGoogleTasks
     Platform.MICROSOFT -> supportsMicrosoft
-    Platform.DAVX5 -> supportsOpenTasks
     Platform.CALDAV -> supportsCaldav
 }
 
 fun Platform.requiresPro(configuration: PlatformConfiguration): Boolean = when (this) {
-    Platform.CALDAV,
-    Platform.DAVX5 -> true
+    Platform.CALDAV -> true
     Platform.GOOGLE_TASKS -> configuration.googleTasksRequiresPro
     Platform.MICROSOFT,
     Platform.TASKS_ORG -> false
@@ -35,6 +32,5 @@ val Platform.signInFollowsPaywall: Boolean
         Platform.CALDAV,
         Platform.GOOGLE_TASKS,
         Platform.MICROSOFT -> true
-        Platform.DAVX5,
         Platform.TASKS_ORG -> false
     }

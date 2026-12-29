@@ -139,12 +139,8 @@ dagger-hilt-testing = { module = "com.google.dagger:hilt-android-testing", versi
 dashclock-api = { module = "com.google.android.apps.dashclock:dashclock-api", version.ref = "dashclock-api" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 #noinspection NewerVersionAvailable
-dmfs-jems = { module = "org.dmfs:jems", version = "1.33" }
-dmfs-opentasks-provider = { module = "com.github.tasks.opentasks:opentasks-provider", version = "44e5ce6b82" }
 #noinspection NewerVersionAvailable
-dmfs-recur = { module = "org.dmfs:lib-recur", version = "0.11.4" }
 #noinspection NewerVersionAvailable
-dmfs-rfc5545-datetime = { module = "org.dmfs:rfc5545-datetime", version = "0.2.4" }
 firebase = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
 firebase-config = { module = "com.google.firebase:firebase-config" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
