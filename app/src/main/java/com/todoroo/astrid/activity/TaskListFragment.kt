@@ -105,7 +105,6 @@ import org.tasks.activities.TagSettingsActivity
 import org.tasks.analytics.Firebase
 import org.tasks.xr.isXrSupported
 import org.tasks.analytics.AnalyticsEvents
-import org.tasks.billing.PurchaseActivity
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AlarmsDisabledBanner
@@ -114,7 +113,6 @@ import org.tasks.compose.BlogBanner
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForListPickerResult
 import org.tasks.compose.NotificationsDisabledBanner
-import org.tasks.compose.SubscriptionRequiredBanner
 import org.tasks.compose.SyncWarningGoogleTasks
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskSaver
@@ -570,32 +568,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                     settings = {
                                         listViewModel.dismissBanner(tookAction = true)
                                         context.openReminderSettings()
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            is Banner.SubscriptionRequired ->
-                                SubscriptionRequiredBanner(
-                                    nameRes = banner.nameRes,
-                                    isTasksOrg = banner.isTasksOrg,
-                                    subscribe = {
-                                        val isTasksOrg = banner.isTasksOrg
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.startActivity(
-                                            Intent(
-                                                context,
-                                                PurchaseActivity::class.java
-                                            ).apply {
-                                                putExtra(
-                                                    PurchaseActivity.EXTRA_NAME_YOUR_PRICE,
-                                                    !isTasksOrg
-                                                )
-                                                putExtra(
-                                                    PurchaseActivity.EXTRA_SOURCE,
-                                                    "banner"
-                                                )
-                                            }
-                                        )
                                     },
                                     dismiss = { listViewModel.dismissBanner() },
                                 )

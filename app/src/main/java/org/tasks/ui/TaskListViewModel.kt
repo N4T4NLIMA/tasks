@@ -20,21 +20,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.tasks.R
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.data.TaskSaver
 import org.tasks.injection.ApplicationScope
 import org.tasks.service.TaskCompleter
-import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
-import org.jetbrains.compose.resources.StringResource
 import org.tasks.analytics.Firebase
-import org.tasks.billing.Inventory
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.DeletionDao
 import org.tasks.data.dao.TaskDao
-import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.composeTitle
 import org.tasks.extensions.Context.canScheduleExactAlarms
 import org.tasks.feed.BlogPost
 import org.tasks.preferences.PermissionChecker
@@ -52,7 +46,6 @@ sealed class Banner(
 ) {
     data object NotificationsDisabled : Banner("notifications", "TLA_menu_settings", "dismiss")
     data object AlarmsDisabled : Banner("alarms", "TLA_menu_settings", "dismiss")
-    data class SubscriptionRequired(val nameRes: StringResource, val isTasksOrg: Boolean) : Banner("subscribe", "upgrade", "dismiss")
     data object WarnGoogleTasks : Banner("google_tasks", "button_learn_more", "dismiss")
     data object AppUpdated : Banner("app_updated", "whats_new", "dismiss")
     data class BlogAnnouncement(val post: BlogPost) : Banner("blog", "read_more", "dismiss")
@@ -69,7 +62,6 @@ class TaskListViewModel @Inject constructor(
     taskCompleter: TaskCompleter,
     private val tasksPreferences: TasksPreferences,
     composeRefreshBroadcaster: ComposeRefreshBroadcaster,
-    private val inventory: Inventory,
     private val firebase: Firebase,
     private val permissionChecker: PermissionChecker,
     private val caldavDao: CaldavDao,
@@ -116,36 +108,8 @@ class TaskListViewModel @Inject constructor(
     fun updateBannerState() {
         viewModelScope.launch(Dispatchers.IO) {
             val accounts = caldavDao.getAccounts()
-            val dismissedSubscriptionAccounts = tasksPreferences.get(
-                TasksPreferences.subscriptionDismissedAccounts, emptySet()
-            )
-            val resolvedAccounts = accounts
-                .filter { it.uuid in dismissedSubscriptionAccounts && !it.isSubscriptionRequired() }
-                .mapNotNull { it.uuid }
-                .toSet()
-            if (resolvedAccounts.isNotEmpty()) {
-                tasksPreferences.set(
-                    TasksPreferences.subscriptionDismissedAccounts,
-                    dismissedSubscriptionAccounts - resolvedAccounts
-                )
-            }
-            val subscriptionAccounts = if (IS_GOOGLE_PLAY) {
-                accounts.filter {
-                    it.isSubscriptionRequired() && it.uuid !in dismissedSubscriptionAccounts
-                }
-            } else {
-                emptyList()
-            }
             val blogPost = pendingBlogPost()
             val banner = when {
-                subscriptionAccounts.isNotEmpty() -> {
-                    val account = subscriptionAccounts.find { it.isTasksOrg }
-                        ?: subscriptionAccounts.first()
-                    Banner.SubscriptionRequired(
-                        nameRes = account.composeTitle!!,
-                        isTasksOrg = account.isTasksOrg,
-                    )
-                }
                 blogPost != null -> blogPost
                 preferences.getBoolean(R.string.p_just_updated, false) ->
                     Banner.AppUpdated
@@ -175,20 +139,6 @@ class TaskListViewModel @Inject constructor(
             when (currentBanner) {
                 Banner.NotificationsDisabled -> preferences.warnNotificationsDisabled = tookAction
                 Banner.AlarmsDisabled -> preferences.warnAlarmsDisabled = tookAction
-                is Banner.SubscriptionRequired -> {
-                    withContext(Dispatchers.IO) {
-                        val dismissed = tasksPreferences.get(
-                            TasksPreferences.subscriptionDismissedAccounts, emptySet()
-                        )
-                        val uuids = caldavDao.getAccounts()
-                            .filter { it.isSubscriptionRequired() }
-                            .mapNotNull { it.uuid }
-                        tasksPreferences.set(
-                            TasksPreferences.subscriptionDismissedAccounts,
-                            dismissed + uuids
-                        )
-                    }
-                }
                 Banner.WarnGoogleTasks -> preferences.warnGoogleTasks = false
                 Banner.AppUpdated -> preferences.setBoolean(R.string.p_just_updated, false)
                 is Banner.BlogAnnouncement -> {
@@ -220,7 +170,4 @@ class TaskListViewModel @Inject constructor(
             null
         }
     }
-
-    private fun CaldavAccount.isSubscriptionRequired() =
-        (!inventory.hasPro && needsPro) || (isTasksOrg && isPaymentRequired())
 }

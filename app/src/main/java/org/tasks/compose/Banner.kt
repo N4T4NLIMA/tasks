@@ -3,7 +3,6 @@ package org.tasks.compose
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource as composeStringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.tasks.BuildConfig
@@ -14,9 +13,6 @@ import org.tasks.themes.TasksTheme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.enable_reminders
 import tasks.kmp.generated.resources.enable_reminders_description
-import tasks.kmp.generated.resources.subscription_required
-import tasks.kmp.generated.resources.tasks_org
-import tasks.kmp.generated.resources.upgrade
 
 @Composable
 fun NotificationsDisabledBanner(
@@ -47,27 +43,6 @@ fun AlarmsDisabledBanner(
         onAction = settings,
     )
 
-}
-
-@Composable
-fun SubscriptionRequiredBanner(
-    nameRes: StringResource,
-    isTasksOrg: Boolean,
-    subscribe: () -> Unit,
-    dismiss: () -> Unit,
-) {
-    Banner(
-        title = composeStringResource(Res.string.subscription_required),
-        body = if (isTasksOrg) {
-            stringResource(id = R.string.your_subscription_expired)
-        } else {
-            stringResource(id = R.string.banner_subscription_required_body, composeStringResource(nameRes))
-        },
-        dismissText = stringResource(id = R.string.dismiss),
-        onDismiss = dismiss,
-        action = composeStringResource(Res.string.upgrade),
-        onAction = subscribe,
-    )
 }
 
 @Composable
@@ -136,18 +111,6 @@ private fun BeastModePreview() = TasksTheme {
 @Composable
 private fun GoogleTasksWarningPreview() = TasksTheme {
     SyncWarningGoogleTasks(moreInfo = {}, dismiss = {})
-}
-
-@Preview(showBackground = true)
-@Preview(showBackground = true, backgroundColor = 0x202124, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SubscriptionRequiredTasksOrgPreview() = TasksTheme {
-    SubscriptionRequiredBanner(
-        nameRes = Res.string.tasks_org,
-        isTasksOrg = true,
-        subscribe = {},
-        dismiss = {},
-    )
 }
 
 @Preview(showBackground = true)

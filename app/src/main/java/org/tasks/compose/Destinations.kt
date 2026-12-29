@@ -20,8 +20,3 @@ object AddAccountDestination
 @Serializable
 object SubscriptionOnboardingDestination
 
-@Serializable
-data class PurchaseDestination(
-    val nameYourPrice: Boolean = true,
-    val source: String = "",
-)

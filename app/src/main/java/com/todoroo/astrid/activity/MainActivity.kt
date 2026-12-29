@@ -41,9 +41,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.core.content.IntentCompat.getParcelableExtra
@@ -58,11 +56,9 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.todoroo.astrid.adapter.SubheaderClickHandler
 import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import com.todoroo.astrid.service.TaskCreator
-import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -76,18 +72,12 @@ import org.tasks.auth.SignInActivity
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.Inventory
-import org.tasks.billing.Paywall
-import org.tasks.billing.PaywallCompletion
-import org.tasks.billing.PurchaseActivity
 import org.tasks.billing.StoreBillingProvider
-import org.tasks.billing.StripePurchases
-import org.tasks.billing.SubscriptionProvider
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.compose.AddAccountDestination
 import org.tasks.compose.HomeDestination
 import org.tasks.compose.ImportTasksViewModel
-import org.tasks.compose.PurchaseDestination
 import org.tasks.compose.SubscriptionOnboardingDestination
 import org.tasks.compose.DEFAULT_SIGN_IN_PROVIDERS
 import org.tasks.compose.SubscriptionOnboardingScreen
@@ -154,9 +144,6 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var serverEnvironment: TasksServerEnvironment
     @Inject lateinit var configuration: PlatformConfiguration
-    @Inject lateinit var stripePurchases: Lazy<StripePurchases>
-    @Inject lateinit var subscriptionProvider: SubscriptionProvider
-    @Inject lateinit var paywallCompletion: PaywallCompletion
     @Inject lateinit var boardViewModelFactory: BoardViewModelFactory
     @Inject lateinit var boardEditViewModelFactory: BoardEditViewModelFactory
     @Inject lateinit var taskEditDependencies: TaskEditDependencies
@@ -455,10 +442,6 @@ class MainActivity : AppCompatActivity() {
                                             ?.let { toast(it) }
                                     }
                                 }
-                            var pendingPlatform by rememberSaveable { mutableStateOf<String?>(null) }
-                            val purchased by backStackEntry.savedStateHandle
-                                .getStateFlow("purchased", false)
-                                .collectAsStateWithLifecycle()
                             fun doSignIn(platform: Platform) {
                                 when (platform) {
                                     Platform.TASKS_ORG ->
@@ -480,29 +463,6 @@ class MainActivity : AppCompatActivity() {
                                     else -> throw IllegalArgumentException()
                                 }
                             }
-                            fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
-                                pendingPlatform = platform.name
-                                navController.navigate(
-                                    PurchaseDestination(
-                                        nameYourPrice = nameYourPrice,
-                                        source = platform.name,
-                                    )
-                                )
-                            }
-                            LaunchedEffect(purchased) {
-                                if (purchased) {
-                                    backStackEntry.savedStateHandle["purchased"] = false
-                                    pendingPlatform?.let { name ->
-                                        pendingPlatform = null
-                                        val platform = Platform.valueOf(name)
-                                        when (platform) {
-                                            Platform.CALDAV -> doSignIn(platform)
-                                            Platform.TASKS_ORG,
-                                            Platform.GOOGLE_TASKS -> {}
-                                        }
-                                    }
-                                }
-                            }
                             AddAccountScreenWrapper(
                                 configuration = configuration,
                                 hasTasksAccount = addAccountViewModel.hasTasksAccount,
@@ -511,55 +471,12 @@ class MainActivity : AppCompatActivity() {
                                 onBack = { navController.popBackStack() },
                                 signIn = { platform ->
                                     firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform)
-                                    when (platform) {
-                                        Platform.TASKS_ORG -> {
-                                            if (inventory.hasTasksSubscription) {
-                                                doSignIn(platform)
-                                            } else {
-                                                syncLauncher.launch(
-                                                    Intent(this@MainActivity, PurchaseActivity::class.java)
-                                                        .putExtra(PurchaseActivity.EXTRA_NAME_YOUR_PRICE, false)
-                                                        .putExtra(PurchaseActivity.EXTRA_SOURCE, Platform.TASKS_ORG.name)
-                                                )
-                                            }
-                                        }
-                                        Platform.CALDAV -> {
-                                            if (inventory.hasPro) {
-                                                doSignIn(platform)
-                                            } else {
-                                                requirePurchase(platform)
-                                            }
-                                        }
-                                        else -> doSignIn(platform)
-                                    }
+                                    doSignIn(platform)
                                 },
                                 openLegalUrl = { openUri(it) },
                                 onConsent = { setAcceptedTosVersion(currentTosVersion) },
                                 onNameYourPriceInfo = {
                                     firebase.logEvent(R.string.event_onboarding_name_your_price)
-                                },
-                            )
-                        }
-                        composable<PurchaseDestination> { entry ->
-                            val destination = entry.toRoute<PurchaseDestination>()
-                            Paywall(
-                                nameYourPrice = destination.nameYourPrice,
-                                source = destination.source,
-                                configuration = configuration,
-                                inventory = inventory,
-                                subscriptionProvider = subscriptionProvider,
-                                stripePurchases = stripePurchases.get(),
-                                storeBillingProvider = storeBillingProvider,
-                                gitHubSponsorClient = gitHubSponsorClient,
-                                firebase = firebase,
-                                completion = paywallCompletion,
-                                tasksPreferences = tasksPreferences,
-                                onBack = { navController.popBackStack() },
-                                onPurchased = {
-                                    navController.previousBackStackEntry
-                                        ?.savedStateHandle
-                                        ?.set("purchased", true)
-                                    navController.popBackStack()
                                 },
                             )
                         }

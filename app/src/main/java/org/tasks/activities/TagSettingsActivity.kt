@@ -26,7 +26,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.ShortcutManager
 import org.tasks.analytics.Firebase
-import org.tasks.billing.PurchaseActivity
 import org.tasks.compose.ColorWheelDialog
 import org.tasks.compose.settings.TagSettingsScreen
 import org.tasks.compose.settings.canPinShortcut
@@ -81,12 +80,7 @@ class TagSettingsActivity : AppCompatActivity() {
                         }
                     },
                     onNavigateBack = { finish() },
-                    onSubscribe = { source ->
-                        startActivity(
-                            Intent(this, PurchaseActivity::class.java)
-                                .putExtra(PurchaseActivity.EXTRA_SOURCE, source)
-                        )
-                    },
+                    onSubscribe = {},
                     onColorWheelSelected = { showColorWheel = true },
                     onAddShortcut = if (canAddShortcut) {
                         {

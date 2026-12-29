@@ -2,7 +2,6 @@ package org.tasks.preferences.fragments
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,11 +14,9 @@ import org.tasks.PlatformConfiguration
 import org.tasks.R
 import org.tasks.billing.Inventory
 import org.tasks.broadcast.RefreshBroadcaster
-import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
-import org.tasks.themes.BaseTheme
 import org.tasks.themes.ThemeColor
 import org.tasks.themes.ThemeColor.getLauncherColor
 import org.tasks.viewmodel.LookAndFeelViewModel
@@ -93,21 +90,6 @@ class LookAndFeelHiltViewModel @Inject constructor(
         return currentThemeBaseIndex != index
     }
 
-    fun handleThemePickerResult(selectedIndex: Int): ThemePickerResult =
-        if (inventory.purchasedThemes() || BaseTheme.isFree(selectedIndex)) {
-            ThemePickerResult.ApplyTheme(selectedIndex)
-        } else {
-            ThemePickerResult.PurchaseRequired
-        }
-
-    fun handlePurchaseResult(data: Intent?): Int =
-        if (inventory.hasPro) {
-            data?.getIntExtra(ThemePickerDialog.EXTRA_SELECTED, BaseTheme.DEFAULT)
-                ?: currentThemeBaseIndex
-        } else {
-            preferences.themeBase
-        }
-
     fun handleColorPickerResult(selectedColor: Int): Boolean {
         if (preferences.defaultThemeColor == selectedColor) {
             return false
@@ -139,11 +121,6 @@ class LookAndFeelHiltViewModel @Inject constructor(
                 PackageManager.DONT_KILL_APP
             )
         }
-    }
-
-    sealed interface ThemePickerResult {
-        data class ApplyTheme(val index: Int) : ThemePickerResult
-        data object PurchaseRequired : ThemePickerResult
     }
 
     companion object {

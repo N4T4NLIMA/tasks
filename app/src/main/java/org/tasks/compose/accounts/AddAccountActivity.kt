@@ -18,10 +18,6 @@ import org.tasks.R
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Firebase
 import org.tasks.auth.SignInActivity
-import org.tasks.billing.Inventory
-import org.tasks.billing.PurchaseActivity
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.TasksPreferences
@@ -32,31 +28,11 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class AddAccountActivity : ComponentActivity() {
     @Inject lateinit var theme: Theme
-    @Inject lateinit var inventory: Inventory
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var configuration: PlatformConfiguration
 
     private val viewModel: AddAccountViewModel by viewModels()
-
-    private var pendingPlatform: Platform? = null
-
-    private val purchaseLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            pendingPlatform?.let { platform ->
-                pendingPlatform = null
-                when (platform) {
-                    Platform.TASKS_ORG -> finish()
-                    Platform.CALDAV -> doSignIn(platform)
-                    Platform.GOOGLE_TASKS -> {}
-                }
-            }
-        } else {
-            pendingPlatform = null
-        }
-    }
 
     private val syncLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -81,15 +57,6 @@ class AddAccountActivity : ComponentActivity() {
                 syncLauncher.launch(Intent(this, CaldavSignInActivity::class.java))
             else -> throw IllegalArgumentException()
         }
-    }
-
-    private fun requirePurchase(platform: Platform, nameYourPrice: Boolean = true) {
-        pendingPlatform = platform
-        purchaseLauncher.launch(
-            Intent(this, PurchaseActivity::class.java)
-                .putExtra(EXTRA_NAME_YOUR_PRICE, nameYourPrice)
-                .putExtra(EXTRA_SOURCE, platform.name)
-        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,15 +90,7 @@ class AddAccountActivity : ComponentActivity() {
                             R.string.param_source to "settings",
                             R.string.param_selection to platform
                         )
-                        when (platform) {
-                            Platform.TASKS_ORG -> {
-                                if (inventory.hasTasksSubscription) doSignIn(platform) else requirePurchase(platform, nameYourPrice = false)
-                            }
-                            Platform.CALDAV -> {
-                                if (inventory.hasPro) doSignIn(platform) else requirePurchase(platform)
-                            }
-                            else -> doSignIn(platform)
-                        }
+                        doSignIn(platform)
                     },
                     openLegalUrl = { openUri(it) },
                     onConsent = {
