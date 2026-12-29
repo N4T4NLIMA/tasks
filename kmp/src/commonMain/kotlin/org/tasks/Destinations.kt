@@ -23,9 +23,6 @@ data object SettingsDestination : NavKey
 data object BoardDestination : NavKey
 
 @Serializable
-data object LinkDesktopDestination : NavKey
-
-@Serializable
 data class RestorePurchasesDestination(
     val source: String? = null,
     val forCloud: Boolean = false,

@@ -219,7 +219,6 @@ import org.tasks.compose.settings.HelpAndFeedbackDetail
 import org.tasks.compose.settings.NavigationDrawerDetail
 import org.tasks.compose.settings.NotificationsDetail
 import org.tasks.compose.settings.TaskDefaultsDetail
-import org.tasks.compose.settings.LinkDesktopScreen
 import org.tasks.compose.settings.ListSettingsScreen
 import org.tasks.compose.settings.TagSettingsScreen
 import org.tasks.compose.settings.LocalAccountSettingsDetail
@@ -431,7 +430,6 @@ fun App(
                             subclass(SettingsDestination::class, SettingsDestination.serializer())
                             subclass(BoardDestination::class, BoardDestination.serializer())
                             subclass(SearchDestination::class, SearchDestination.serializer())
-                            subclass(LinkDesktopDestination::class, LinkDesktopDestination.serializer())
                             subclass(RestorePurchasesDestination::class, RestorePurchasesDestination.serializer())
                             subclass(PricingDestination::class, PricingDestination.serializer())
                             subclass(
@@ -1353,7 +1351,6 @@ fun App(
                         }
                     }
                     entry<SettingsDestination> {
-                        val purchaseState = koinInject<org.tasks.billing.PurchaseState>()
                         // Saveable for the same reason as the pricing screen's dialog: a rotation
                         // recreates the activity, and this sheet was vanishing mid-flow.
                         var showManageSheet by rememberSaveable { mutableStateOf(false) }
@@ -1366,13 +1363,6 @@ fun App(
                             coveredByPaywall = coveredByPaywall,
                             onBack = { backStack.removeLastOrNull() },
                             onAddAccountClick = { backStack.push(AddAccountDestination) },
-                            onLinkDesktopClick = {
-                                if (purchaseState.hasPro) {
-                                    backStack.push(LinkDesktopDestination)
-                                } else {
-                                    backStack.push(PricingDestination(source = SOURCE_LINK_DESKTOP))
-                                }
-                            },
                             onUpgradeClick = { source ->
                                 backStack.push(PricingDestination(source = source))
                             },
@@ -1433,15 +1423,6 @@ fun App(
                                 )
                             }
                         }
-                    }
-                    entry<LinkDesktopDestination> {
-                        val qrScanner = koinInject<org.tasks.billing.QrScanner>()
-                        val desktopLinkService = koinInject<org.tasks.billing.DesktopLinkService>()
-                        LinkDesktopScreen(
-                            onBack = { backStack.removeLastOrNull() },
-                            onScan = { qrScanner.scan() },
-                            onConfirm = { code -> desktopLinkService.confirmLink(code) },
-                        )
                     }
                     entry<RestorePurchasesDestination> { destination ->
                         val desktopLinkClient = if (configuration.supportsPlayLinkRestore) {
@@ -2902,7 +2883,6 @@ private fun SettingsScreen(
     coveredByPaywall: Boolean,
     onBack: () -> Unit,
     onAddAccountClick: () -> Unit,
-    onLinkDesktopClick: () -> Unit = {},
     onUpgradeClick: (String) -> Unit,
     onCloudUpgradeClick: (String) -> Unit,
     onMigrateToCloud: () -> Unit = {},
@@ -2956,7 +2936,6 @@ private fun SettingsScreen(
                         .padding(padding),
                 ) {
                     val configuration = koinInject<PlatformConfiguration>()
-                    val purchaseState = koinInject<org.tasks.billing.PurchaseState>()
                     settingsState?.let { settings ->
                         MainSettingsScreen(
                             accounts = settings.accounts,
@@ -2967,9 +2946,6 @@ private fun SettingsScreen(
                             showNotifications = configuration.supportsNotifications,
                             showMcpServer = configuration.supportsMcpServer,
                             isDebug = viewModel.isDebug,
-                            showDesktopLinking = configuration.supportsDesktopLinking
-                                    && !purchaseState.hasTasksAccount,
-                            onLinkDesktopClick = onLinkDesktopClick,
                             bottomContent = {
                                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                             },

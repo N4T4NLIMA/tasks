@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -57,7 +56,6 @@ import org.tasks.preferences.fragments.TasksAccount.Companion.newTasksAccountPre
 import org.tasks.PlatformConfiguration
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
-import org.tasks.billing.LinkDesktopActivity
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -100,8 +98,6 @@ class MainSettingsComposeFragment : Fragment() {
                 onAccountClick = { account -> handleAccountClick(account) },
                 onAddAccountClick = { addAccount() },
                 onSettingsClick = { destination -> navigateToSettings(destination) },
-                showDesktopLinking = configuration.supportsDesktopLinking && !inventory.hasTasksAccount,
-                onLinkDesktopClick = { linkDesktop() },
                 onProCardClick = {
                     val type = when (proCardState) {
                         is ProCardState.Subscribed -> "manage"
@@ -251,25 +247,6 @@ class MainSettingsComposeFragment : Fragment() {
             Intent(requireContext(), AddAccountActivity::class.java),
             REQUEST_ADD_ACCOUNT
         )
-    }
-
-    private val linkDesktopPurchase =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (inventory.hasPro) {
-                startActivity(Intent(requireContext(), LinkDesktopActivity::class.java))
-            }
-        }
-
-    private fun linkDesktop() {
-        if (inventory.hasPro) {
-            startActivity(Intent(requireContext(), LinkDesktopActivity::class.java))
-        } else {
-            linkDesktopPurchase.launch(
-                Intent(requireContext(), PurchaseActivity::class.java)
-                    .putExtra(EXTRA_NAME_YOUR_PRICE, true)
-                    .putExtra(EXTRA_SOURCE, "link_desktop")
-            )
-        }
     }
 
     private fun navigateToSettings(destination: SettingsDestination) {

@@ -357,9 +357,6 @@
     <string name="show_edit_screen_without_unlock">Mostrar tela de edição sem desbloquear</string>
     <string name="show_edit_screen_without_unlock_summary">Permite o uso do bloco \"Configurações Rápidas\" sem desbloquear o dispositivo</string>
     <string name="customize_drawer">Personalizar menu</string>
-    <string name="donate_nag">Considere mostrar seu apoio com uma doação!</string>
-    <string name="donate_maybe_later">Talvez mais tarde</string>
-    <string name="donate_today">Faça sua doação hoje</string>
     <string name="comment">Comentário</string>
     <string name="app_settings">Configurações do aplicativo</string>
     <string name="enable_alarms_description">Para garantir que você seja notificado no momento certo, conceda permissão para definir alarmes e lembretes em \'Configurações\'</string>

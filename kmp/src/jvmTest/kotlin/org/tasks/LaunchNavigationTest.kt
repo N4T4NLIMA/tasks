@@ -24,7 +24,6 @@ class LaunchNavigationTest {
             TaskListDestination,
             BoardDestination,
             SettingsDestination,
-            LinkDesktopDestination,
             CaldavSignInDestination,
         )
 

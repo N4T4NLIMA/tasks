@@ -35,8 +35,6 @@ import tasks.kmp.generated.resources.preferences_advanced
 import tasks.kmp.generated.resources.preferences_look_and_feel
 import tasks.kmp.generated.resources.task_defaults
 import tasks.kmp.generated.resources.task_list_options
-import tasks.kmp.generated.resources.link_desktop
-import tasks.kmp.generated.resources.link_desktop_description
 import tasks.kmp.generated.resources.widget_settings
 import tasks.kmp.generated.resources.works_with_tasks
 import tasks.kmp.generated.resources.works_with_tasks_description
@@ -100,8 +98,6 @@ fun MainSettingsScreen(
     onAddAccountClick: () -> Unit,
     onSettingsClick: (SettingsDestination) -> Unit,
     onProCardClick: () -> Unit,
-    showDesktopLinking: Boolean = false,
-    onLinkDesktopClick: () -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
 ) {
     Column(
@@ -160,18 +156,8 @@ fun MainSettingsScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            if (showDesktopLinking) {
-                SettingsItemCard(position = CardPosition.First) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.link_desktop),
-                        summary = stringResource(Res.string.link_desktop_description),
-                        icon = TasksIcons.LAPTOP,
-                        onClick = onLinkDesktopClick,
-                    )
-                }
-            }
             SettingsItemCard(
-                position = if (showDesktopLinking) CardPosition.Last else CardPosition.Only,
+                position = CardPosition.Only,
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.works_with_tasks),

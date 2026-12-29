@@ -184,7 +184,6 @@
     <string name="regenerate_email_address_confirmation">Seu email atual vai parar de funcionar</string>
     <string name="debug">Debug</string>
     <string name="link_desktop">Conectar app de desktop</string>
-    <string name="link_desktop_description">Desbloquear o app de desktop com sua inscrição Google Play</string>
     <string name="scan_qr_code">Escanear QR code</string>
     <string name="link_desktop_success">Desktop conectado com sucesso!</string>
     <string name="done">Pronto</string>
