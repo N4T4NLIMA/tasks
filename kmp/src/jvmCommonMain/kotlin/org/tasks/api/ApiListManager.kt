@@ -36,16 +36,6 @@ class ApiListManager(
                     color = color,
                     icon = icon,
                 )
-                account.isGoogleTasks -> {
-                    val list = gtasksInvoker(account).createGtaskList(title)
-                    CaldavCalendar(
-                        uuid = list.id,
-                        account = account.username,
-                        name = list.title,
-                        color = color,
-                        icon = icon,
-                    )
-                }
                 else -> CaldavCalendar(
                     uuid = UUIDHelper.newUUID(),
                     account = account.uuid,
@@ -74,10 +64,6 @@ class ApiListManager(
             remote("update") {
                 when {
                     account.isLocalList -> Unit
-                    account.isGoogleTasks ->
-                        if (renamed) {
-                            gtasksInvoker(account).renameGtaskList(calendar.uuid!!, title)
-                        }
                     else ->
                         caldavClientProvider.forAccount(account, calendar.url!!)
                             .use { it.updateCollection(title, color, icon) }
@@ -93,7 +79,6 @@ class ApiListManager(
         remote("delete") {
             when {
                 account.isLocalList -> Unit
-                account.isGoogleTasks -> gtasksInvoker(account).deleteGtaskList(calendar.uuid!!)
                 else ->
                     caldavClientProvider.forAccount(account, calendar.url!!).use { it.deleteCollection() }
             }
