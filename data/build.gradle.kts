@@ -38,8 +38,6 @@ kotlin {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(libs.versions.jdk.get()))
         }
     }
-    iosArm64()
-    iosSimulatorArm64()
     sourceSets {
         commonMain.dependencies {
             api(libs.androidx.room3)
@@ -59,12 +57,8 @@ kotlin {
             }
         }
         jvmTest.get().dependsOn(nonAndroidTest)
-        iosTest.get().dependsOn(nonAndroidTest)
     }
     task("testClasses")
-}
-tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
-    device.set(providers.gradleProperty("ios.simulator").orElse("booted"))
 }
 android {
     namespace = "org.tasks.data"
@@ -114,6 +108,4 @@ room3 {
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
     add("kspJvm", libs.androidx.room3.compiler)
-    add("kspIosArm64", libs.androidx.room3.compiler)
-    add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
 }
