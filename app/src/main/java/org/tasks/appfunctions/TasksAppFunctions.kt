@@ -278,7 +278,7 @@ abstract class TasksAppFunctions : AppFunctionService() {
     /**
      * Create a task list.
      *
-     * On a remote account (CalDAV, Google, Microsoft, Etebase) this performs a network round trip
+     * On a remote account (CalDAV, Google) this performs a network round trip
      * to the server and can take several seconds. It is also the one create here that is not
      * idempotent - if it fails ambiguously, call "listTaskLists" and match on title before trying
      * again.

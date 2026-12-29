@@ -17,7 +17,6 @@ import org.tasks.data.entity.Task
 import org.tasks.kmp.createDataStore
 import org.tasks.kmp.dataStoreFileName
 import org.tasks.preferences.TasksPreferences
-import org.tasks.security.Encryption
 import org.tasks.time.DateTime
 import java.io.File
 
@@ -45,7 +44,6 @@ class UpgraderTest : DatabaseTest() {
             db,
             CommonUpgrades.all(
                 db,
-                NoEncryption,
                 VtodoCache(db.caldavDao(), FileStorage(folder.root.absolutePath)),
             ),
         )
@@ -174,11 +172,6 @@ class UpgraderTest : DatabaseTest() {
 
         assertEquals("FREQ=MONTHLY", recurrence(task))
         assertEquals(TO, currentVersion())
-    }
-
-    private object NoEncryption : Encryption {
-        override suspend fun encrypt(text: String) = text
-        override suspend fun decrypt(text: String?) = text
     }
 
     companion object {

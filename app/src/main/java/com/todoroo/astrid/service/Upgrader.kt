@@ -44,7 +44,6 @@ import org.tasks.jobs.UpgradeIconSyncWork
 import org.tasks.jobs.networkConstraints
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
-import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.Upgrade
 import org.tasks.service.UpgradeStep
 import org.tasks.service.runFrom
@@ -81,7 +80,6 @@ class Upgrader @Inject constructor(
     private val upgrade_14_11: Lazy<Upgrade_14_11>,
     private val upgrade_14_13: Lazy<Upgrade_14_13>,
     private val upgrade_15_10: Lazy<Upgrade_15_10>,
-    private val encryption: Lazy<KeyStoreEncryption>,
 ) {
 
     private fun steps(from: Int): List<UpgradeStep> =
@@ -175,7 +173,6 @@ class Upgrader @Inject constructor(
             },
         ) + CommonUpgrades.all(
             database = database,
-            encryption = encryption.get(),
             vtodoCache = vtodoCache,
         )
 

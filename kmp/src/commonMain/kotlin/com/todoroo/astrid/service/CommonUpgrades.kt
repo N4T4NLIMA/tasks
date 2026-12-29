@@ -2,7 +2,6 @@ package com.todoroo.astrid.service
 
 import org.tasks.caldav.VtodoCache
 import org.tasks.data.db.Database
-import org.tasks.service.Upgrade
 import org.tasks.service.UpgradeStep
 
 object CommonUpgrades {
