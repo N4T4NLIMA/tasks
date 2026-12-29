@@ -37,7 +37,6 @@ import org.tasks.viewmodel.LocalAccountViewModel
 import org.tasks.viewmodel.LocalListSettingsViewModel
 import org.tasks.viewmodel.LookAndFeelViewModel
 import org.tasks.viewmodel.MainSettingsViewModel
-import org.tasks.viewmodel.MicrosoftListSettingsViewModel
 import org.tasks.viewmodel.NavigationDrawerViewModel
 import org.tasks.viewmodel.NotificationsViewModel
 import org.tasks.viewmodel.ProCardViewModel
@@ -108,19 +107,6 @@ val appModule: Module = module {
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
             isDark = params.get(),
             tagData = params.get(),
-        )
-    }
-    viewModel { params ->
-        MicrosoftListSettingsViewModel(
-            caldavDao = get(),
-            taskDeleter = get(),
-            reporting = get(),
-            clientProvider = get(),
-            purchaseState = get(),
-            hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
-            isDark = params.get(),
-            account = params.get(),
-            calendar = params.get(),
         )
     }
     viewModel { params ->

@@ -53,7 +53,6 @@ import org.tasks.preferences.ProCardViewModel
 import org.tasks.preferences.fragments.GoogleTasksAccount.Companion.newGoogleTasksAccountPreference
 import org.tasks.preferences.fragments.CaldavAccountFragment.Companion.newCaldavAccountFragment
 import org.tasks.preferences.fragments.LocalAccount.Companion.newLocalAccountPreference
-import org.tasks.preferences.fragments.MicrosoftAccount.Companion.newMicrosoftAccountPreference
 import org.tasks.preferences.fragments.TasksAccount.Companion.newTasksAccountPreference
 import org.tasks.PlatformConfiguration
 import org.tasks.analytics.Firebase
@@ -224,12 +223,6 @@ class MainSettingsComposeFragment : Fragment() {
                         getString(Res.string.tasks_org)
                     )
                 }
-            }
-            account.isMicrosoft -> {
-                activity.startPreference(
-                    newMicrosoftAccountPreference(account),
-                    getString(R.string.microsoft)
-                )
             }
             account.isGoogleTasks -> {
                 activity.startPreference(

@@ -665,7 +665,6 @@
       </intent-filter>
     </activity>
 
-      <activity android:name="org.tasks.sync.microsoft.MicrosoftListSettingsActivity" />
 
       <activity
           android:name="org.tasks.dialogs.SortSettingsActivity"

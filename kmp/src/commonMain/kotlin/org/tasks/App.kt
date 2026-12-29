@@ -215,8 +215,6 @@ import org.tasks.compose.settings.DesktopLinkCallbacks
 import org.tasks.compose.settings.RestorePurchasesScreen
 import org.tasks.compose.settings.GoogleTasksAccountSettingsDetail
 import org.tasks.compose.settings.GoogleTasksAccountSettingsPane
-import org.tasks.compose.settings.MicrosoftAccountSettingsDetail
-import org.tasks.compose.settings.MicrosoftAccountSettingsPane
 import org.tasks.compose.settings.HelpAndFeedbackDetail
 import org.tasks.compose.settings.NavigationDrawerDetail
 import org.tasks.compose.settings.NotificationsDetail
@@ -284,7 +282,6 @@ import org.tasks.viewmodel.TagSettingsViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
 import org.tasks.viewmodel.ListSettingsViewModel
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
-import org.tasks.viewmodel.MicrosoftListSettingsViewModel
 import org.tasks.viewmodel.MainSettingsViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 import org.tasks.viewmodel.ProCardViewModel
@@ -2655,15 +2652,6 @@ private fun ListSettingsDialog(
             onSubscribe = onSubscribe,
             viewModelKey = viewModelKey,
         )
-        account.isMicrosoft -> MicrosoftListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
         account.isLocalList -> LocalListSettingsDialog(
             account = account,
             calendar = calendar,
@@ -2811,24 +2799,6 @@ private fun GoogleTaskListSettingsDialog(
     viewModelKey: String,
 ) {
     val viewModel = koinViewModel<GoogleTaskListSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { parametersOf(isDark, account, calendar) },
-    )
-    CaldavListSettingsDialog(viewModel, onDismiss, onDeleted, onSubscribe)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MicrosoftListSettingsDialog(
-    account: CaldavAccount,
-    calendar: CaldavCalendar,
-    isDark: Boolean,
-    onDismiss: (CaldavCalendar?) -> Unit,
-    onDeleted: () -> Unit = {},
-    onSubscribe: (String) -> Unit,
-    viewModelKey: String,
-) {
-    val viewModel = koinViewModel<MicrosoftListSettingsViewModel>(
         key = viewModelKey,
         parameters = { parametersOf(isDark, account, calendar) },
     )
@@ -3030,14 +3000,6 @@ private fun SettingsScreen(
                                             )
                                         }
                                     }
-                                    account.isMicrosoft -> {
-                                        scope.launch {
-                                            navigator.navigateTo(
-                                                ListDetailPaneScaffoldRole.Detail,
-                                                MicrosoftAccountSettingsPane(account.id),
-                                            )
-                                        }
-                                    }
                                     else -> {
                                         Logger.w("App") { "Unhandled account click: ${account.accountType}" }
                                     }
@@ -3204,14 +3166,6 @@ private fun SettingsScreen(
                     }
                     is GoogleTasksAccountSettingsPane -> {
                         GoogleTasksAccountSettingsDetail(
-                            pane = selectedContent,
-                            onNavigateBack = {
-                                scope.launch { navigator.navigateBack() }
-                            },
-                        )
-                    }
-                    is MicrosoftAccountSettingsPane -> {
-                        MicrosoftAccountSettingsDetail(
                             pane = selectedContent,
                             onNavigateBack = {
                                 scope.launch { navigator.navigateBack() }

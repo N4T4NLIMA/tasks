@@ -84,7 +84,6 @@ import org.tasks.service.TaskDeleter
 import org.tasks.service.TaskMigrator
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
-import org.tasks.sync.microsoft.MicrosoftClientProvider
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.googleapis.InvokerFactory
 import org.tasks.viewmodel.GoogleTaskListSettingsViewModel
@@ -154,7 +153,6 @@ interface HiltBridge {
     fun alarmDao(): AlarmDao
     fun caldavClientFactory(): CaldavClientFactory
     fun keyStoreEncryption(): KeyStoreEncryption
-    fun microsoftClientProvider(): MicrosoftClientProvider
     fun stripeCheckouts(): StripeCheckouts
     fun composeRefreshBroadcaster(): ComposeRefreshBroadcaster
     fun appPlatform(): AndroidAppPlatform
@@ -227,7 +225,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.alarmDao() }
     factory { bridge.caldavClientFactory() }
     factory { bridge.keyStoreEncryption() }
-    factory { bridge.microsoftClientProvider() }
     factory { bridge.stripeCheckouts() }
     factory { bridge.composeRefreshBroadcaster() }
     factory { bridge.appPlatform() }

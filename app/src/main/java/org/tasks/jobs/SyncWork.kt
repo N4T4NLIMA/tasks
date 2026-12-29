@@ -25,7 +25,6 @@ import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.extensions.Context.hasNetworkConnectivity
 import org.tasks.gtasks.AndroidGoogleTaskSynchronizer
@@ -33,7 +32,6 @@ import org.tasks.injection.BaseWorker
 import org.tasks.notifications.NotificationManager
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
-import org.tasks.sync.microsoft.MicrosoftSynchronizer
 import org.tasks.sync.SyncSource
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
@@ -48,7 +46,6 @@ class SyncWork @AssistedInject constructor(
     private val caldavDao: CaldavDao,
     private val caldavSynchronizer: Lazy<CaldavSynchronizer>,
     private val googleTaskSynchronizer: Lazy<AndroidGoogleTaskSynchronizer>,
-    private val microsoftSynchronizer: Lazy<MicrosoftSynchronizer>,
     private val inventory: Inventory,
     private val tasksPreferences: TasksPreferences,
 ) : BaseWorker(context, workerParams, firebase) {
@@ -145,7 +142,6 @@ class SyncWork @AssistedInject constructor(
                 when (it.accountType) {
                     TYPE_TASKS,
                     TYPE_CALDAV -> caldavSynchronizer.get().sync(it, inventory.hasPro)
-                    TYPE_MICROSOFT -> microsoftSynchronizer.get().sync(it)
                 }
             }
         }
@@ -155,7 +151,7 @@ class SyncWork @AssistedInject constructor(
         caldavDao.getAccounts(CaldavAccount.TYPE_GOOGLE_TASKS)
 
     private suspend fun getCaldavAccounts() =
-            caldavDao.getAccounts(TYPE_CALDAV, TYPE_TASKS, TYPE_MICROSOFT)
+            caldavDao.getAccounts(TYPE_CALDAV, TYPE_TASKS)
 
     companion object {
         const val EXTRA_SOURCE = "extra_source"
