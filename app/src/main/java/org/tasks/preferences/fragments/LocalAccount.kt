@@ -66,7 +66,7 @@ class LocalAccount : Fragment() {
                 onCanMigrate = {
                     viewModel.canMigrate(
                         onPurchaseRequired = {},
-                        onSignInRequired = { startSignIn() },
+                        onSignInRequired = {},
                     )
                 },
                 onMigrateConfirm = {
