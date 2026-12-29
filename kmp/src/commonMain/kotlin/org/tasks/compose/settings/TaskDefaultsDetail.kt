@@ -34,7 +34,6 @@ import org.tasks.broadcast.RefreshEvents
 import org.tasks.compose.edit.ListPickerDialog
 import org.tasks.compose.edit.RecurrencePickerDialog
 import org.tasks.compose.edit.TagPickerDialog
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.TagData
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.NavigationDrawerSubheader
@@ -191,7 +190,6 @@ fun TaskDefaultsDetail(
         RecurrencePickerDialog(
             recurrence = viewModel.settings.defaultRecurrence,
             dueDate = 0,
-            accountType = CaldavAccount.TYPE_LOCAL,
             calendarInputMode = false,
             onCalendarInputModeChange = {},
             onSelected = {
