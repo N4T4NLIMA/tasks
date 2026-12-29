@@ -64,13 +64,9 @@ import tasks.kmp.generated.resources.cost_free
 import tasks.kmp.generated.resources.google_tasks_selection_description
 import tasks.kmp.generated.resources.gtasks_GPr_header
 import tasks.kmp.generated.resources.ic_google
-import tasks.kmp.generated.resources.ic_microsoft_tasks
 import tasks.kmp.generated.resources.ic_round_icon
 import tasks.kmp.generated.resources.ic_webdav_logo
 import tasks.kmp.generated.resources.legal_disclosure_prefix_using
-import tasks.kmp.generated.resources.microsoft
-import tasks.kmp.generated.resources.microsoft_selection_description
-import tasks.kmp.generated.resources.microsoft_selection_description_googleplay
 import tasks.kmp.generated.resources.name_your_price
 import tasks.kmp.generated.resources.name_your_price_blurb
 import tasks.kmp.generated.resources.ok
@@ -193,7 +189,6 @@ fun AddAccountScreen(
                 }
 
                 val supportedAccounts = listOf(
-                    Platform.MICROSOFT,
                     Platform.GOOGLE_TASKS,
                     Platform.CALDAV,
                 ).filter(configuration::supports)
@@ -212,17 +207,6 @@ fun AddAccountScreen(
                                 position = CardPosition.forIndex(index, freeAccounts.size),
                             ) {
                                 when (platform) {
-                                    Platform.MICROSOFT -> AccountTypeRow(
-                                        title = stringResource(Res.string.microsoft),
-                                        icon = Res.drawable.ic_microsoft_tasks,
-                                        description = stringResource(
-                                            if (!configuration.isLibre)
-                                                Res.string.microsoft_selection_description_googleplay
-                                            else
-                                                Res.string.microsoft_selection_description
-                                        ),
-                                        onClick = { signIn(Platform.MICROSOFT) },
-                                    )
                                     Platform.GOOGLE_TASKS -> AccountTypeRow(
                                         title = stringResource(Res.string.gtasks_GPr_header),
                                         icon = Res.drawable.ic_google,
@@ -256,17 +240,6 @@ fun AddAccountScreen(
                                 position = CardPosition.forIndex(index, proAccounts.size),
                             ) {
                                 when (platform) {
-                                    Platform.MICROSOFT -> AccountTypeRow(
-                                        title = stringResource(Res.string.microsoft),
-                                        icon = Res.drawable.ic_microsoft_tasks,
-                                        description = stringResource(
-                                            if (!configuration.isLibre)
-                                                Res.string.microsoft_selection_description_googleplay
-                                            else
-                                                Res.string.microsoft_selection_description
-                                        ),
-                                        onClick = { signIn(Platform.MICROSOFT) },
-                                    )
                                     Platform.GOOGLE_TASKS -> AccountTypeRow(
                                         title = stringResource(Res.string.gtasks_GPr_header),
                                         icon = Res.drawable.ic_google,

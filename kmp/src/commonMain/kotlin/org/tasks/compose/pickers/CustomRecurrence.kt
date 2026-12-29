@@ -177,7 +177,7 @@ fun CustomRecurrence(
                         selected = state.selectedDays,
                         toggle = toggleDay,
                     )
-                } else if (state.frequency == Frequency.MONTHLY && !state.isMicrosoftTask) {
+                } else if (state.frequency == Frequency.MONTHLY) {
                     MonthlyPicker(
                         monthDay = state.monthDay,
                         lastDayOfMonth = state.lastDayOfMonth,
@@ -189,22 +189,20 @@ fun CustomRecurrence(
                         onSelected = setMonthSelection,
                     )
                 }
-                if (!state.isMicrosoftTask) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = if (state.frequency == Frequency.WEEKLY) 11.dp else 16.dp),
-                        color = border()
-                    )
-                    EndsPicker(
-                        selection = state.endSelection,
-                        endDate = state.endDate,
-                        endOccurrences = state.endCount,
-                        setEndDate = setEndDate,
-                        setSelection = setSelectedEndType,
-                        setOccurrences = setOccurrences,
-                        calendarDisplayMode = calendarDisplayMode,
-                        setDisplayMode = setDisplayMode,
-                    )
-                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = if (state.frequency == Frequency.WEEKLY) 11.dp else 16.dp),
+                    color = border()
+                )
+                EndsPicker(
+                    selection = state.endSelection,
+                    endDate = state.endDate,
+                    endOccurrences = state.endCount,
+                    setEndDate = setEndDate,
+                    setSelection = setSelectedEndType,
+                    setOccurrences = setOccurrences,
+                    calendarDisplayMode = calendarDisplayMode,
+                    setDisplayMode = setDisplayMode,
+                )
             }
             Spacer(modifier = Modifier.height(ContentBottomGap))
             Row(

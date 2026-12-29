@@ -23,15 +23,12 @@ import org.tasks.data.entity.Alarm.Companion.TYPE_DATE_TIME
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.TagData
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
 import org.tasks.compose.pickers.DUE_DATE
-import org.tasks.filters.SubtaskFilter
-import org.tasks.preferences.SubtaskQueryPreferences
 import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 
@@ -378,20 +375,6 @@ class SubtaskTreeWriterTest : DatabaseTest() {
         write()
 
         assertEquals("uuid-a", caldavDao.getTask(b.id)!!.remoteParent)
-    }
-
-    @Test
-    fun microsoftHierarchyIsLeftForItsOwnSyncToWorkOut() = runBlocking {
-        val a = newTask("a", parent = parent.id, order = 1)
-        val b = newTask("b", parent = a.id, order = 2)
-        stage()
-        assertEquals(listOf("a", "  b"), tree())
-        useAccountType(TYPE_MICROSOFT)
-
-        write()
-
-        assertEquals(listOf("a", "b"), tree())
-        assertNull(caldavDao.getTask(b.id)!!.remoteParent)
     }
 
     @Test
@@ -826,20 +809,6 @@ class SubtaskTreeWriterTest : DatabaseTest() {
     }
 
     @Test
-    fun aSubtaskOnAMicrosoftListIsCreatedWithoutARemoteParent() = runBlocking {
-        useAccountType(TYPE_MICROSOFT)
-        newTask("a", parent = parent.id, order = 0)
-        stage()
-
-        trees.add(node("a").key, Task(title = "new", remoteId = "uuid-new"), list)
-        write()
-
-        val created = taskDao.fetch(rows().first { it.title == "new" }.id)!!
-        assertEquals(parent.id, created.parent)
-        assertNull(caldavDao.getTask(created.id)!!.remoteParent)
-    }
-
-    @Test
     fun positioningARunLeavesTheTreesOwnCopyOfTheRowAlone() = runBlocking {
         newTask("a", parent = parent.id, order = 1)
         newTask("b", parent = parent.id, order = 2)
@@ -1151,21 +1120,6 @@ class SubtaskTreeWriterTest : DatabaseTest() {
             rows().first { it.title == "(No title)" }.id,
             taskDao.fetch(dragged.id)!!.parent,
         )
-    }
-
-    @Test
-    fun deletingASubtaskTakesItsNestedRowsWithItOnAnyList() = runBlocking {
-        val a = newTask("a", parent = parent.id, order = 1)
-        val b = newTask("b", parent = a.id, order = 2)
-        useAccountType(TYPE_MICROSOFT)
-        stage()
-        assertEquals(listOf("a", "  b"), trees.rowsOf(rootKey).map { "  ".repeat(it.indent) + it.node.title })
-
-        trees.delete(node("a").key)
-        write()
-
-        assertTrue(taskDao.fetch(a.id)!!.isDeleted)
-        assertTrue(taskDao.fetch(b.id)!!.isDeleted)
     }
 
     @Test

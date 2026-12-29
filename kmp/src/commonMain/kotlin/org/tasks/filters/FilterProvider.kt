@@ -14,10 +14,8 @@ import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.composeIcon
 import org.tasks.data.composeTitle
-import org.tasks.data.openTaskApp
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_LOCAL
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.toLocationFilter
 import org.tasks.data.toTagFilter
 import org.tasks.filters.NavigationDrawerSubheader.SubheaderType
@@ -289,11 +287,6 @@ class FilterProvider @Inject constructor(
                 )
             }
             .sort()
-        val openTaskApp = if (account.accountType == TYPE_OPENTASKS) {
-            account.openTaskApp
-        } else {
-            null
-        }
         return listOf(
             NavigationDrawerSubheader(
                 if (account.accountType == TYPE_LOCAL) {
@@ -313,7 +306,6 @@ class FilterProvider @Inject constructor(
                 ) REQUEST_NEW_LIST else 0,
                 accountIcon = account.composeIcon,
                 childCount = children.size,
-                openTaskApp = openTaskApp,
                 collapsible = !hideCollapse,
                 subtitle = subtitle,
             )

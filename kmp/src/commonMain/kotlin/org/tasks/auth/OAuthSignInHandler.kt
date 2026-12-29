@@ -38,7 +38,6 @@ class OAuthSignInHandler(
         val oauthProvider = provider ?: when (platform) {
             Platform.TASKS_ORG -> OAuthProvider.GOOGLE
             Platform.GOOGLE_TASKS -> OAuthProvider.GOOGLE_TASKS
-            Platform.MICROSOFT -> OAuthProvider.MICROSOFT
             else -> throw UnsupportedOperationException("$platform not supported")
         }
         val result = signIn.authorize(
@@ -67,7 +66,6 @@ class OAuthSignInHandler(
             withContext(NonCancellable) {
                 when (platform) {
                     Platform.GOOGLE_TASKS -> signIn.createGoogleTasksAccount(result)
-                    Platform.MICROSOFT -> signIn.createMicrosoftAccount(result)
                     else -> signIn.createAccount(provider, result)
                 }
             }

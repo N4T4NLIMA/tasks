@@ -5,7 +5,6 @@ import jakarta.inject.Inject
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 
 interface NewListAccounts {
     suspend fun getAccount(id: Long): CaldavAccount?
@@ -15,15 +14,12 @@ interface NewListAccounts {
 }
 
 sealed interface NewListAction {
-    data class OpenInTaskApp(val app: OpenTaskApp) : NewListAction
     data class GuestUpgrade(val account: CaldavAccount) : NewListAction
     data class ListSettings(val account: CaldavAccount) : NewListAction
 }
 
 suspend fun NewListAccounts.newListAction(account: CaldavAccount): NewListAction {
-    val app = account.takeIf { it.accountType == TYPE_OPENTASKS }?.openTaskApp
     return when {
-        app != null -> NewListAction.OpenInTaskApp(app)
         account.isTasksOrg && isTasksGuest() -> NewListAction.GuestUpgrade(account)
         else -> NewListAction.ListSettings(account)
     }

@@ -3,7 +3,6 @@ package org.tasks.backup
 import com.natpryce.makeiteasy.MakeItEasy.with
 import com.todoroo.astrid.service.Upgrade_15_13
 import com.todoroo.astrid.service.Upgrade_15_14_1
-import com.todoroo.astrid.service.Upgrade_15_14_2
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -19,8 +18,6 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.Database
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.TagData
@@ -167,19 +164,6 @@ class TasksJsonImporterTest : InjectingTestCase() {
         assertEquals(Task.Status.NEEDS_ACTION, taskDao.getAll().single().status)
     }
 
-    @Test
-    fun ignoreVtodoStatusForOpenTasksInPre1515Backup() = runBlocking {
-        setupAccount("acc-1", accountType = TYPE_OPENTASKS)
-        setupCalendar("acc-1", "cal-1")
-        cacheVtodo(setupTask("test task", "cal-1", "remote-1"), "cal-1", "remote-1", "IN-PROCESS")
-
-        val backup = export().withVersion(Upgrade_15_14_1.VERSION)
-        database.clearAllTables()
-        import(backup)
-
-        assertEquals(Task.Status.NEEDS_ACTION, taskDao.getAll().single().status)
-    }
-
     private suspend fun cacheVtodo(task: Task, calendar: String, remoteId: String, status: String) {
         val caldavTask = caldavDao.getTasks(task.id).single()
         vtodoCache.putVtodo(
@@ -293,28 +277,6 @@ class TasksJsonImporterTest : InjectingTestCase() {
     }
 
     @Test
-    fun deduplicateMicrosoftByUsername() = runBlocking {
-        setupAccount("acc-A", accountType = TYPE_MICROSOFT, url = null, username = "user@outlook.com")
-        setupCalendar("acc-A", "cal-A", url = "tasks-list-1")
-        setupTask("outlook task", "cal-A", "ms-remote-1", obj = "ms-remote-1")
-
-        val backup = export()
-        database.clearAllTables()
-
-        setupAccount("acc-B", accountType = TYPE_MICROSOFT, url = null, username = "user@outlook.com")
-        setupCalendar("acc-B", "cal-B", url = "tasks-list-1")
-        setupTask("outlook task", "cal-B", "ms-remote-1", obj = "ms-remote-1")
-
-        val result = import(backup)
-
-        assertEquals(1, result.taskCount)
-        assertEquals(0, result.importCount)
-        assertEquals(1, result.skipCount)
-        assertEquals(1, taskDao.getAll().size)
-        assertEquals(1, caldavDao.getAccounts().size)
-    }
-
-    @Test
     fun importNewTaskToRemappedCalendar() = runBlocking {
         setupAccount("acc-A")
         setupCalendar("acc-A", "cal-A")
@@ -394,39 +356,5 @@ class TasksJsonImporterTest : InjectingTestCase() {
 
         assertEquals("ctag", caldavDao.getCalendars().single().ctag)
         assertEquals("etag", caldavDao.getTasks(taskDao.getAll().single().id).single().etag)
-    }
-
-    @Test
-    fun downloadMicrosoftTasksAgainAfterRestoringDamagedBackup() = runBlocking {
-        setupAccount("acc-1", accountType = TYPE_MICROSOFT)
-        setupCalendar("acc-1", "cal-1", ctag = DELTA_TOKEN)
-        setupTask("test task", "cal-1", "remote-1", etag = "etag")
-
-        val backup = export().withVersion(Upgrade_15_14_2.VERSION - 1)
-        database.clearAllTables()
-
-        import(backup)
-
-        assertNull(caldavDao.getCalendars().single().ctag)
-        assertEquals("etag", caldavDao.getTasks(taskDao.getAll().single().id).single().etag)
-    }
-
-    @Test
-    fun keepMicrosoftSyncStateAfterRestoringRepairedBackup() = runBlocking {
-        setupAccount("acc-1", accountType = TYPE_MICROSOFT)
-        setupCalendar("acc-1", "cal-1", ctag = DELTA_TOKEN)
-        setupTask("test task", "cal-1", "remote-1", etag = "etag")
-
-        val backup = export().withVersion(Upgrade_15_14_2.VERSION)
-        database.clearAllTables()
-
-        import(backup)
-
-        assertEquals(DELTA_TOKEN, caldavDao.getCalendars().single().ctag)
-    }
-
-    companion object {
-        private const val DELTA_TOKEN =
-            "https://graph.microsoft.com/v1.0/me/todo/lists/cal-1/tasks/delta?\$deltatoken=abc"
     }
 }

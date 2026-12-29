@@ -7,11 +7,6 @@ import org.junit.Test
 import org.tasks.DatabaseTest
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_ETEBASE
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_LOCAL
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_OPENTASKS
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
@@ -64,28 +59,6 @@ class Upgrade_15_14_1_Test : DatabaseTest() {
         assertEquals("", ctag(tasksBlank))
         for (task in listOf(caldavNullTask, caldavBlankTask, tasksNullTask, tasksBlankTask)) {
             assertNull(etag(task))
-        }
-    }
-
-    @Test
-    fun leavesOtherAccountTypesAlone() = runBlocking {
-        val (openTasks, openTasksTask) = calendarWithTask(TYPE_OPENTASKS)
-        val (etebase, etebaseTask) = calendarWithTask(TYPE_ETEBASE)
-        val (google, googleTask) = calendarWithTask(TYPE_GOOGLE_TASKS)
-        val (microsoft, microsoftTask) = calendarWithTask(TYPE_MICROSOFT)
-        val (local, localTask) = calendarWithTask(TYPE_LOCAL)
-
-        upgrade.downloadAgain()
-
-        for ((calendar, task) in listOf(
-            openTasks to openTasksTask,
-            etebase to etebaseTask,
-            google to googleTask,
-            microsoft to microsoftTask,
-            local to localTask,
-        )) {
-            assertEquals("ctag", ctag(calendar))
-            assertEquals("etag", etag(task))
         }
     }
 

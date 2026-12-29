@@ -60,7 +60,6 @@ sealed class Banner(
         if (IS_GENERIC) "donate_today" else "upgrade",
         "donate_maybe_later",
     )
-    data object WarnMicrosoft : Banner("microsoft", "button_learn_more", "dismiss")
     data object WarnGoogleTasks : Banner("google_tasks", "button_learn_more", "dismiss")
     data object AppUpdated : Banner("app_updated", "whats_new", "dismiss")
     data class BlogAnnouncement(val post: BlogPost) : Banner("blog", "read_more", "dismiss")
@@ -163,8 +162,6 @@ class TaskListViewModel @Inject constructor(
                     Banner.AlarmsDisabled
                 inventory.begForMoney && !firebase.subscribeCooldown ->
                     Banner.BegForMoney
-                accounts.any { it.isMicrosoft } && preferences.warnMicrosoft ->
-                    Banner.WarnMicrosoft
                 accounts.any { it.isGoogleTasks } && preferences.warnGoogleTasks ->
                     Banner.WarnGoogleTasks
                 else -> null
@@ -203,7 +200,6 @@ class TaskListViewModel @Inject constructor(
                 }
                 Banner.BegForMoney -> preferences.lastSubscribeRequest = currentTimeMillis()
                 Banner.WarnGoogleTasks -> preferences.warnGoogleTasks = false
-                Banner.WarnMicrosoft -> preferences.warnMicrosoft = false
                 Banner.AppUpdated -> preferences.setBoolean(R.string.p_just_updated, false)
                 is Banner.BlogAnnouncement -> {
                     tasksPreferences.set(

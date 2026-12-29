@@ -36,7 +36,6 @@ fun restoreSuccessButtonText(source: String?): String? {
     val platform = when (source?.let(Platform::fromSource)) {
         Platform.CALDAV -> Res.string.caldav
         Platform.GOOGLE_TASKS -> Res.string.gtasks_GPr_header
-        Platform.MICROSOFT,
         Platform.TASKS_ORG,
         null -> return null
     }

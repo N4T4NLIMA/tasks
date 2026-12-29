@@ -127,8 +127,6 @@ import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
 import org.tasks.sync.SyncSource
-import org.tasks.sync.microsoft.MicrosoftSignInDialogs
-import org.tasks.sync.microsoft.MicrosoftSignInViewModel
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
@@ -444,7 +442,6 @@ class MainActivity : AppCompatActivity() {
                                 firebase.logEvent(R.string.event_screen_add_account)
                             }
                             val addAccountViewModel: AddAccountViewModel = hiltViewModel()
-                            val microsoftVM: MicrosoftSignInViewModel = hiltViewModel()
                             LaunchedEffect(Unit) {
                                 addAccountViewModel.accountAdded.collect {
                                     navController.popBackStackIfCurrent(backStackEntry)
@@ -475,9 +472,6 @@ class MainActivity : AppCompatActivity() {
                                             Intent(this@MainActivity, GtasksLoginActivity::class.java)
                                         )
 
-                                    Platform.MICROSOFT ->
-                                        microsoftVM.signIn(this@MainActivity)
-
                                     Platform.CALDAV ->
                                         syncLauncher.launch(
                                             Intent(this@MainActivity, CaldavSignInActivity::class.java)
@@ -504,13 +498,11 @@ class MainActivity : AppCompatActivity() {
                                         when (platform) {
                                             Platform.CALDAV -> doSignIn(platform)
                                             Platform.TASKS_ORG,
-                                            Platform.GOOGLE_TASKS,
-                                            Platform.MICROSOFT -> {}
+                                            Platform.GOOGLE_TASKS -> {}
                                         }
                                     }
                                 }
                             }
-                            MicrosoftSignInDialogs(microsoftVM)
                             AddAccountScreenWrapper(
                                 configuration = configuration,
                                 hasTasksAccount = addAccountViewModel.hasTasksAccount,

@@ -628,15 +628,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                     dismiss = { listViewModel.dismissBanner() },
                                 )
 
-                            Banner.WarnMicrosoft ->
-                                SyncWarningMicrosoft(
-                                    moreInfo = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openUri(R.string.url_microsoft)
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
                             Banner.AppUpdated ->
                                 AppUpdatedBanner(
                                     whatsNew = {

@@ -73,25 +73,6 @@ class TasksOAuthSignInAuthUrlTest {
         assertNull(params["prompt"])
     }
 
-    @Test
-    fun signingMicrosoftInAgainAsksForThatAccount() = runBlocking {
-        val params = authorize(OAuthProvider.MICROSOFT, loginHint = "user@example.com").parameters
-        assertEquals("user@example.com", params["login_hint"])
-        assertEquals("login", params["prompt"])
-    }
-
-    @Test
-    fun androidSignsInToMicrosoftThroughTheSameEndpointAsDesktop() = runBlocking {
-        registeredClient = { it.android }
-
-        authorize(OAuthProvider.MICROSOFT)
-
-        assertEquals(
-            "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
-            requested.single(),
-        )
-    }
-
     private suspend fun authorize(provider: OAuthProvider, loginHint: String? = null): Url =
         try {
             signIn.authorize(provider, openUrl = {}, loginHint = loginHint)

@@ -42,7 +42,6 @@ private val BasicOptionsContentPadding = PaddingValues(start = 6.dp, end = 16.dp
 fun RecurrencePickerDialog(
     recurrence: String?,
     dueDate: Long,
-    accountType: Int,
     calendarInputMode: Boolean,
     onCalendarInputModeChange: (Boolean) -> Unit,
     onSelected: (String?) -> Unit,
@@ -55,7 +54,6 @@ fun RecurrencePickerDialog(
             viewModelKey = "custom-recurrence-$customToken",
             recurrence = recurrence,
             dueDate = dueDate,
-            accountType = accountType,
             calendarInputMode = calendarInputMode,
             onCalendarInputModeChange = onCalendarInputModeChange,
             onSelected = onSelected,
@@ -115,14 +113,13 @@ private fun CustomRecurrenceDialog(
     viewModelKey: String,
     recurrence: String?,
     dueDate: Long,
-    accountType: Int,
     calendarInputMode: Boolean,
     onCalendarInputModeChange: (Boolean) -> Unit,
     onSelected: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val viewModel = viewModel(key = viewModelKey) {
-        CustomRecurrenceViewModel(recurrence.orEmpty(), dueDate, accountType)
+        CustomRecurrenceViewModel(recurrence.orEmpty(), dueDate)
     }
     val state by viewModel.state.collectAsState()
     TasksDialog(

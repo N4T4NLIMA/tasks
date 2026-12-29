@@ -13,13 +13,8 @@ object TasksUrls {
     const val WORKS_WITH_SOURCE =
         "https://github.com/tasks/tasks/blob/main/kmp/src/commonMain/kotlin/org/tasks/compose/settings/WorksWithCatalog.kt"
     const val DOWNLOAD = "https://tasks.org/download"
-    const val DAVX5 = "https://tasks.org/davx5"
-    const val DECSYNC = "https://tasks.org/decsync"
-    const val ETESYNC = "https://tasks.org/etesync"
     const val TASKER = "https://tasks.org/help/tasker"
-    const val SYNC = "https://tasks.org/sync"
     const val GOOGLE_TASKS = "https://tasks.org/docs/sync_google_tasks"
-    const val MICROSOFT = "https://tasks.org/docs/sync_microsoft"
     const val TOS = "https://tasks.org/terms"
     const val PRIVACY_POLICY = "https://tasks.org/privacy"
     const val LICENSE = "https://tasks.org/license"

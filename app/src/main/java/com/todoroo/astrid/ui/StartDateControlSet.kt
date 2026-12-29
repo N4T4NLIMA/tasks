@@ -91,7 +91,6 @@ class StartDateControlSet : TaskEditControlFragment() {
                     R.string.p_auto_dismiss_datetime_edit_screen,
                     false
                 ),
-                showDueDate = !viewState.list.account.isOpenTasks,
                 times = remember { preferences.quickPickTimes },
                 initialDateInputMode = preferences.calendarDisplayMode == DisplayMode.Input,
                 onDateInputModeChange = {

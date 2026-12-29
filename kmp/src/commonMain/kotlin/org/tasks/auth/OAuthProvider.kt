@@ -1,7 +1,6 @@
 package org.tasks.auth
 
 const val GOOGLE_TASKS_SCOPE = "https://www.googleapis.com/auth/tasks"
-const val MICROSOFT_TASKS_SCOPE = "Tasks.ReadWrite"
 
 private const val PROMPT = "prompt"
 private const val SELECT_ACCOUNT = "select_account"
@@ -9,7 +8,6 @@ private const val GOOGLE_DISCOVERY_PATH = "/oauth/google-configuration"
 private const val GOOGLE_IOS_CLIENT_ID = "363426363175-nar1o932el9fi4gogs0mgsq8160epu4t.apps.googleusercontent.com"
 private const val GOOGLE_IOS_REDIRECT_URI = "com.googleusercontent.apps.363426363175-nar1o932el9fi4gogs0mgsq8160epu4t:/oauth2redirect"
 private const val GOOGLE_OPENID_CONFIGURATION = "https://accounts.google.com/.well-known/openid-configuration"
-private const val MICROSOFT_CLIENT_ID = "9d4babd5-e7ba-4286-ba4b-17274495a901"
 
 data class RegisteredClient(
     val discoveryPath: String = "",
@@ -39,7 +37,6 @@ enum class OAuthProvider(
     val promptForAccount: Boolean = true,
     val loginHintParam: String? = "login_hint",
     val loginHintIsUsername: Boolean = false,
-    val reauthPrompt: String? = null,
 ) : OAuthApp {
     GOOGLE(
         issuer = "google",
@@ -53,21 +50,6 @@ enum class OAuthProvider(
             clientId = GOOGLE_IOS_CLIENT_ID,
             redirectUri = GOOGLE_IOS_REDIRECT_URI,
         ),
-    ),
-    MICROSOFT(
-        issuer = "microsoft",
-        scope = "user.read $MICROSOFT_TASKS_SCOPE openid offline_access email profile",
-        desktop = RegisteredClient(clientId = MICROSOFT_CLIENT_ID),
-        ios = RegisteredClient(
-            clientId = MICROSOFT_CLIENT_ID,
-            redirectUri = "msauth.org.tasks://auth",
-        ),
-        android = RegisteredClient(
-            clientId = MICROSOFT_CLIENT_ID,
-            redirectUri = "msauth://org.tasks/8wnYBRqh5nnQgFzbIXfxXSs41xE%3D",
-        ),
-        discoveryUrl = "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
-        reauthPrompt = "login",
     ),
     GITHUB(
         issuer = "github",
@@ -121,11 +103,7 @@ enum class OAuthProvider(
             ?.takeUnless { loginHintIsUsername && '@' in it }
             ?.let { value -> loginHintParam?.let { it to value } }
         val params = extraAuthParams + listOfNotNull(hint)
-        val prompt = when {
-            hint != null -> reauthPrompt
-            promptForAccount -> SELECT_ACCOUNT
-            else -> null
-        } ?: return params
+        val prompt = SELECT_ACCOUNT.takeIf { hint == null && promptForAccount } ?: return params
         return params + (PROMPT to listOfNotNull(extraAuthParams[PROMPT], prompt).joinToString(" "))
     }
 }

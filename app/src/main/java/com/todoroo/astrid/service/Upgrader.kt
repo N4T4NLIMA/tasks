@@ -48,7 +48,6 @@ import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.Upgrade
 import org.tasks.service.UpgradeStep
 import org.tasks.service.runFrom
-import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.widget.AppWidgetManager
 import org.tasks.widget.WidgetPreferences
@@ -83,7 +82,6 @@ class Upgrader @Inject constructor(
     private val upgrade_14_13: Lazy<Upgrade_14_13>,
     private val upgrade_15_10: Lazy<Upgrade_15_10>,
     private val encryption: Lazy<KeyStoreEncryption>,
-    private val microsoftTokens: Lazy<MicrosoftTokenProvider>,
 ) {
 
     private fun steps(from: Int): List<UpgradeStep> =
@@ -179,7 +177,6 @@ class Upgrader @Inject constructor(
             database = database,
             encryption = encryption.get(),
             vtodoCache = vtodoCache,
-            msalSubjects = { microsoftTokens.get().subjectsByUsername() },
         )
 
     suspend fun upgrade(from: Int, to: Int) {

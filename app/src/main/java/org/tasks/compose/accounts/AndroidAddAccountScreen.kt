@@ -45,7 +45,6 @@ fun AddAccountPreview() {
                 supportsTasksOrg = false,
                 supportsCaldav = true,
                 supportsGoogleTasks = true,
-                supportsMicrosoft = false,
                 billingProvider = org.tasks.billing.BillingProvider.GOOGLE_PLAY,
             ),
             hasTasksAccount = false,

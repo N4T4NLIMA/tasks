@@ -13,7 +13,6 @@ import org.tasks.compose.components.AnimatedBanner
 import org.tasks.compose.components.Banner
 import org.tasks.themes.TasksTheme
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.davx5
 import tasks.kmp.generated.resources.enable_reminders
 import tasks.kmp.generated.resources.enable_reminders_description
 import tasks.kmp.generated.resources.subscription_required
@@ -111,21 +110,6 @@ fun SyncWarningGoogleTasks(
 }
 
 @Composable
-fun SyncWarningMicrosoft(
-    moreInfo: () -> Unit,
-    dismiss: () -> Unit,
-) {
-    Banner(
-        title = stringResource(R.string.sync_warning_microsoft_title),
-        body = stringResource(R.string.sync_warning_microsoft),
-        dismissText = stringResource(id = R.string.dismiss),
-        onDismiss = dismiss,
-        action = stringResource(id = R.string.button_learn_more),
-        onAction = moreInfo,
-    )
-}
-
-@Composable
 fun AppUpdatedBanner(
     whatsNew: () -> Unit,
     dismiss: () -> Unit,
@@ -181,27 +165,8 @@ private fun SubscriptionNagPreview() = TasksTheme {
 @Preview(showBackground = true)
 @Preview(showBackground = true, backgroundColor = 0x202124, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun MicrosoftWarningPreview() = TasksTheme {
-    SyncWarningMicrosoft(moreInfo = {}, dismiss = {})
-}
-
-@Preview(showBackground = true)
-@Preview(showBackground = true, backgroundColor = 0x202124, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
 private fun GoogleTasksWarningPreview() = TasksTheme {
     SyncWarningGoogleTasks(moreInfo = {}, dismiss = {})
-}
-
-@Preview(showBackground = true)
-@Preview(showBackground = true, backgroundColor = 0x202124, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SubscriptionRequiredDavx5Preview() = TasksTheme {
-    SubscriptionRequiredBanner(
-        nameRes = Res.string.davx5,
-        isTasksOrg = false,
-        subscribe = {},
-        dismiss = {},
-    )
 }
 
 @Preview(showBackground = true)

@@ -2,7 +2,6 @@ package org.tasks.filters
 
 import org.jetbrains.compose.resources.StringResource
 import org.tasks.data.AccountIcon
-import org.tasks.data.OpenTaskApp
 
 data class NavigationDrawerSubheader(
     val title: String?,
@@ -14,7 +13,6 @@ data class NavigationDrawerSubheader(
     val icon: String? = null,
     val accountIcon: AccountIcon? = null,
     val childCount: Int = 0,
-    val openTaskApp: OpenTaskApp? = null,
     val collapsible: Boolean = true,
     val subtitle: StringResource? = null,
 ) : FilterListItem {
