@@ -1,6 +1,5 @@
 package org.tasks.preferences.fragments
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -17,8 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.R
-import org.tasks.analytics.AnalyticsEvents
-import org.tasks.auth.SignInActivity
 import org.tasks.compose.settings.LocalAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.extensions.Context.toast
@@ -68,8 +65,8 @@ class LocalAccount : Fragment() {
                 onDelete = { viewModel.delete(navigateBack) },
                 onCanMigrate = {
                     viewModel.canMigrate(
-                        onPurchaseRequired = { startSignIn() },
-                        onSignInRequired = { startSignIn() },
+                        onPurchaseRequired = {},
+                        onSignInRequired = {},
                     )
                 },
                 onMigrateConfirm = {
@@ -84,12 +81,6 @@ class LocalAccount : Fragment() {
         }
     }
 
-    private fun startSignIn() {
-        startActivity(
-            Intent(context, SignInActivity::class.java)
-                .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_SETTINGS)
-        )
-    }
 
     override fun onResume() {
         super.onResume()

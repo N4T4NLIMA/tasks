@@ -18,7 +18,6 @@ import org.tasks.compose.edit.TaskEditDependencies
 import org.tasks.compose.home.rememberDrawerAddHandler
 import org.tasks.compose.home.rememberTaskPaneNavigator
 import org.tasks.data.SubtaskTreeRegistry
-import org.tasks.data.dao.tasksOrgAccount
 import android.app.ActivityOptions
 import android.content.Intent
 import android.graphics.Color
@@ -68,7 +67,6 @@ import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Firebase
-import org.tasks.auth.SignInActivity
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.Inventory
@@ -78,9 +76,6 @@ import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.compose.AddAccountDestination
 import org.tasks.compose.HomeDestination
 import org.tasks.compose.ImportTasksViewModel
-import org.tasks.compose.SubscriptionOnboardingDestination
-import org.tasks.compose.DEFAULT_SIGN_IN_PROVIDERS
-import org.tasks.compose.SubscriptionOnboardingScreen
 import org.tasks.compose.TosUpdateDialog
 import org.tasks.compose.UPGRADING_SCREEN_DELAY_MS
 import org.tasks.compose.UpgradingScreen
@@ -121,7 +116,6 @@ import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
 import org.tasks.viewmodel.PendingTaskSaves
-import org.tasks.viewmodel.SubscriptionOnboardingHiltViewModel
 import org.tasks.xr.XrContent
 import timber.log.Timber
 import javax.inject.Inject
@@ -305,12 +299,7 @@ class MainActivity : AppCompatActivity() {
                                 },
                                 onBack = { navController.popBackStackIfCurrent(backStackEntry) },
                                 onAddClick = addToDrawer,
-                                onSignIn = {
-                                    startActivity(
-                                        Intent(this@MainActivity, SignInActivity::class.java)
-                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
-                                    )
-                                },
+                                onSignIn = {},
                                 onErrorClick = {
                                     startActivity(Intent(this@MainActivity, MainPreferences::class.java))
                                 },
@@ -444,11 +433,6 @@ class MainActivity : AppCompatActivity() {
                                 }
                             fun doSignIn(platform: Platform) {
                                 when (platform) {
-                                    Platform.TASKS_ORG ->
-                                        syncLauncher.launch(
-                                            Intent(this@MainActivity, SignInActivity::class.java)
-                                                .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
-                                        )
 
                                     Platform.GOOGLE_TASKS ->
                                         syncLauncher.launch(
@@ -477,70 +461,6 @@ class MainActivity : AppCompatActivity() {
                                 onConsent = { setAcceptedTosVersion(currentTosVersion) },
                                 onNameYourPriceInfo = {
                                     firebase.logEvent(R.string.event_onboarding_name_your_price)
-                                },
-                            )
-                        }
-                        composable<SubscriptionOnboardingDestination> {
-                            LaunchedEffect(Unit) {
-                                Timber.d("CloudOnboarding: SubscriptionOnboardingDestination entered")
-                            }
-                            val onboardingViewModel: SubscriptionOnboardingHiltViewModel = hiltViewModel()
-                            val step by onboardingViewModel.step.collectAsStateWithLifecycle()
-                            LaunchedEffect(step) {
-                                Timber.d("CloudOnboarding: step=$step")
-                            }
-                            val currentStep = step ?: return@composable
-                            val createListLauncher = rememberLauncherForActivityResult(
-                                ActivityResultContracts.StartActivityForResult()
-                            ) { result ->
-                                Timber.d("CloudOnboarding: create-list resultCode=${result.resultCode}")
-                                if (result.resultCode == RESULT_OK) {
-                                    onboardingViewModel.onListCreated()
-                                    result.data
-                                        ?.let { getParcelableExtra(it, OPEN_FILTER, Filter::class.java) }
-                                        ?.let { filter ->
-                                            Timber.d("CloudOnboarding: list created, opening $filter")
-                                            viewModel.setFilter(filter)
-                                        }
-                                } else {
-                                    onboardingViewModel.dismiss()
-                                }
-                            }
-                            SubscriptionOnboardingScreen(
-                                step = currentStep,
-                                showConfetti = true,
-                                providers = DEFAULT_SIGN_IN_PROVIDERS,
-                                onSignIn = { provider ->
-                                    Timber.d("CloudOnboarding: launching SignInActivity with $provider")
-                                    onboardingViewModel.onSignInClicked()
-                                    startActivity(
-                                        Intent(this@MainActivity, SignInActivity::class.java)
-                                            .putExtra(SignInActivity.EXTRA_PROVIDER, provider.name)
-                                            .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ONBOARDING)
-                                    )
-                                },
-                                onCreateList = {
-                                    Timber.d("CloudOnboarding: onCreateList -> new Tasks.org list")
-                                    lifecycleScope.launch {
-                                        val tasksAccount = caldavDao.tasksOrgAccount()
-                                        if (tasksAccount == null) {
-                                            Timber.w("CloudOnboarding: onCreateList but no tasks.org account found")
-                                            return@launch
-                                        }
-                                        createListLauncher.launch(
-                                            Intent(
-                                                this@MainActivity,
-                                                tasksAccount.listSettingsClass(),
-                                            ).putExtra(
-                                                BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT,
-                                                tasksAccount,
-                                            )
-                                        )
-                                    }
-                                },
-                                onBack = {
-                                    Timber.d("CloudOnboarding: onBack -> dismissing")
-                                    onboardingViewModel.dismiss()
                                 },
                             )
                         }
@@ -770,7 +690,7 @@ class MainActivity : AppCompatActivity() {
 
 private val OnboardingScreen.destination: Any
     get() = when (this) {
-        OnboardingScreen.CLOUD_ONBOARDING -> SubscriptionOnboardingDestination
+        OnboardingScreen.CLOUD_ONBOARDING -> HomeDestination
         OnboardingScreen.WELCOME -> WelcomeDestination
         OnboardingScreen.HOME -> HomeDestination
     }

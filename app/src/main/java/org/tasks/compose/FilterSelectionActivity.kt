@@ -29,8 +29,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import org.tasks.analytics.AnalyticsEvents
-import org.tasks.auth.SignInActivity
 import org.tasks.data.NewListAccounts
 import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.compose.pickers.SearchableFilterPicker
@@ -109,12 +107,7 @@ class FilterSelectionActivity : AppCompatActivity() {
                                 newListAccounts.getAccount(accountId)?.let(createList)
                             }
                         },
-                        onSignIn = {
-                            signInLauncher.launch(
-                                Intent(this@FilterSelectionActivity, SignInActivity::class.java)
-                                    .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_DRAWER)
-                            )
-                        },
+                        onSignIn = {},
                         onClick = { filter ->
                             when (filter) {
                                 is NavigationDrawerSubheader -> {
