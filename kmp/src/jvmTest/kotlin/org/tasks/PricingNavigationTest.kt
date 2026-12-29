@@ -28,14 +28,6 @@ class PricingNavigationTest {
     }
 
     @Test
-    fun payingToLinkDesktopOpensTheLinkScreen() {
-        assertEquals(
-            AfterPaywall.Open(LinkDesktopDestination),
-            afterPaywall(SOURCE_LINK_DESKTOP),
-        )
-    }
-
-    @Test
     fun payingFromSettingsJustLeavesThePaywall() {
         assertEquals(AfterPaywall.None, afterPaywall("settings"))
     }

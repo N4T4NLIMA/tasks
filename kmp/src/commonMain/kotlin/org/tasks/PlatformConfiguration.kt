@@ -20,7 +20,6 @@ data class PlatformConfiguration(
     val isAndroid: Boolean = false,
     val isLibre: Boolean = false,
     val supportsWidgets: Boolean = false,
-    val supportsDesktopLinking: Boolean = false,
     val supportsPlayLinkRestore: Boolean = false,
     val supportsLogExport: Boolean = false,
 

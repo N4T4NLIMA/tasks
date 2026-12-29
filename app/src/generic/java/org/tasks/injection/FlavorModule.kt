@@ -9,13 +9,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import org.tasks.billing.BillingProvider
-import org.tasks.billing.DesktopLinkService
 import org.tasks.billing.NoOpPlayBilling
 import org.tasks.billing.NoOpPlayPurchaseStore
 import org.tasks.billing.PlayBilling
 import org.tasks.billing.PlayPurchaseStore
 import org.tasks.billing.PlayPurchaseVerifier
-import org.tasks.billing.QrScanner
 import org.tasks.billing.StoreBillingProvider
 import org.tasks.billing.StoreSubscriptionProvider
 import org.tasks.location.Geocoder
@@ -81,16 +79,6 @@ class FlavorModule {
 
     @Provides
     fun getGeocoder(nominatim: GeocoderNominatim): Geocoder = nominatim
-
-    @Provides
-    fun getQrScanner(): QrScanner = object : QrScanner {
-        override suspend fun scan(): String? = null
-    }
-
-    @Provides
-    fun getDesktopLinkService(): DesktopLinkService = object : DesktopLinkService {
-        override suspend fun confirmLink(code: String) = false
-    }
 
     @Provides
     @Singleton

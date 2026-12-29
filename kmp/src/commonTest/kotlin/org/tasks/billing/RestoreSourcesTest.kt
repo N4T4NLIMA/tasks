@@ -27,7 +27,6 @@ class RestoreSourcesTest {
                 PlatformConfiguration(
                     billingProvider = BillingProvider.GOOGLE_PLAY,
                     isAndroid = true,
-                    supportsDesktopLinking = true,
                 )
             ),
         )

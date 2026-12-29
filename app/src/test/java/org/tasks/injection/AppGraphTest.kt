@@ -13,10 +13,8 @@ import org.tasks.analytics.Reporting
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.billing.DesktopLinkClient
-import org.tasks.billing.DesktopLinkService
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.PurchaseState
-import org.tasks.billing.QrScanner
 import org.tasks.billing.StripePurchases
 import org.tasks.billing.SubscriptionProvider
 import org.tasks.broadcast.RefreshEvents
@@ -115,7 +113,6 @@ class AppGraphTest {
             ChipDataProvider::class,
             kotlinx.coroutines.CoroutineScope::class,
             DesktopLinkClient::class,
-            DesktopLinkService::class,
             FilterPreferenceCodec::class,
             GitHubSponsorClient::class,
             GoogleTaskListSettingsViewModel::class,
@@ -125,7 +122,6 @@ class AppGraphTest {
             PendingTaskSaves::class,
             PlatformConfiguration::class,
             PurchaseState::class,
-            QrScanner::class,
             RefreshEvents::class,
             RepeatRuleToString::class,
             Reporting::class,

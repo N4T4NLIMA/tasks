@@ -23,10 +23,8 @@ import org.tasks.api.ApiWriter
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOrgAccountSignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.DesktopLinkService
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.PurchaseState
-import org.tasks.billing.QrScanner
 import org.tasks.billing.StripeCheckouts
 import org.tasks.billing.StripePurchases
 import org.tasks.billing.SubscriptionProvider
@@ -105,8 +103,6 @@ interface HiltBridge {
     fun subscriptionProvider(): SubscriptionProvider
     fun pendingTaskSaves(): PendingTaskSaves
     fun repeatRuleToString(): RepeatRuleToString
-    fun qrScanner(): QrScanner
-    fun desktopLinkService(): DesktopLinkService
     fun newListAccounts(): NewListAccounts
     fun gitHubSponsorClient(): GitHubSponsorClient
     fun refreshBroadcaster(): RefreshBroadcaster
@@ -176,8 +172,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.subscriptionProvider() }
     factory { bridge.pendingTaskSaves() }
     factory { bridge.repeatRuleToString() }
-    factory { bridge.qrScanner() }
-    factory { bridge.desktopLinkService() }
     factory { bridge.newListAccounts() }
     factory { bridge.gitHubSponsorClient() }
     factory { bridge.refreshBroadcaster() }

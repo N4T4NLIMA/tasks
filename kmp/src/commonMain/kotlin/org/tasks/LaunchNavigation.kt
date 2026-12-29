@@ -30,7 +30,6 @@ private val NavKey.isDisplacedByLaunch: Boolean
         is TaskEditDestination,
         SearchDestination,
         SettingsDestination,
-        LinkDesktopDestination,
         CaldavSignInDestination,
         BoardDestination -> true
         else -> false

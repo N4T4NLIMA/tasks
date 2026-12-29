@@ -121,7 +121,6 @@ class DebugViewModel @Inject constructor(
             preferences.installDate,
             currentTimeMillis() - TimeUnit.DAYS.toMillis(14),
         )
-        preferences.lastSubscribeRequest = 0L
         preferences.lastReviewRequest = 0L
         preferences.shownBeastModeHint = false
         preferences.warnGoogleTasks = true

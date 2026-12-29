@@ -56,10 +56,6 @@ class Firebase @Inject constructor(
         Timber.d("sku -> $sku")
     }
 
-    val subscribeCooldown: Boolean
-        get() = installCooldown
-                || preferences.lastSubscribeRequest + days(28L) > currentTimeMillis()
-
     private val installCooldown: Boolean
         get() = preferences.installDate + days(7L) > currentTimeMillis()
 
