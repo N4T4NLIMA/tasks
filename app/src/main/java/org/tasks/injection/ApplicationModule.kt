@@ -102,9 +102,6 @@ import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.TaskCleanup
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncAdapters
-import org.tasks.sync.microsoft.AndroidMicrosoftClientProvider
-import org.tasks.sync.microsoft.MicrosoftClientProvider
-import org.tasks.sync.microsoft.MicrosoftSynchronizer
 import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.PendingTaskSaves
@@ -459,54 +456,6 @@ class ApplicationModule {
 
     @Provides
     @Singleton
-    fun providesMicrosoftClientProvider(
-        @ApplicationContext context: Context,
-        httpClientFactory: HttpClientFactory,
-        caldavDao: CaldavDao,
-        tokenProvider: MicrosoftTokenProvider,
-    ): MicrosoftClientProvider = AndroidMicrosoftClientProvider(
-        context = context,
-        okHttpClientFactory = httpClientFactory,
-        caldavDao = caldavDao,
-        tokens = tokenProvider,
-        logLevel = if (BuildConfig.DEBUG) LogLevel.ALL else LogLevel.HEADERS,
-    )
-
-    @Provides
-    fun providesMicrosoftSynchronizer(
-        caldavDao: CaldavDao,
-        taskDao: TaskDao,
-        dirtyDao: DirtyDao,
-        taskSaver: TaskSaver,
-        refreshBroadcaster: RefreshBroadcaster,
-        taskDeleter: TaskDeleter,
-        reporting: Reporting,
-        clientProvider: MicrosoftClientProvider,
-        tagDao: TagDao,
-        tagDataDao: TagDataDao,
-        appPreferences: AppPreferences,
-        vtodoCache: VtodoCache,
-        taskCreator: TaskCreator,
-        defaultFilterProvider: DefaultFilterProvider,
-    ): MicrosoftSynchronizer = MicrosoftSynchronizer(
-        caldavDao = caldavDao,
-        taskDao = taskDao,
-        dirtyDao = dirtyDao,
-        taskSaver = taskSaver,
-        refreshBroadcaster = refreshBroadcaster,
-        taskDeleter = taskDeleter,
-        reporting = reporting,
-        clientProvider = clientProvider,
-        tagDao = tagDao,
-        tagDataDao = tagDataDao,
-        appPreferences = appPreferences,
-        vtodoCache = vtodoCache,
-        createTask = { taskCreator.createWithValues("") },
-        setDefaultList = { defaultFilterProvider.defaultList = it },
-    )
-
-    @Provides
-    @Singleton
     fun providesSyncAdapters(
         backgroundWork: BackgroundWork,
         caldavDao: CaldavDao,
@@ -543,13 +492,11 @@ class ApplicationModule {
         caldavDao: CaldavDao,
         taskDeleter: TaskDeleter,
         caldavClientProvider: CaldavClientProvider,
-        microsoftClientProvider: MicrosoftClientProvider,
         invokerFactory: org.tasks.googleapis.InvokerFactory,
     ) = org.tasks.api.ApiListManager(
         caldavDao = caldavDao,
         taskDeleter = taskDeleter,
         caldavClientProvider = caldavClientProvider,
-        microsoftClientProvider = microsoftClientProvider,
         gtasksInvoker = { invokerFactory.getGtasksInvoker(it.username!!) },
     )
 

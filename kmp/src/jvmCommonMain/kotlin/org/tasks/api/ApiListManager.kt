@@ -14,14 +14,11 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.googleapis.GtasksInvoker
 import org.tasks.service.TaskDeleter
-import org.tasks.sync.microsoft.MicrosoftClientProvider
-import org.tasks.sync.microsoft.TaskLists
 
 class ApiListManager(
     private val caldavDao: CaldavDao,
     private val taskDeleter: TaskDeleter,
     private val caldavClientProvider: CaldavClientProvider,
-    private val microsoftClientProvider: MicrosoftClientProvider,
     private val gtasksInvoker: suspend (CaldavAccount) -> GtasksInvoker,
 ) : ListManager {
     private val remoteCalls = Semaphore(1)
@@ -50,13 +47,6 @@ class ApiListManager(
                         color = color,
                         icon = icon,
                     )
-                }
-                account.isMicrosoft -> {
-                    val list = microsoftClientProvider
-                        .getService(account)
-                        .createList(TaskLists.TaskList(displayName = title))
-                    CaldavCalendar(account = account.uuid, color = color, icon = icon)
-                        .apply { list.applyTo(this) }
                 }
                 else -> CaldavCalendar(
                     uuid = UUIDHelper.newUUID(),
@@ -90,12 +80,6 @@ class ApiListManager(
                         if (renamed) {
                             gtasksInvoker(account).renameGtaskList(calendar.uuid!!, title)
                         }
-                    account.isMicrosoft ->
-                        if (renamed) {
-                            microsoftClientProvider
-                                .getService(account)
-                                .updateList(calendar.uuid!!, TaskLists.TaskList(displayName = title))
-                        }
                     else ->
                         caldavClientProvider.forAccount(account, calendar.url!!)
                             .use { it.updateCollection(title, color, icon) }
@@ -112,8 +96,6 @@ class ApiListManager(
             when {
                 account.isLocalList -> Unit
                 account.isGoogleTasks -> gtasksInvoker(account).deleteGtaskList(calendar.uuid!!)
-                account.isMicrosoft ->
-                    microsoftClientProvider.getService(account).deleteList(calendar.uuid!!)
                 else ->
                     caldavClientProvider.forAccount(account, calendar.url!!).use { it.deleteCollection() }
             }

@@ -52,7 +52,6 @@ class SettingsPaneParcelTest {
             TasksAccountSettingsPane(uuid = "account-uuid"),
             CaldavAccountSettingsPane(accountId = 2),
             GoogleTasksAccountSettingsPane(accountId = 4),
-            MicrosoftAccountSettingsPane(accountId = 5),
         )
     }
 }

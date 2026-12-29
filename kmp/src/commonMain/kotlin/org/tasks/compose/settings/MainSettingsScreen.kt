@@ -86,9 +86,6 @@ data class CaldavAccountSettingsPane(val accountId: Long) : SettingsPane
 @CommonParcelize
 data class GoogleTasksAccountSettingsPane(val accountId: Long) : SettingsPane
 
-@CommonParcelize
-data class MicrosoftAccountSettingsPane(val accountId: Long) : SettingsPane
-
 @Composable
 fun MainSettingsScreen(
     accounts: List<CaldavAccount>,
