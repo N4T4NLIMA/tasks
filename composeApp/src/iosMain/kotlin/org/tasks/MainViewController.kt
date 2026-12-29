@@ -22,7 +22,6 @@ import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.recordInstallIfNeeded
 import org.tasks.service.UpgradeState
 import org.tasks.service.Upgrader
-import org.tasks.sse.SseClient
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import platform.Foundation.NSNotificationCenter
@@ -30,7 +29,6 @@ import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
-import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationState
 
 private var foregroundSyncInstalled = false
@@ -61,26 +59,19 @@ private fun syncWhenForegrounded() {
     val koin = KoinPlatform.getKoin()
     koin.get<CoroutineScope>().launch(Dispatchers.Main) {
         koin.get<UpgradeState>().awaitReady("iOS startup")
-        observeForeground(koin.get<SyncAdapters>(), koin.get<SseClient>())
+        observeForeground(koin.get<SyncAdapters>())
     }
 }
 
-private fun observeForeground(syncAdapters: SyncAdapters, sseClient: SseClient) {
+private fun observeForeground(syncAdapters: SyncAdapters) {
     NSNotificationCenter.defaultCenter.addObserverForName(
         name = UIApplicationDidBecomeActiveNotification,
         `object` = null,
         queue = NSOperationQueue.mainQueue,
     ) {
-        sseClient.start()
         syncAdapters.sync(SyncSource.APP_RESUME)
     }
-    NSNotificationCenter.defaultCenter.addObserverForName(
-        name = UIApplicationDidEnterBackgroundNotification,
-        `object` = null,
-        queue = NSOperationQueue.mainQueue,
-    ) { sseClient.stop() }
     if (UIApplication.sharedApplication.applicationState == UIApplicationState.UIApplicationStateActive) {
-        sseClient.start()
         syncAdapters.sync(SyncSource.APP_RESUME)
     }
 }

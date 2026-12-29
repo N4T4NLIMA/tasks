@@ -40,7 +40,6 @@ import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavClient
 import org.tasks.data.dao.DirtyDao
-import org.tasks.fcm.PushTokenManager
 import org.tasks.injection.startKoinOverHilt
 import org.tasks.jobs.WorkManager
 import org.tasks.location.LocationService
@@ -76,7 +75,6 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
     @Inject lateinit var dirtyDao: Lazy<DirtyDao>
     @Inject lateinit var firebase: Firebase
-    @Inject lateinit var pushTokenManager: Lazy<PushTokenManager>
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -198,7 +196,6 @@ class TasksApplication : Application(), Configuration.Provider {
         }
         locationService.get().registerAllGeofences()
         CaldavClient.registerFactories()
-        pushTokenManager.get().registerTokenForAllAccounts()
         Timber.d("Background work started")
     }
 

@@ -66,8 +66,6 @@ class AppStorePurchasesTest {
     private val accountClient = object : TasksAccountClient {
         override suspend fun generateNewPassword(description: String?) = null
         override suspend fun deletePassword(id: Int) = Unit
-        override suspend fun registerPushToken(token: String, provider: String?) = Unit
-        override suspend fun unregisterPushToken(token: String) = Unit
         override suspend fun getAccount(): String? = null
         override suspend fun regenerateInboundEmail() = null
         override suspend fun setInboundCalendar(calendar: String?) = null

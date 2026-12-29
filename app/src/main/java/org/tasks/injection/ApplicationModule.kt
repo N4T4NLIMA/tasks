@@ -76,8 +76,6 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
-import org.tasks.fcm.FcmTokenProvider
-import org.tasks.fcm.PushTokenManager
 import org.tasks.feed.BlogFeedChecker
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.PreferenceDrawerConfiguration
@@ -336,14 +334,12 @@ class ApplicationModule {
         tasksPreferences: TasksPreferences,
         environment: TasksServerEnvironment,
         httpClientFactory: KtorClientFactory,
-        tokenProvider: FcmTokenProvider,
         storeSubscriptionProvider: StoreSubscriptionProvider?,
     ): CaldavClientProvider = CaldavClientProvider(
         encryption = encryption,
         tasksPreferences = tasksPreferences,
         environment = environment,
         httpClientFactory = httpClientFactory,
-        tokenProvider = tokenProvider,
         subscriptionProvider = {
             storeSubscriptionProvider?.current?.let { info ->
                 info.purchaseToken?.let { TasksBasicAuth.SubscriptionInfo(info.sku, it) }
@@ -391,7 +387,6 @@ class ApplicationModule {
         redirect: SchemeRedirect,
         httpClientFactory: HttpClientFactory,
         purchaseClaim: PurchaseClaim,
-        pushTokenManager: PushTokenManager,
         firebase: Firebase,
         accountData: TasksAccountDataRepository,
     ): TasksOAuthSignIn = httpClientFactory.tasksOAuthSignIn(
@@ -400,7 +395,6 @@ class ApplicationModule {
         serverEnvironment = environment,
         clientFactory = clientProvider,
         purchaseClaim = purchaseClaim,
-        pushTokenManager = pushTokenManager,
         analytics = firebase,
         redirect = redirect,
         accountData = accountData,
@@ -466,18 +460,6 @@ class ApplicationModule {
         refreshBroadcaster = refreshBroadcaster,
         coroutineContext = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),
     )
-
-    @Provides
-    fun providesFcmTokenProvider(firebase: Firebase): FcmTokenProvider = firebase
-
-    @Provides
-    @Singleton
-    fun providesPushTokenManager(
-        tokenProvider: FcmTokenProvider,
-        caldavDao: CaldavDao,
-        caldavClientProvider: CaldavClientProvider,
-        @ApplicationScope scope: CoroutineScope,
-    ) = PushTokenManager(tokenProvider, caldavDao, caldavClientProvider, scope)
 
     @Provides
     fun providesApiTaskFactory(impl: org.tasks.api.AppApiTaskFactory): org.tasks.api.ApiTaskFactory = impl

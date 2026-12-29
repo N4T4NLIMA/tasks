@@ -18,7 +18,6 @@ class TasksBasicAuth(
     val user: String,
     token: String,
     private val tosVersion: Int,
-    private val pushToken: String? = null,
     private val subscriptionInfo: SubscriptionInfo? = null,
 ) : HttpClientPlugin<Unit, TasksBasicAuth> {
     private val credentials = basicCredentials(user, token)
@@ -39,7 +38,6 @@ class TasksBasicAuth(
             request.headers[TOKEN] = it.purchaseToken
         }
         request.headers[TOS_VERSION] = tosVersion.toString()
-        pushToken?.let { request.headers[PUSH_TOKEN] = it }
     }
 
     private suspend fun checkPaymentRequired(call: HttpClientCall): HttpClientCall {
@@ -61,6 +59,5 @@ class TasksBasicAuth(
         private const val SKU = "tasks-sku"
         private const val TOKEN = "tasks-token"
         private const val TOS_VERSION = "tasks-tos-version"
-        private const val PUSH_TOKEN = "X-Push-Token"
     }
 }

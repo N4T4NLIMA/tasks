@@ -40,7 +40,6 @@ import org.tasks.caldav.PurchaseTokenInUseException
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.PushTokenManager
 import org.tasks.http.HttpException
 import org.tasks.preferences.TasksPreferences
 import org.tasks.security.Encryption
@@ -94,7 +93,6 @@ class AccountSetupTest {
 
     private val events = mutableListOf<Pair<String, Map<String, Any>>>()
 
-    private val pushTokenManager = mock<PushTokenManager>()
 
     private val analytics = object : Analytics {
         override val tasksPreferences: TasksPreferences
@@ -138,7 +136,6 @@ class AccountSetupTest {
             encryption = encryption,
             provider = clientFactory,
             purchaseClaim = purchaseClaim,
-            pushTokenManager = pushTokenManager,
             analytics = analytics,
         )
 
@@ -162,7 +159,6 @@ class AccountSetupTest {
             encryption = encryption,
             provider = clientFactory,
             purchaseClaim = purchaseClaim,
-            pushTokenManager = pushTokenManager,
             analytics = analytics,
         )
 
@@ -186,7 +182,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = clientFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }.exceptionOrNull()
@@ -340,7 +335,6 @@ class AccountSetupTest {
             setPasswordAndError(1L, "encrypted(access-token)", "home set not found")
         }
         verifyBlocking(caldavDao, never()) { setVerified(any(), any(), any()) }
-        verify(pushTokenManager, never()).registerTokenForAccount(any())
     }
 
     @Test
@@ -423,7 +417,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = clientFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }.exceptionOrNull()
@@ -459,7 +452,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = clientFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }.exceptionOrNull()
@@ -521,7 +513,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = blockedFactory,
                 purchaseClaim = null,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }
@@ -564,7 +555,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = blockedFactory,
                 purchaseClaim = null,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }
@@ -616,7 +606,6 @@ class AccountSetupTest {
         encryption = encryption,
         provider = clientFactory,
         purchaseClaim = purchaseClaim,
-        pushTokenManager = pushTokenManager,
         analytics = analytics,
     )
 
@@ -632,7 +621,6 @@ class AccountSetupTest {
         encryption = encryption,
         provider = clientFactory,
         purchaseClaim = purchaseClaim,
-        pushTokenManager = pushTokenManager,
         analytics = analytics,
         accountData = accountData,
     )
@@ -711,7 +699,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = gatedFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }
@@ -721,7 +708,6 @@ class AccountSetupTest {
         attempt.join()
 
         verifyBlocking(caldavDao) { setVerified(1L, STORED_URL, "encrypted(access-token)") }
-        verify(pushTokenManager).registerTokenForAccount(any())
         assertEquals(emptyList<Pair<String, Map<String, Any>>>(), events)
     }
 
@@ -754,7 +740,6 @@ class AccountSetupTest {
                 encryption = encryption,
                 provider = gatedFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }
@@ -764,7 +749,6 @@ class AccountSetupTest {
         attempt.join()
 
         verifyBlocking(caldavDao) { insert(any<CaldavAccount>()) }
-        verify(pushTokenManager).registerTokenForAccount(any())
         assertEquals(listOf(accountAdded(Constants.SYNC_TYPE_TASKS_ORG)), events)
     }
 
@@ -799,7 +783,6 @@ class AccountSetupTest {
                     encryption = encryption,
                     provider = slowFactory,
                     purchaseClaim = purchaseClaim,
-                    pushTokenManager = pushTokenManager,
                     analytics = analytics,
                 )
             }
@@ -831,7 +814,6 @@ class AccountSetupTest {
                 encryption = failingEncryption,
                 provider = clientFactory,
                 purchaseClaim = purchaseClaim,
-                pushTokenManager = pushTokenManager,
                 analytics = analytics,
             )
         }.exceptionOrNull()

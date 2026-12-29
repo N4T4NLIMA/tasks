@@ -29,7 +29,6 @@ import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.TasksAccountResponse
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.PushTokenManager
 import org.tasks.jobs.BackgroundWork
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskDeleter
@@ -48,7 +47,6 @@ class DeleteTasksAccountTest {
     private val client: TasksAccountClient = mock()
     private val clientFactory: CaldavClientFactory = mock()
     private val taskDeleter: TaskDeleter = mock()
-    private val pushTokenManager: PushTokenManager = mock()
     private val accountDataRepository: TasksAccountDataRepository = mock()
     private val subscriptionProvider: SubscriptionProvider = mock()
 
@@ -86,7 +84,6 @@ class DeleteTasksAccountTest {
     fun theDeadCredentialIsNotUsedToUnregisterPushAfterwards() = runBlocking {
         viewModel().deleteAccount()
 
-        verify(pushTokenManager, never()).unregisterToken(any())
         Unit
     }
 
@@ -269,7 +266,6 @@ class DeleteTasksAccountTest {
         caldavDao = caldavDao,
         principalDao = mock(),
         backgroundWork = mock<BackgroundWork>(),
-        pushTokenManager = pushTokenManager,
         taskDeleter = taskDeleter,
         tasksPreferences = TasksPreferences(InMemoryDataStore()),
         subscriptionProvider = subscriptionProvider,

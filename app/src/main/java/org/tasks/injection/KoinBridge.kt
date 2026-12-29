@@ -62,7 +62,6 @@ import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.Database
 import org.tasks.di.appModule
-import org.tasks.fcm.PushTokenManager
 import org.tasks.filters.CaldavListCache
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.FilterProvider
@@ -138,7 +137,6 @@ interface HiltBridge {
     fun notifier(): Notifier
     fun backgroundWork(): BackgroundWork
     fun signInHandler(): SignInHandler
-    fun pushTokenManager(): PushTokenManager
     fun taskDao(): TaskDao
     fun locationDao(): LocationDao
     fun principalDao(): PrincipalDao
@@ -208,7 +206,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.notifier() }
     factory { bridge.backgroundWork() }
     factory(HiltSignInHandler) { bridge.signInHandler() }
-    factory { bridge.pushTokenManager() }
     factory { bridge.taskDao() }
     factory { bridge.locationDao() }
     factory { bridge.principalDao() }

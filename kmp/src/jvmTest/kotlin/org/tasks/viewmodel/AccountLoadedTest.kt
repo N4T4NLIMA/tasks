@@ -123,7 +123,6 @@ class AccountLoadedTest {
             },
             principalDao = mock(),
             backgroundWork = mock(),
-            pushTokenManager = mock(),
             taskDeleter = mock(),
             tasksPreferences = TasksPreferences(InMemoryDataStore()),
             subscriptionProvider = mock<SubscriptionProvider> {

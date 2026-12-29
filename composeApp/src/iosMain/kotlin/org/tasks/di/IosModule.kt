@@ -66,8 +66,6 @@ import org.tasks.data.db.Database
 import org.tasks.data.db.setBundledDriver
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
-import org.tasks.fcm.ApnsTokenProvider
-import org.tasks.fcm.FcmTokenProvider
 import org.tasks.googleapis.GoogleTasksAccountSynchronizer
 import org.tasks.googleapis.KtorGoogleTasksApiFactory
 import org.tasks.googleapis.OAuthTokenAccountAccess
@@ -87,7 +85,6 @@ import org.tasks.security.SecureEnclaveEncryption
 import org.tasks.service.TaskCleanup
 import org.tasks.service.TaskMigrator
 import org.tasks.service.Upgrader
-import org.tasks.sse.SseClient
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncRunner
 import org.tasks.sync.SyncSource
@@ -138,20 +135,7 @@ actual fun platformModule(): Module = module {
     factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get())) }
     factory { FileStorage(documentsPath) }
     single<Encryption> { SecureEnclaveEncryption() }
-    factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get(), get()) }
-    single { ApnsTokenProvider(tasksPreferences = get(), installId = get(), scope = get(), pushTokenManager = { get() }, sseClient = { get() }) }
-    single {
-        SseClient(
-            scope = get(),
-            backgroundWork = get(),
-            caldavDao = get(),
-            encryption = get(),
-            environment = get(),
-            httpClientFactory = get(),
-            token = { get<FcmTokenProvider>().getToken() },
-        )
-    }
-    single<FcmTokenProvider> { get<ApnsTokenProvider>() }
+    factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get()) }
     factory<CaldavClientFactory> { get<CaldavClientProvider>() }
     single {
         val factory = get<KtorClientFactory>()

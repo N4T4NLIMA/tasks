@@ -61,34 +61,6 @@ class TasksClient(
         }
     }
 
-    override suspend fun registerPushToken(token: String, provider: String?): Unit = translateExceptions {
-        withContext(Dispatchers.IO) {
-            val url = httpUrl?.resolve(ENDPOINT_PUSH_TOKEN) ?: return@withContext
-            val body = buildMap {
-                put("token", JsonPrimitive(token))
-                provider?.let { put("provider", JsonPrimitive(it)) }
-            }
-            httpClient
-                .post(url) {
-                    contentType(ContentType.Application.Json)
-                    setBody(JsonObject(body).toString())
-                }
-                .checkSuccess()
-        }
-    }
-
-    override suspend fun unregisterPushToken(token: String): Unit = translateExceptions {
-        withContext(Dispatchers.IO) {
-            val url = httpUrl?.resolve(ENDPOINT_PUSH_TOKEN) ?: return@withContext
-            httpClient
-                .delete(url) {
-                    contentType(ContentType.Application.Json)
-                    setBody(JsonObject(mapOf("token" to JsonPrimitive(token))).toString())
-                }
-                .checkSuccess()
-        }
-    }
-
     override suspend fun getAccount(): String? = translateExceptions {
         withContext(Dispatchers.IO) {
             val url = httpUrl?.resolve(ENDPOINT_ACCOUNT) ?: return@withContext null
@@ -253,7 +225,6 @@ class TasksClient(
         private const val ENDPOINT_ACCOUNT = "/api/account"
         private const val ENDPOINT_APPLE_SUBSCRIPTION = "/apple/subscription"
         private const val ENDPOINT_PASSWORDS = "/app-passwords"
-        private const val ENDPOINT_PUSH_TOKEN = "/push-token"
         private const val ENDPOINT_INBOUND_EMAIL = "/inbound-email"
         private const val ENDPOINT_STRIPE_SUBSCRIPTION = "/stripe/subscription"
         private const val FORM_DESCRIPTION = "description"

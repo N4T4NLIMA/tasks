@@ -155,7 +155,6 @@ val appModule: Module = module {
             caldavDao = get(),
             principalDao = get(),
             backgroundWork = get(),
-            pushTokenManager = get(),
             taskDeleter = get(),
             tasksPreferences = get(),
             subscriptionProvider = get(),
