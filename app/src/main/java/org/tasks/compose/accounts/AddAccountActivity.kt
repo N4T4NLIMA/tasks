@@ -15,9 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
-import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Firebase
-import org.tasks.auth.SignInActivity
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.TasksPreferences
@@ -46,11 +44,6 @@ class AddAccountActivity : ComponentActivity() {
 
     private fun doSignIn(platform: Platform) {
         when (platform) {
-            Platform.TASKS_ORG ->
-                syncLauncher.launch(
-                    Intent(this, SignInActivity::class.java)
-                        .putExtra(SignInActivity.EXTRA_SOURCE, AnalyticsEvents.SOURCE_ADD_ACCOUNT)
-                )
             Platform.GOOGLE_TASKS ->
                 syncLauncher.launch(Intent(this, GtasksLoginActivity::class.java))
             Platform.CALDAV ->

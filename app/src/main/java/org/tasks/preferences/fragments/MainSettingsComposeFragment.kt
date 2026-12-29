@@ -16,8 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.resources.getString
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.tasks_org
 import org.tasks.compose.accounts.AddAccountActivity
 import org.tasks.compose.settings.AndroidMainSettingsScreen
 import org.tasks.compose.settings.SettingsDestination
@@ -32,7 +30,6 @@ import org.tasks.preferences.ProCardViewModel
 import org.tasks.preferences.fragments.GoogleTasksAccount.Companion.newGoogleTasksAccountPreference
 import org.tasks.preferences.fragments.CaldavAccountFragment.Companion.newCaldavAccountFragment
 import org.tasks.preferences.fragments.LocalAccount.Companion.newLocalAccountPreference
-import org.tasks.preferences.fragments.TasksAccount.Companion.newTasksAccountPreference
 import org.tasks.themes.Theme
 import javax.inject.Inject
 
@@ -95,14 +92,6 @@ class MainSettingsComposeFragment : Fragment() {
     private fun handleAccountClick(account: CaldavAccount) {
         val activity = activity as? MainPreferences ?: return
         when {
-            account.isTasksOrg -> {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    activity.startPreference(
-                        newTasksAccountPreference(account),
-                        getString(Res.string.tasks_org)
-                    )
-                }
-            }
             account.isGoogleTasks -> {
                 activity.startPreference(
                     newGoogleTasksAccountPreference(account),
@@ -160,7 +149,6 @@ class MainSettingsComposeFragment : Fragment() {
 
     companion object {
         const val REQUEST_GOOGLE_TASKS = 10014
-        const val REQUEST_TASKS_ORG = 10016
         private const val REQUEST_ADD_ACCOUNT = 10017
     }
 }

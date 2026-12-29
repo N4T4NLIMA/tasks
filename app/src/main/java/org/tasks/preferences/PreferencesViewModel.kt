@@ -1,6 +1,5 @@
 package org.tasks.preferences
 
-import org.tasks.data.dao.tasksOrgAccount
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
@@ -73,9 +72,6 @@ class PreferencesViewModel @Inject constructor(
                     && !preferences.alreadyNotified(account, DriveScopes.DRIVE_FILE)
             return if (enabled) account else null
         }
-
-    suspend fun tasksAccount(): CaldavAccount? =
-        caldavDao.tasksOrgAccount()
 
     fun updateDriveBackup() = viewModelScope.launch {
         if (driveAccount.isNullOrBlank()) {

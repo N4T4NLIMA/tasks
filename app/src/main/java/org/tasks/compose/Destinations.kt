@@ -17,6 +17,4 @@ object WelcomeDestination
 @Serializable
 object AddAccountDestination
 
-@Serializable
-object SubscriptionOnboardingDestination
 
