@@ -20,14 +20,6 @@ class PricingNavigationTest {
     }
 
     @Test
-    fun payingForMicrosoftHandsTheSignInBackToTheAddAccountScreen() {
-        assertEquals(
-            AfterPaywall.SignIn(Platform.MICROSOFT),
-            afterPaywall(Platform.MICROSOFT.name),
-        )
-    }
-
-    @Test
     fun payingForGoogleTasksHandsTheSignInBackToTheAddAccountScreen() {
         assertEquals(
             AfterPaywall.SignIn(Platform.GOOGLE_TASKS),

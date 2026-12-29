@@ -2274,7 +2274,6 @@ internal fun NewListDialogHost(
     val newCalendar = remember(newCalendarUuid) { CaldavCalendar(uuid = newCalendarUuid) }
     when (val current = action) {
         null -> Unit
-        is NewListAction.OpenInTaskApp -> LaunchedEffect(current) { currentOnDismiss(null) }
         is NewListAction.GuestUpgrade -> if (visible) {
             GuestCreateListDialog(
                 onUpgrade = {

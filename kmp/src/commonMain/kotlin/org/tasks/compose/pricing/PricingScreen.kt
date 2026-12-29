@@ -115,7 +115,6 @@ private val UPGRADE_SOURCES = setOf(
     AnalyticsEvents.SOURCE_SETTINGS,
     SOURCE_MANAGE_SUBSCRIPTION,
     Platform.GOOGLE_TASKS.name,
-    Platform.MICROSOFT.name,
 )
 
 internal fun isCloudSku(sku: String?, catalog: BillingCatalog?): Boolean =

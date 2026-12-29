@@ -82,15 +82,6 @@ class IosOAuthAuthorizationTest {
     }
 
     @Test
-    fun microsoftUsesTheIosBrokerRedirect() = runTest {
-        authorizer().authorize(OAuthProvider.MICROSOFT, openUrl = {})
-
-        assertEquals("https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration", discovery)
-        assertEquals("msauth.org.tasks://auth", authUrl!!.parameters["redirect_uri"])
-        assertEquals("msauth.org.tasks", callbackScheme)
-    }
-
-    @Test
     fun theCodeIsExchangedWithPkce() = runTest {
         val result = authorizer().authorize(OAuthProvider.GOOGLE, openUrl = {})
 

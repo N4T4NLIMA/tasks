@@ -126,7 +126,6 @@ open class DrawerViewModel(
             hasError = error,
             canAdd = addIntentRc != 0,
             hasChildren = childCount > 0,
-            openTaskApp = openTaskApp,
             header = this,
         )
         is SignInPrompt -> DrawerItem.SignIn

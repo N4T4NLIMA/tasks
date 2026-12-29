@@ -10,7 +10,6 @@ import org.tasks.DatabaseTest
 import org.tasks.data.createDueDate
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Task
@@ -160,16 +159,6 @@ class Upgrade_15_11_Test : DatabaseTest() {
         upgrade.migrateLastDayOfMonthRecurrence()
 
         assertEquals("FREQ=MONTHLY", recurrence(task.id))
-    }
-
-    @Test
-    fun microsoftTasksAreLeftAlone() = runBlocking {
-        val id = task("FREQ=MONTHLY", DateTime(2026, 1, 31))
-        addToList(id, TYPE_MICROSOFT)
-
-        upgrade.migrateLastDayOfMonthRecurrence()
-
-        assertEquals("FREQ=MONTHLY", recurrence(id))
     }
 
     @Test

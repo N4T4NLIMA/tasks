@@ -9,7 +9,6 @@ data class PlatformConfiguration(
     val supportsTasksOrg: Boolean = true,
     val supportsCaldav: Boolean = false,
     val supportsGoogleTasks: Boolean = false,
-    val supportsMicrosoft: Boolean = false,
     val googleTasksRequiresPro: Boolean = false,
 
     // Platform features

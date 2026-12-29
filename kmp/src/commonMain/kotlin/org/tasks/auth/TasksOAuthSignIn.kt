@@ -28,7 +28,6 @@ interface OAuthSignIn {
 
     suspend fun createGoogleTasksAccount(result: OAuthResult)
 
-    suspend fun createMicrosoftAccount(result: OAuthResult)
 }
 
 class TasksOAuthSignIn(
@@ -81,26 +80,6 @@ class TasksOAuthSignIn(
             analytics = analytics,
         )
         logger.i { "Account created successfully" }
-    }
-
-    override suspend fun createMicrosoftAccount(result: OAuthResult) = withContext(Dispatchers.IO) {
-        setupMicrosoftAccount(
-            oauthResult = result,
-            caldavDao = caldavDao,
-            encryption = encryption,
-            analytics = analytics,
-        )
-        logger.i { "Account created successfully" }
-    }
-
-    suspend fun signInToMicrosoft(
-        openUrl: (String) -> Unit,
-        loginHint: String? = null,
-        onAuthorized: () -> Unit = {},
-    ) {
-        val result = authorize(OAuthProvider.MICROSOFT, openUrl, loginHint)
-        onAuthorized()
-        createMicrosoftAccount(result)
     }
 
     override suspend fun authorize(

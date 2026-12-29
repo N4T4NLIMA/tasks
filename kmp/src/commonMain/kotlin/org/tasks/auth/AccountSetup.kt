@@ -30,7 +30,6 @@ import org.tasks.ui.DisplayableException
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.error_encryption_failed
 import tasks.kmp.generated.resources.google_tasks_permission_not_granted
-import tasks.kmp.generated.resources.microsoft_tasks_permission_not_granted
 import tasks.kmp.generated.resources.network_error
 import tasks.kmp.generated.resources.wrong_account
 
@@ -199,52 +198,6 @@ suspend fun Throwable.signInError(): String = when {
 
 private val REJECTIONS = setOf(401, 403, 404)
 
-suspend fun setupMicrosoftAccount(
-    oauthResult: OAuthResult,
-    caldavDao: CaldavDao,
-    encryption: Encryption,
-    analytics: Analytics,
-) {
-    val email = oauthResult.idToken?.email
-    val preferredUsername = oauthResult.idToken?.preferredUsername
-    val identifier = preferredUsername
-        ?: email
-        ?: throw Exception("No username in Microsoft OAuth response")
-    val subject = oauthResult.idToken?.sub
-        ?: throw Exception("No subject in Microsoft OAuth response")
-    requireGrantedScope(
-        grantedScopes = oauthResult.grantedScopes,
-        message = Res.string.microsoft_tasks_permission_not_granted,
-    ) { it.substringAfterLast('/').equals(MICROSOFT_TASKS_SCOPE, ignoreCase = true) }
-    setupOAuthAccount(
-        oauthResult = oauthResult,
-        lock = microsoftSetupLock,
-        syncType = Constants.SYNC_TYPE_MICROSOFT,
-        encryption = encryption,
-        analytics = analytics,
-        findExisting = { caldavDao.findMicrosoftAccount(subject, preferredUsername, email) },
-        reauthorize = { existing, password ->
-            caldavDao.setMicrosoftReauth(
-                id = existing.id,
-                username = subject,
-                name = identifier,
-                password = password,
-            )
-        },
-        insert = { password ->
-            caldavDao.insert(
-                CaldavAccount(
-                    accountType = CaldavAccount.TYPE_MICROSOFT,
-                    uuid = UUIDHelper.newUUID(),
-                    name = identifier,
-                    username = subject,
-                    password = password,
-                )
-            )
-        },
-    )
-}
-
 suspend fun setupGoogleTasksAccount(
     oauthResult: OAuthResult,
     caldavDao: CaldavDao,
@@ -374,8 +327,6 @@ private suspend fun Encryption.encryptOrThrow(text: String): String =
     encrypt(text) ?: throw DisplayableException(Res.string.error_encryption_failed)
 
 private val tasksSetupLock = Mutex()
-
-val microsoftSetupLock = Mutex()
 
 private val googleTasksSetupLock = Mutex()
 

@@ -9,57 +9,25 @@ import org.tasks.TasksUrls
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.acalendar
 import tasks.kmp.generated.resources.android
-import tasks.kmp.generated.resources.apple_reminders
 import tasks.kmp.generated.resources.caldav_server_nextcloud
-import tasks.kmp.generated.resources.davx5
-import tasks.kmp.generated.resources.davx5_selection_description
-import tasks.kmp.generated.resources.decsync
-import tasks.kmp.generated.resources.decsync_selection_description
 import tasks.kmp.generated.resources.desktop
-import tasks.kmp.generated.resources.etesync
-import tasks.kmp.generated.resources.etesync_selection_description
 import tasks.kmp.generated.resources.google_tasks_selection_description
 import tasks.kmp.generated.resources.gtasks_GPr_header
 import tasks.kmp.generated.resources.ios
-import tasks.kmp.generated.resources.ic_davx5_icon_green_bg
-import tasks.kmp.generated.resources.ic_decsync
-import tasks.kmp.generated.resources.ic_etesync
-import tasks.kmp.generated.resources.ic_ksync
 import tasks.kmp.generated.resources.ic_google
-import tasks.kmp.generated.resources.ic_microsoft_tasks
-import tasks.kmp.generated.resources.ic_round_icon
-import tasks.kmp.generated.resources.ic_silentsuite
 import tasks.kmp.generated.resources.ic_xandikos
 import tasks.kmp.generated.resources.kvaesitso
-import tasks.kmp.generated.resources.ksync
 import tasks.kmp.generated.resources.mcp_server
-import tasks.kmp.generated.resources.microsoft
-import tasks.kmp.generated.resources.microsoft_selection_description
-import tasks.kmp.generated.resources.microsoft_selection_description_googleplay
 import tasks.kmp.generated.resources.radicale
-import tasks.kmp.generated.resources.silentsuite
 import tasks.kmp.generated.resources.tasker
-import tasks.kmp.generated.resources.tasks_org_account
-import tasks.kmp.generated.resources.thunderbird
 import tasks.kmp.generated.resources.todoagenda
 import tasks.kmp.generated.resources.works_with_acalendar_description
-import tasks.kmp.generated.resources.works_with_android
-import tasks.kmp.generated.resources.works_with_android_description
-import tasks.kmp.generated.resources.works_with_apple_reminders_description
 import tasks.kmp.generated.resources.works_with_automation
 import tasks.kmp.generated.resources.works_with_calendars
 import tasks.kmp.generated.resources.works_with_content_provider
 import tasks.kmp.generated.resources.works_with_content_provider_description
-import tasks.kmp.generated.resources.works_with_coming_soon
-import tasks.kmp.generated.resources.works_with_cloud_description
-import tasks.kmp.generated.resources.works_with_desktop
-import tasks.kmp.generated.resources.works_with_desktop_apps
-import tasks.kmp.generated.resources.works_with_desktop_description
 import tasks.kmp.generated.resources.works_with_developers
-import tasks.kmp.generated.resources.works_with_ios
 import tasks.kmp.generated.resources.works_with_kvaesitso_description
-import tasks.kmp.generated.resources.works_with_mobile
-import tasks.kmp.generated.resources.works_with_ksync_description
 import tasks.kmp.generated.resources.works_with_launchers
 import tasks.kmp.generated.resources.works_with_mcp_description
 import tasks.kmp.generated.resources.works_with_nextcloud_description
@@ -68,10 +36,8 @@ import tasks.kmp.generated.resources.works_with_tag_official
 import tasks.kmp.generated.resources.works_with_tag_sync
 import tasks.kmp.generated.resources.works_with_servers
 import tasks.kmp.generated.resources.works_with_services
-import tasks.kmp.generated.resources.works_with_sync
 import tasks.kmp.generated.resources.works_with_tasker_description
 import tasks.kmp.generated.resources.works_with_todoagenda_description
-import tasks.kmp.generated.resources.works_with_thunderbird_description
 import tasks.kmp.generated.resources.works_with_xandikos_description
 import tasks.kmp.generated.resources.xandikos
 
@@ -120,77 +86,8 @@ data class WorksWithGroup(
 
 val worksWithCatalog = listOf(
     WorksWithGroup(
-        title = Res.string.works_with_mobile,
-        entries = listOf(
-            WorksWithEntry(
-                title = Res.string.works_with_android,
-                description = Res.string.works_with_android_description,
-                iconDrawable = Res.drawable.ic_round_icon,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.OFFICIAL),
-                available = { !it.isAndroid },
-                links = WorksWithLinks(web = TasksUrls.DOWNLOAD),
-            ),
-            WorksWithEntry(
-                title = Res.string.works_with_ios,
-                description = Res.string.works_with_coming_soon,
-                iconDrawable = Res.drawable.ic_round_icon,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.IOS, WorksWithTag.OFFICIAL),
-            ),
-            WorksWithEntry(
-                title = Res.string.apple_reminders,
-                description = Res.string.works_with_apple_reminders_description,
-                icon = TasksIcons.CHECKLIST,
-                tags = setOf(WorksWithTag.IOS),
-                links = WorksWithLinks(
-                    web = "https://support.apple.com/guide/reminders/welcome/mac",
-                ),
-            ),
-        ),
-    ),
-    WorksWithGroup(
-        title = Res.string.works_with_desktop_apps,
-        available = { it.isAndroid },
-        entries = listOf(
-            WorksWithEntry(
-                title = Res.string.works_with_desktop,
-                description = Res.string.works_with_desktop_description,
-                icon = TasksIcons.LAPTOP,
-                tags = setOf(WorksWithTag.DESKTOP, WorksWithTag.OFFICIAL),
-                available = { it.isAndroid },
-                links = WorksWithLinks(web = TasksUrls.DOWNLOAD),
-            ),
-            WorksWithEntry(
-                title = Res.string.thunderbird,
-                description = Res.string.works_with_thunderbird_description,
-                icon = TasksIcons.EMAIL,
-                tags = setOf(WorksWithTag.DESKTOP),
-                links = WorksWithLinks(web = "https://www.thunderbird.net/"),
-            ),
-            WorksWithEntry(
-                title = Res.string.apple_reminders,
-                description = Res.string.works_with_apple_reminders_description,
-                icon = TasksIcons.CHECKLIST,
-                tags = setOf(WorksWithTag.DESKTOP),
-                links = WorksWithLinks(
-                    web = "https://support.apple.com/guide/reminders/welcome/mac",
-                ),
-            ),
-        ),
-    ),
-    WorksWithGroup(
         title = Res.string.works_with_services,
         entries = listOf(
-            WorksWithEntry(
-                title = Res.string.tasks_org_account,
-                description = Res.string.works_with_cloud_description,
-                iconDrawable = Res.drawable.ic_round_icon,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.SYNC, WorksWithTag.OFFICIAL),
-                showPricingIfUnsubscribed = true,
-                links = WorksWithLinks(web = TasksUrls.SYNC),
-            ),
             WorksWithEntry(
                 title = Res.string.gtasks_GPr_header,
                 description = Res.string.google_tasks_selection_description,
@@ -199,79 +96,6 @@ val worksWithCatalog = listOf(
                 tags = setOf(WorksWithTag.SYNC),
                 available = { it.supportsGoogleTasks },
                 links = WorksWithLinks(web = TasksUrls.GOOGLE_TASKS),
-            ),
-            WorksWithEntry(
-                title = Res.string.microsoft,
-                description = Res.string.microsoft_selection_description_googleplay,
-                libreDescription = Res.string.microsoft_selection_description,
-                iconDrawable = Res.drawable.ic_microsoft_tasks,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.SYNC),
-                available = { it.supportsMicrosoft },
-                links = WorksWithLinks(web = TasksUrls.MICROSOFT),
-            ),
-        ),
-    ),
-    WorksWithGroup(
-        title = Res.string.works_with_sync,
-        entries = listOf(
-            WorksWithEntry(
-                title = Res.string.davx5,
-                description = Res.string.davx5_selection_description,
-                iconDrawable = Res.drawable.ic_davx5_icon_green_bg,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.SYNC),
-                links = WorksWithLinks(
-                    web = TasksUrls.DAVX5,
-                    play = "at.bitfire.davdroid",
-                    fdroid = "at.bitfire.davdroid",
-                ),
-            ),
-            WorksWithEntry(
-                title = Res.string.decsync,
-                description = Res.string.decsync_selection_description,
-                iconDrawable = Res.drawable.ic_decsync,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.SYNC),
-                links = WorksWithLinks(
-                    web = TasksUrls.DECSYNC,
-                    fdroid = "org.decsync.cc",
-                ),
-            ),
-            WorksWithEntry(
-                title = Res.string.etesync,
-                description = Res.string.etesync_selection_description,
-                iconDrawable = Res.drawable.ic_etesync,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.SYNC),
-                links = WorksWithLinks(
-                    web = TasksUrls.ETESYNC,
-                    play = "com.etesync.syncadapter",
-                    fdroid = "com.etesync.syncadapter",
-                ),
-            ),
-            WorksWithEntry(
-                title = Res.string.ksync,
-                description = Res.string.works_with_ksync_description,
-                iconDrawable = Res.drawable.ic_ksync,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.SYNC),
-                links = WorksWithLinks(
-                    web = "https://play.google.com/store/apps/details?id=com.infomaniak.sync",
-                    play = "com.infomaniak.sync",
-                ),
-            ),
-            WorksWithEntry(
-                title = Res.string.silentsuite,
-                description = Res.string.etesync_selection_description,
-                iconDrawable = Res.drawable.ic_silentsuite,
-                tintIcon = false,
-                tags = setOf(WorksWithTag.ANDROID, WorksWithTag.SYNC),
-                links = WorksWithLinks(
-                    web = "https://silentsuite.io",
-                    play = "io.silentsuite.android",
-                    fdroid = "io.silentsuite.android",
-                ),
             ),
         ),
     ),

@@ -61,7 +61,6 @@ internal fun afterPaywall(source: String): AfterPaywall = if (source == SOURCE_L
 } else when (Platform.fromSource(source)) {
     Platform.CALDAV -> AfterPaywall.Open(CaldavSignInDestination)
     Platform.GOOGLE_TASKS -> AfterPaywall.SignIn(Platform.GOOGLE_TASKS)
-    Platform.MICROSOFT -> AfterPaywall.SignIn(Platform.MICROSOFT)
     Platform.TASKS_ORG,
     null -> AfterPaywall.None
 }

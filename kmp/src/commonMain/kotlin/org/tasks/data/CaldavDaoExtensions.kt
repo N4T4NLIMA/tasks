@@ -71,7 +71,7 @@ suspend fun CaldavDao.getAccountForNewList(
     tasksAccountDataRepository: TasksAccountDataRepository,
 ): CaldavAccount? {
     val isTasksGuest = tasksAccountDataRepository.getAccountResponse()?.guest == true
-    return getAccounts().firstOrNull { !it.isOpenTasks && !(it.isTasksOrg && isTasksGuest) }
+    return getAccounts().firstOrNull { !(it.isTasksOrg && isTasksGuest) }
 }
 
 suspend fun CaldavDao.getOrCreateAccountForNewList(

@@ -54,7 +54,6 @@ import org.tasks.themes.TasksTheme
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.TEA_add_subtask
 import tasks.kmp.generated.resources.subtasks_multilevel_google_task
-import tasks.kmp.generated.resources.subtasks_multilevel_microsoft
 
 @Composable
 fun SubtaskRow(
@@ -93,13 +92,7 @@ fun SubtaskRow(
                             originalFilter.uuid == filter.uuid
                 if (subtasksDisabled) {
                     DisabledText(
-                        text = stringResource(
-                            if (filter.isGoogleTasks) {
-                                Res.string.subtasks_multilevel_google_task
-                            } else {
-                                Res.string.subtasks_multilevel_microsoft
-                            }
-                        ),
+                        text = stringResource(Res.string.subtasks_multilevel_google_task),
                         modifier = Modifier.padding(start = 12.dp, top = 20.dp, bottom = 20.dp, end = 16.dp)
                     )
                 } else {

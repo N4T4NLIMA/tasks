@@ -1,9 +1,6 @@
 package org.tasks.compose.pricing
 
-import org.tasks.PlatformConfiguration
-import org.tasks.billing.BillingProvider
 import org.tasks.billing.SubscriptionProvider
-import org.tasks.compose.accounts.Platform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -85,24 +82,6 @@ class PaywallGateTest {
                 )
             )
         )
-    }
-
-    @Test
-    fun proPlatformPaywallsUnlockAFeatureForExistingSubscribers() {
-        val desktop = PlatformConfiguration(billingProvider = BillingProvider.STRIPE, googleTasksRequiresPro = true)
-        Platform.entries.filter { it != Platform.TASKS_ORG && it != Platform.MICROSOFT }.forEach {
-            assertTrue(unlocksFeature(it.name, desktop), it.name)
-        }
-        listOf(Platform.TASKS_ORG.name, Platform.MICROSOFT.name, "settings", "themes", "icons").forEach {
-            assertFalse(unlocksFeature(it, desktop), it)
-        }
-    }
-
-    @Test
-    fun googleTasksOnlyUnlocksAFeatureWhenItRequiresPro() {
-        val android = PlatformConfiguration(billingProvider = BillingProvider.GOOGLE_PLAY, googleTasksRequiresPro = false)
-        assertFalse(unlocksFeature(Platform.GOOGLE_TASKS.name, android))
-        assertFalse(unlocksFeature(Platform.MICROSOFT.name, android))
     }
 
     companion object {

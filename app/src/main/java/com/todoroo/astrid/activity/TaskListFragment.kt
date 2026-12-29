@@ -117,7 +117,6 @@ import org.tasks.compose.NotificationsDisabledBanner
 import org.tasks.compose.SubscriptionNagBanner
 import org.tasks.compose.SubscriptionRequiredBanner
 import org.tasks.compose.SyncWarningGoogleTasks
-import org.tasks.compose.SyncWarningMicrosoft
 import org.tasks.data.TaskContainer
 import org.tasks.data.TaskSaver
 import org.tasks.data.dao.CaldavDao
@@ -624,15 +623,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                                     moreInfo = {
                                         listViewModel.dismissBanner(tookAction = true)
                                         context.openUri(R.string.url_google_tasks)
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            Banner.WarnMicrosoft ->
-                                SyncWarningMicrosoft(
-                                    moreInfo = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openUri(R.string.url_microsoft)
                                     },
                                     dismiss = { listViewModel.dismissBanner() },
                                 )

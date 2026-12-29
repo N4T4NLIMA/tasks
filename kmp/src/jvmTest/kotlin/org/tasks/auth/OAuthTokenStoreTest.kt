@@ -10,13 +10,11 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -78,7 +76,7 @@ class OAuthTokenStoreTest : DatabaseTest() {
 
     private suspend fun insert(password: String?): CaldavAccount {
         val account = CaldavAccount(
-            accountType = CaldavAccount.TYPE_MICROSOFT,
+            accountType = CaldavAccount.TYPE_GOOGLE_TASKS,
             uuid = "account-uuid",
             username = "someone",
             password = password,
@@ -227,30 +225,6 @@ class OAuthTokenStoreTest : DatabaseTest() {
         store.getToken(account, rejected = "the-access-token")
 
         assertEquals(0, store.lockCount())
-    }
-
-    @Test
-    fun detachedAccountsOfDifferentTypesWithTheSameUsernameDoNotShareALock() = runBlocking {
-        val gate = CompletableDeferred<Unit>()
-        val blocked = CompletableDeferred<Unit>()
-        val store = store(oauthClient {
-            if (refreshes.get() == 1) {
-                blocked.complete(Unit)
-                gate.await()
-            }
-            respondJson(refreshResponse("refreshed-access-token"))
-        })
-        val detached = { type: Int ->
-            CaldavAccount(accountType = type, username = "someone@example.com", password = stored(expiresAt = 1))
-        }
-        val microsoft = async(Dispatchers.Default) { store.getToken(detached(CaldavAccount.TYPE_MICROSOFT)) }
-        blocked.await()
-
-        val google = withTimeout(5_000) { store.getToken(detached(CaldavAccount.TYPE_GOOGLE_TASKS)) }
-        gate.complete(Unit)
-
-        assertEquals("refreshed-access-token", google)
-        assertEquals("refreshed-access-token", microsoft.await())
     }
 
     @Test

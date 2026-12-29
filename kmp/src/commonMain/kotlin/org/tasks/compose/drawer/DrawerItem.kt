@@ -1,6 +1,5 @@
 package org.tasks.compose.drawer
 
-import org.tasks.data.OpenTaskApp
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.key
 
@@ -24,7 +23,6 @@ sealed class DrawerItem {
         val hasError: Boolean = false,
         val canAdd: Boolean = false,
         val hasChildren: Boolean = true,
-        val openTaskApp: OpenTaskApp? = null,
         val header: NavigationDrawerSubheader,
     ) : DrawerItem() {
         override fun key() = "header_${header.subheaderType}_${header.id}"

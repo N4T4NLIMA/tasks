@@ -804,10 +804,6 @@ class Preferences @JvmOverloads constructor(
         get() = getBoolean(R.string.p_warn_alarms_disabled, true)
         set(value) = setBoolean(R.string.p_warn_alarms_disabled, value)
 
-    var warnMicrosoft: Boolean
-        get() = getBoolean(R.string.p_warn_microsoft, true)
-        set(value) = setBoolean(R.string.p_warn_microsoft, value)
-
     var warnGoogleTasks: Boolean
         get() = getBoolean(R.string.p_warn_google_tasks, true)
         set(value) = setBoolean(R.string.p_warn_google_tasks, value)

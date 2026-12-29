@@ -24,12 +24,6 @@ class PricingModeTest {
     }
 
     @Test
-    fun thirdPartySyncLeadsWithCloud() {
-        assertEquals(PricingMode.CLOUD_FIRST, PricingMode.forSource(Platform.GOOGLE_TASKS.name, SupporterFeatures.DESKTOP))
-        assertEquals(PricingMode.CLOUD_FIRST, PricingMode.forSource(Platform.MICROSOFT.name, SupporterFeatures.DESKTOP))
-    }
-
-    @Test
     fun aPlainUpgradeLeadsWithCloud() {
         SupporterFeatures.entries.filter { it != SupporterFeatures.ANDROID_CARD }.forEach {
             assertEquals(PricingMode.CLOUD_FIRST, PricingMode.forSource(AnalyticsEvents.SOURCE_SETTINGS, it), it.name)

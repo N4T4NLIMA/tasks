@@ -135,7 +135,7 @@ actual fun platformModule(): Module = module {
             .build()
     }
     single { TasksPreferences(createDataStore { "$documentsPath/$dataStoreFileName" }) }
-    factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get(), get())) }
+    factory { Upgrader(get(), get(), CommonUpgrades.all(get(), get())) }
     factory { FileStorage(documentsPath) }
     single<Encryption> { SecureEnclaveEncryption() }
     factory<CaldavClientProvider> { CaldavClientProvider(get(), get(), get(), get(), get()) }

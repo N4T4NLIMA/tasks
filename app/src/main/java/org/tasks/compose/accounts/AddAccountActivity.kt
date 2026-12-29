@@ -25,8 +25,6 @@ import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.TasksPreferences
-import org.tasks.sync.microsoft.MicrosoftSignInDialogs
-import org.tasks.sync.microsoft.MicrosoftSignInViewModel
 import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
@@ -40,7 +38,6 @@ class AddAccountActivity : ComponentActivity() {
     @Inject lateinit var configuration: PlatformConfiguration
 
     private val viewModel: AddAccountViewModel by viewModels()
-    private val microsoftVM: MicrosoftSignInViewModel by viewModels()
 
     private var pendingPlatform: Platform? = null
 
@@ -53,8 +50,7 @@ class AddAccountActivity : ComponentActivity() {
                 when (platform) {
                     Platform.TASKS_ORG -> finish()
                     Platform.CALDAV -> doSignIn(platform)
-                    Platform.GOOGLE_TASKS,
-                    Platform.MICROSOFT -> {}
+                    Platform.GOOGLE_TASKS -> {}
                 }
             }
         } else {
@@ -81,8 +77,6 @@ class AddAccountActivity : ComponentActivity() {
                 )
             Platform.GOOGLE_TASKS ->
                 syncLauncher.launch(Intent(this, GtasksLoginActivity::class.java))
-            Platform.MICROSOFT ->
-                microsoftVM.signIn(this)
             Platform.CALDAV ->
                 syncLauncher.launch(Intent(this, CaldavSignInActivity::class.java))
             else -> throw IllegalArgumentException()
@@ -147,7 +141,6 @@ class AddAccountActivity : ComponentActivity() {
                         firebase.logEvent(R.string.event_onboarding_name_your_price)
                     },
                 )
-                MicrosoftSignInDialogs(microsoftVM)
             }
         }
     }

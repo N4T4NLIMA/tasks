@@ -124,7 +124,6 @@ fun SearchableFilterPicker(
                                     hasError = item.error,
                                     canAdd = item.addIntentRc != 0,
                                     hasChildren = item.childCount > 0,
-                                    openTaskApp = item.openTaskApp,
                                     header = item,
                                 )
                             }

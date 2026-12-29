@@ -63,13 +63,6 @@ class TasksOrgAccountSignInHandlerTest {
         )
     }
 
-    @Test
-    fun otherPlatformsAreLeftAlone() = runTest {
-        handler(existing = githubAccount).signIn(Platform.MICROSOFT)
-
-        assertEquals(listOf(Request(Platform.MICROSOFT, null, null)), requests)
-    }
-
     private fun handler(existing: CaldavAccount?) = TasksOrgAccountSignInHandler(
         delegate = object : SignInHandler {
             override suspend fun signIn(

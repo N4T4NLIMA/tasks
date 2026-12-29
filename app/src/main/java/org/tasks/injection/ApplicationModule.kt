@@ -28,7 +28,6 @@ import org.tasks.analytics.Reporting
 import org.tasks.audio.SoundPlayer
 import org.tasks.auth.DeviceGoogleTasksSignIn
 import org.tasks.ForegroundActivity
-import org.tasks.sync.microsoft.MicrosoftSignIn
 import org.tasks.auth.OAuthSignInHandler
 import org.tasks.auth.PurchaseClaim
 import org.tasks.auth.SchemeRedirect
@@ -102,7 +101,6 @@ import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.TaskCleanup
 import org.tasks.service.TaskDeleter
 import org.tasks.sync.SyncAdapters
-import org.tasks.sync.microsoft.MicrosoftTokenProvider
 import org.tasks.viewmodel.DrawerViewModel
 import org.tasks.viewmodel.PendingTaskSaves
 import java.util.Locale
@@ -369,7 +367,6 @@ class ApplicationModule {
         googleAccountPicker: GoogleAccountPicker,
         caldavDao: CaldavDao,
         firebase: Firebase,
-        microsoftSignIn: MicrosoftSignIn,
         foregroundActivity: ForegroundActivity,
     ): SignInHandler = OAuthSignInHandler(
         signIn = signIn,
@@ -381,7 +378,6 @@ class ApplicationModule {
                 analytics = firebase,
                 authorizedOnAccountChosen = true,
             ),
-            Platform.MICROSOFT to microsoftSignIn.from(foregroundActivity::awaitResumed),
         ),
     )
 

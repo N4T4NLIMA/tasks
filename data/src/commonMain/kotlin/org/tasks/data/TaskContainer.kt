@@ -4,7 +4,6 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Task
 
@@ -33,10 +32,7 @@ data class TaskContainer(
         get() = accountType == TYPE_GOOGLE_TASKS
 
     val isSingleLevelSubtask: Boolean
-        get() = when (accountType) {
-            TYPE_GOOGLE_TASKS, TYPE_MICROSOFT -> true
-            else -> false
-        }
+        get() = accountType == TYPE_GOOGLE_TASKS
 
     val caldav: String?
         get() = caldavTask?.calendar

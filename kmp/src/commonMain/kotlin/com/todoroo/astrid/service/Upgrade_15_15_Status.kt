@@ -10,29 +10,17 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.UpgraderDao
 import org.tasks.data.db.DbUtils.dbchunk
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_ETEBASE
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
 import org.tasks.data.entity.Task
 import org.tasks.service.Upgrade
-import kotlin.coroutines.cancellation.CancellationException
 
 class Upgrade_15_15_Status(
     private val upgraderDao: UpgraderDao,
     private val caldavDao: CaldavDao,
     private val vtodoCache: VtodoCache,
-    private val readOpenTasksStatuses: suspend () -> Unit = {},
 ) : Upgrade {
     override suspend fun run() {
         readCachedStatuses()
-        try {
-            readOpenTasksStatuses()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Logger.e(e, tag = TAG) { "Failed to read OpenTasks statuses" }
-            upgraderDao.clearOpenTasksCtags()
-            upgraderDao.clearOpenTasksEtags()
-        }
     }
 
     suspend fun readCachedStatuses() {
@@ -60,8 +48,8 @@ class Upgrade_15_15_Status(
 
     companion object {
         private const val TAG = "Upgrade_15_15_Status"
-        const val VERSION = Upgrade_15_15.VERSION
-        val CACHED_VTODO_TYPES = setOf(TYPE_CALDAV, TYPE_TASKS, TYPE_ETEBASE)
+        const val VERSION = 151500
+        val CACHED_VTODO_TYPES = setOf(TYPE_CALDAV, TYPE_TASKS)
 
         fun statusFromVtodo(vtodo: String): Int? = iCalendar.fromVtodo(vtodo)?.taskStatus
     }

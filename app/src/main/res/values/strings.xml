@@ -281,9 +281,6 @@ File %1$s contained %2$s.\n\n
   <string name="whats_new">What\'s New</string>
   <string name="invalid_backup_file">Invalid backup file</string>
   <string name="caldav_selection_description">Synchronization based on open internet standards</string>
-  <string name="etesync_selection_description">End-to-end encrypted synchronization</string>
-  <string name="decsync_selection_description">File-based synchronization</string>
-  <string name="davx5_selection_description">Synchronize your tasks with the DAVx⁵ app</string>
   <string name="show_advanced_settings">Show advanced settings</string>
   <string name="preferences_advanced">Advanced</string>
   <string name="documentation">Documentation</string>
@@ -392,8 +389,6 @@ File %1$s contained %2$s.\n\n
   <string name="multiline_title">Allow multiline titles</string>
   <string name="multiline_title_on">Press Enter key to add line breaks</string>
   <string name="multiline_title_off">Press Done to save task</string>
-  <string name="sync_warning_microsoft_title">About Microsoft To Do sync</string>
-  <string name="sync_warning_microsoft">Not all task details sync with Microsoft To Do.</string>
   <string name="sync_warning_google_tasks_title">About Google Task sync</string>
   <string name="sync_warning_google_tasks">Not all task details sync with Google Tasks</string>
   <string name="button_learn_more">Learn more</string>

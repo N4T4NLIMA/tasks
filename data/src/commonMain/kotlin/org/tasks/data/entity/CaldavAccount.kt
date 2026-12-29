@@ -46,22 +46,13 @@ data class CaldavAccount(
     var lastSync: Long = 0,
 ) : CommonParcelable {
     val needsPro: Boolean
-        get() = isCaldavAccount || isEtebaseAccount || isOpenTasks
+        get() = isCaldavAccount
     val isCaldavAccount: Boolean
         get() = accountType == TYPE_CALDAV
-
-    val isEtebaseAccount: Boolean
-        get() = accountType == TYPE_ETEBASE
-
-    val isOpenTasks: Boolean
-        get() = accountType == TYPE_OPENTASKS
 
     val isTasksOrg: Boolean
         get() = accountType == TYPE_TASKS ||
                 (accountType == TYPE_CALDAV && url?.matches(Regex("https://(staging|caldav)\\.tasks\\.org/.*")) == true)
-
-    val isMicrosoft: Boolean
-        get() = accountType == TYPE_MICROSOFT
 
     val pushesRemoteParent: Boolean
         get() = pushesRemoteParent(accountType)
@@ -107,26 +98,21 @@ data class CaldavAccount(
         const val TYPE_CALDAV = 0
 //        const val TYPE_ETESYNC = 1
         const val TYPE_LOCAL = 2
-        const val TYPE_OPENTASKS = 3
         const val TYPE_TASKS = 4
-        const val TYPE_ETEBASE = 5
-        const val TYPE_MICROSOFT = 6
         const val TYPE_GOOGLE_TASKS = 7
 
-        val TYPES_CALDAV = listOf(TYPE_CALDAV, TYPE_TASKS, TYPE_ETEBASE, TYPE_OPENTASKS)
+        val TYPES_CALDAV = listOf(TYPE_CALDAV, TYPE_TASKS)
 
         private val ALL_ACCOUNT_TYPES = listOf(
-            TYPE_CALDAV, TYPE_TASKS, TYPE_ETEBASE, TYPE_OPENTASKS,
-            TYPE_MICROSOFT, TYPE_GOOGLE_TASKS, TYPE_LOCAL,
+            TYPE_CALDAV, TYPE_TASKS, TYPE_GOOGLE_TASKS, TYPE_LOCAL,
         )
 
         val TYPES_NON_LOCAL = ALL_ACCOUNT_TYPES.filter { it != TYPE_LOCAL }
 
         fun pushesRemoteParent(accountType: Int?): Boolean =
-            accountType != TYPE_MICROSOFT && accountType != TYPE_GOOGLE_TASKS
+            accountType != TYPE_GOOGLE_TASKS
 
         fun syncTraits(accountType: Int): Set<SyncTrait> = when (accountType) {
-            TYPE_MICROSOFT -> setOf(SyncTrait.TAGS)
             in TYPES_CALDAV -> setOf(
                 SyncTrait.TAGS, SyncTrait.ALARMS, SyncTrait.LOCATION, SyncTrait.START_DATE
             )
@@ -153,11 +139,6 @@ data class CaldavAccount(
         const val ERROR_PAYMENT_REQUIRED = "HTTP 402"
         const val ERROR_PURCHASE_TOKEN_IN_USE = "purchase_token_in_use:"
         const val ERROR_TOS_REQUIRED = "HTTP 451"
-
-        fun String?.openTaskType(): String? = this?.split(":")?.get(0)
-
-        fun String?.openTaskProvider(): OpenTaskProvider? =
-            OpenTaskProvider.fromUuid(this)
 
         fun String?.isPaymentRequired(): Boolean = this?.startsWith(ERROR_PAYMENT_REQUIRED) == true
 

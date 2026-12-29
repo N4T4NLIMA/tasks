@@ -2,11 +2,8 @@ package org.tasks.service
 
 import com.todoroo.astrid.service.CommonUpgrades
 import com.todoroo.astrid.service.Upgrade_15_11
-import com.todoroo.astrid.service.Upgrade_15_14_1
-import com.todoroo.astrid.service.Upgrade_15_14_2
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -20,7 +17,6 @@ import org.tasks.data.entity.Task
 import org.tasks.kmp.createDataStore
 import org.tasks.kmp.dataStoreFileName
 import org.tasks.preferences.TasksPreferences
-import org.tasks.security.Encryption
 import org.tasks.time.DateTime
 import java.io.File
 
@@ -48,7 +44,6 @@ class UpgraderTest : DatabaseTest() {
             db,
             CommonUpgrades.all(
                 db,
-                NoEncryption,
                 VtodoCache(db.caldavDao(), FileStorage(folder.root.absolutePath)),
             ),
         )
@@ -177,52 +172,6 @@ class UpgraderTest : DatabaseTest() {
 
         assertEquals("FREQ=MONTHLY", recurrence(task))
         assertEquals(TO, currentVersion())
-    }
-
-    @Test
-    fun commonUpgradesForceAFullMicrosoftResync() = runBlocking {
-        preferences.set(TasksPreferences.currentVersion, 151000)
-        listWithCtag(CaldavAccount.TYPE_MICROSOFT, "ms-list", DELTA_URL)
-
-        commonUpgrader().upgrade(TO)
-
-        assertNull(ctag("ms-list"))
-    }
-
-    @Test
-    fun aMicrosoftCtagIsNeverReplacedWithTheCaldavSentinel() = runBlocking {
-        preferences.set(TasksPreferences.currentVersion, 151000)
-        listWithCtag(CaldavAccount.TYPE_MICROSOFT, "ms-list", DELTA_URL)
-        listWithCtag(CaldavAccount.TYPE_CALDAV, "dav-list", "etag-1")
-
-        commonUpgrader().upgrade(TO)
-
-        assertNull(ctag("ms-list"))
-        assertEquals(Upgrade_15_14_1.CTAG, ctag("dav-list"))
-    }
-
-    @Test
-    fun freshInstallKeepsTheMicrosoftDeltaToken() = runBlocking {
-        listWithCtag(CaldavAccount.TYPE_MICROSOFT, "ms-list", DELTA_URL)
-
-        commonUpgrader().upgrade(TO)
-
-        assertEquals(DELTA_URL, ctag("ms-list"))
-    }
-
-    @Test
-    fun aResyncAlreadyAppliedIsNotRepeated() = runBlocking {
-        preferences.set(TasksPreferences.currentVersion, Upgrade_15_14_2.VERSION)
-        listWithCtag(CaldavAccount.TYPE_MICROSOFT, "ms-list", DELTA_URL)
-
-        commonUpgrader().upgrade(TO)
-
-        assertEquals(DELTA_URL, ctag("ms-list"))
-    }
-
-    private object NoEncryption : Encryption {
-        override suspend fun encrypt(text: String) = text
-        override suspend fun decrypt(text: String?) = text
     }
 
     companion object {

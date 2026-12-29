@@ -50,13 +50,10 @@ class OAuthSignInHandlerTest {
             events += "google tasks"
         }
 
-        override suspend fun createMicrosoftAccount(result: OAuthResult) {
-            events += "microsoft"
-        }
     }
 
     private fun handler(
-        oauthPlatforms: Set<Platform> = setOf(Platform.TASKS_ORG, Platform.GOOGLE_TASKS, Platform.MICROSOFT),
+        oauthPlatforms: Set<Platform> = setOf(Platform.TASKS_ORG, Platform.GOOGLE_TASKS),
         platformSignIns: Map<Platform, PlatformSignIn> = emptyMap(),
         authHeader: suspend (Platform) -> String? = { null },
     ) = OAuthSignInHandler(
@@ -103,14 +100,6 @@ class OAuthSignInHandlerTest {
     }
 
     @Test
-    fun microsoftSetsUpAMicrosoftAccount() = runTest {
-        handler().signIn(Platform.MICROSOFT, loginHint = "user@example.com")
-
-        assertEquals("authorize MICROSOFT hint=user@example.com header=null", events.first())
-        assertTrue("microsoft" in events)
-    }
-
-    @Test
     fun aPlatformSignInReplacesTheOAuthFlow() = runTest {
         handler(
             oauthPlatforms = setOf(Platform.TASKS_ORG),
@@ -123,16 +112,6 @@ class OAuthSignInHandlerTest {
         ).signIn(Platform.GOOGLE_TASKS, loginHint = "me@gmail.com", onAuthorized = { events += "authorized" })
 
         assertEquals(listOf("device picker hint=me@gmail.com", "authorized"), events)
-    }
-
-    @Test
-    fun anUnsupportedPlatformIsRejectedBeforeAuthorizing() = runTest {
-        val failure = runCatching {
-            handler(oauthPlatforms = setOf(Platform.TASKS_ORG, Platform.GOOGLE_TASKS)).signIn(Platform.MICROSOFT)
-        }.exceptionOrNull()
-
-        assertTrue(failure is UnsupportedOperationException)
-        assertTrue(events.isEmpty())
     }
 
     @Test

@@ -6,7 +6,6 @@ import kotlinx.coroutines.runBlocking
 import org.tasks.data.db.Database
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Task
@@ -81,16 +80,6 @@ class CaldavDaoRemoteParentTest {
         caldavDao.setRemoteParent(moved, parent, account(TYPE_CALDAV), CALENDAR)
 
         assertEquals(1200, moved.count { remoteParentOf(it) == "parent" })
-    }
-
-    @Test
-    fun nothingIsWrittenOnABackendThatDoesNotPushIt() = runBlocking {
-        val parent = newTask("parent")
-        val moved = newTask("moved")
-
-        caldavDao.setRemoteParent(listOf(moved), parent, account(TYPE_MICROSOFT), CALENDAR)
-
-        assertNull(remoteParentOf(moved))
     }
 
     @Test

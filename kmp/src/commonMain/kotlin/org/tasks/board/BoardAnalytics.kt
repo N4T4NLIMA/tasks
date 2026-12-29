@@ -29,9 +29,6 @@ internal fun Filter.boardType(): String = when (this) {
         else -> when (account.accountType) {
             CaldavAccount.TYPE_CALDAV -> "caldav"
             CaldavAccount.TYPE_LOCAL -> "local"
-            CaldavAccount.TYPE_OPENTASKS -> "opentasks"
-            CaldavAccount.TYPE_ETEBASE -> "etebase"
-            CaldavAccount.TYPE_MICROSOFT -> "microsoft"
             CaldavAccount.TYPE_GOOGLE_TASKS -> "google_tasks"
             else -> "unknown"
         }

@@ -14,7 +14,6 @@ import org.tasks.data.*
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.DirtyDao
 import org.tasks.data.dao.GoogleTaskDao
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavTask
 import org.tasks.injection.InjectingTestCase
 import org.tasks.makers.TaskContainerMaker.PARENT
@@ -98,17 +97,6 @@ class CaldavTaskAdapterTest : InjectingTestCase() {
         addTask()
         addTask()
         tasks[0] = tasks[0].collapsedWith(children = 1)
-
-        assertEquals(1, adapter.maxIndent(0, tasks[1]))
-    }
-
-    @Test
-    fun maxIndentUnderACollapsedSingleLevelTask() {
-        addTask()
-        addTask()
-        tasks[0] = tasks[0]
-            .collapsedWith(children = 1)
-            .copy(accountType = CaldavAccount.TYPE_MICROSOFT)
 
         assertEquals(1, adapter.maxIndent(0, tasks[1]))
     }

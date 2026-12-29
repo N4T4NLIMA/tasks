@@ -26,7 +26,6 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
-import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -770,31 +769,6 @@ class AccountSetupTest {
     }
 
     @Test
-    fun cancellingAMicrosoftSignInMidWriteStillAddsAndReportsTheAccount(): Unit = runBlocking {
-        val writing = CompletableDeferred<Unit>()
-        val release = CompletableDeferred<Unit>()
-        val caldavDao = mock<CaldavDao> {
-            onBlocking { findMicrosoftAccount(any(), anyOrNull(), anyOrNull()) } doSuspendableAnswer {
-                writing.complete(Unit)
-                release.await()
-                null
-            }
-            onBlocking { insert(any<CaldavAccount>()) } doReturn 1L
-        }
-
-        val attempt = launch(Dispatchers.Default) {
-            setupMicrosoftAccount(microsoftResult(), caldavDao, encryption, analytics)
-        }
-        writing.await()
-        attempt.cancel()
-        release.complete(Unit)
-        attempt.join()
-
-        verifyBlocking(caldavDao) { insert(any<CaldavAccount>()) }
-        assertEquals(listOf(AnalyticsEvents.SYNC_ADD_ACCOUNT), events.map { it.first })
-    }
-
-    @Test
     fun overlappingSignInsCreateOneAccount() = runBlocking {
         var stored: CaldavAccount? = null
         val caldavDao = mock<CaldavDao> {
@@ -845,97 +819,6 @@ class AccountSetupTest {
     }
 
     @Test
-    fun aMicrosoftAccountStoredUnderItsSignInNameMovesOntoTheSubject(): Unit = runBlocking {
-        val caldavDao = mock<CaldavDao> {
-            onBlocking {
-                findMicrosoftAccount(eq("1234"), eq("alice@example.com"), isNull())
-            } doReturn microsoftAccount(2L, "alice@example.com")
-        }
-
-        setupMicrosoftAccount(microsoftResult(), caldavDao, encryption, analytics)
-
-        verifyBlocking(caldavDao) {
-            setMicrosoftReauth(eq(2L), eq("1234"), eq("alice@example.com"), any())
-        }
-        verifyBlocking(caldavDao, never()) { insert(any<CaldavAccount>()) }
-    }
-
-    @Test
-    fun aMicrosoftAccountStoredUnderItsEmailMovesOntoTheSubject(): Unit = runBlocking {
-        val caldavDao = mock<CaldavDao> {
-            onBlocking {
-                findMicrosoftAccount("1234", "alice@live.com", "alice@outlook.com")
-            } doReturn microsoftAccount(2L, "alice@outlook.com")
-        }
-
-        setupMicrosoftAccount(
-            microsoftResult(email = "alice@outlook.com", preferredUsername = "alice@live.com"),
-            caldavDao,
-            encryption,
-            analytics,
-        )
-
-        verifyBlocking(caldavDao) {
-            setMicrosoftReauth(eq(2L), eq("1234"), eq("alice@live.com"), any())
-        }
-    }
-
-    @Test
-    fun aNewMicrosoftAccountIsStoredUnderTheSubject(): Unit = runBlocking {
-        val caldavDao = microsoftAccounts()
-
-        setupMicrosoftAccount(microsoftResult(), caldavDao, encryption, analytics)
-
-        verifyBlocking(caldavDao) {
-            insert(argThat<CaldavAccount> {
-                accountType == CaldavAccount.TYPE_MICROSOFT &&
-                        username == "1234" &&
-                        name == "alice@example.com" &&
-                        password?.startsWith("encrypted(") == true
-            })
-        }
-        assertEquals(listOf(accountAdded(Constants.SYNC_TYPE_MICROSOFT)), events)
-    }
-
-    @Test
-    fun signingInToAnExistingMicrosoftAccountIsNotReportedAsAdded(): Unit = runBlocking {
-        setupMicrosoftAccount(
-            microsoftResult(),
-            microsoftAccounts(microsoftAccount(3L, "1234")),
-            encryption,
-            analytics,
-        )
-
-        assertEquals(emptyList<Any>(), events)
-    }
-
-    @Test
-    fun aMicrosoftResultWithoutASubjectIsRejected(): Unit = runBlocking {
-        val caldavDao = microsoftAccounts(microsoftAccount(2L, "alice@example.com"))
-
-        val failure = runCatching {
-            setupMicrosoftAccount(microsoftResult(subject = null), caldavDao, encryption, analytics)
-        }.exceptionOrNull()
-
-        assertEquals("No subject in Microsoft OAuth response", failure?.message)
-        verifyBlocking(caldavDao, never()) { setMicrosoftReauth(any(), any(), any(), any()) }
-        verifyBlocking(caldavDao, never()) { insert(any<CaldavAccount>()) }
-    }
-
-    @Test
-    fun aMicrosoftTokenThatFailsToEncryptLeavesTheAccountAlone(): Unit = runBlocking {
-        val caldavDao = microsoftAccounts(microsoftAccount(3L, "1234"))
-
-        val failure = runCatching {
-            setupMicrosoftAccount(microsoftResult(), caldavDao, failingEncryption, analytics)
-        }.exceptionOrNull()
-
-        assertNotNull(failure)
-        verifyBlocking(caldavDao, never()) { setMicrosoftReauth(any(), any(), any(), any()) }
-        verifyBlocking(caldavDao, never()) { insert(any<CaldavAccount>()) }
-    }
-
-    @Test
     fun aTasksTokenThatFailsToEncryptLeavesTheAccountAlone(): Unit = runBlocking {
         val caldavDao = returningAccount()
 
@@ -957,27 +840,6 @@ class AccountSetupTest {
         verifyBlocking(caldavDao, never()) { getAccount(any<Int>(), any()) }
         verifyBlocking(caldavDao, never()) { setPasswordAndError(any(), any(), any()) }
         assertEquals(emptyList<String>(), calls)
-    }
-
-    @Test
-    fun overlappingMicrosoftSignInsCreateOneAccount(): Unit = runBlocking {
-        var stored: CaldavAccount? = null
-        val caldavDao = mock<CaldavDao> {
-            onBlocking { findMicrosoftAccount(any(), anyOrNull(), anyOrNull()) } doAnswer { stored }
-            onBlocking { insert(any<CaldavAccount>()) } doAnswer {
-                Thread.sleep(100)
-                stored = it.getArgument<CaldavAccount>(0).copy(id = 1L)
-                1L
-            }
-        }
-
-        List(2) {
-            async(Dispatchers.Default) {
-                setupMicrosoftAccount(microsoftResult(), caldavDao, encryption, analytics)
-            }
-        }.awaitAll()
-
-        verify(caldavDao, times(1)).insert(any<CaldavAccount>())
     }
 
     @Test
@@ -1013,39 +875,6 @@ class AccountSetupTest {
         verifyBlocking(caldavDao) { setPasswordAndError(eq(2L), any(), eq("")) }
         verifyBlocking(caldavDao, never()) { insert(any<CaldavAccount>()) }
         assertEquals(emptyList<Any>(), events)
-    }
-
-    @Test
-    fun aMicrosoftGrantWithoutTasksReadWriteIsRejected(): Unit = runBlocking {
-        assertMicrosoftGrantRejected("https://graph.microsoft.com/User.Read openid profile email")
-    }
-
-    @Test
-    fun aReadOnlyMicrosoftGrantIsRejected(): Unit = runBlocking {
-        assertMicrosoftGrantRejected("https://graph.microsoft.com/Tasks.Read openid profile email")
-    }
-
-    @Test
-    fun aMicrosoftGrantIsMatchedRegardlessOfCase(): Unit = runBlocking {
-        val caldavDao = microsoftAccounts()
-
-        setupMicrosoftAccount(
-            microsoftResult(grantedScopes = "https://graph.microsoft.com/tasks.readwrite openid"),
-            caldavDao,
-            encryption,
-            analytics,
-        )
-
-        verifyBlocking(caldavDao) { insert(any<CaldavAccount>()) }
-    }
-
-    @Test
-    fun aMicrosoftResponseWithoutScopesIsAccepted(): Unit = runBlocking {
-        val caldavDao = microsoftAccounts()
-
-        setupMicrosoftAccount(microsoftResult(grantedScopes = null), caldavDao, encryption, analytics)
-
-        verifyBlocking(caldavDao) { insert(any<CaldavAccount>()) }
     }
 
     @Test
@@ -1086,23 +915,6 @@ class AccountSetupTest {
         verifyBlocking(caldavDao, never()) { setPasswordAndError(any(), any(), any()) }
     }
 
-    private suspend fun assertMicrosoftGrantRejected(grantedScopes: String) {
-        val caldavDao = microsoftAccounts(microsoftAccount(2L, "1234"))
-
-        val failure = runCatching {
-            setupMicrosoftAccount(
-                microsoftResult(grantedScopes = grantedScopes),
-                caldavDao,
-                encryption,
-                analytics,
-            )
-        }.exceptionOrNull()
-
-        assertNotNull(failure)
-        verifyBlocking(caldavDao, never()) { setMicrosoftReauth(any(), any(), any(), any()) }
-        verifyBlocking(caldavDao, never()) { insert(any<CaldavAccount>()) }
-    }
-
     private suspend fun assertGoogleTasksGrantRejected(grantedScopes: String) {
         val caldavDao = mock<CaldavDao> {
             onBlocking { getAccount(any<Int>(), any()) } doReturn null
@@ -1123,37 +935,6 @@ class AccountSetupTest {
 
     private fun accountAdded(type: String) =
         AnalyticsEvents.SYNC_ADD_ACCOUNT to mapOf<String, Any>(AnalyticsEvents.PARAM_TYPE to type)
-
-    private fun microsoftAccounts(existing: CaldavAccount? = null) = mock<CaldavDao> {
-        onBlocking { findMicrosoftAccount(any(), anyOrNull(), anyOrNull()) } doReturn existing
-        onBlocking { insert(any<CaldavAccount>()) } doReturn 1L
-    }
-
-    private fun microsoftAccount(id: Long, username: String) = CaldavAccount(
-        id = id,
-        accountType = CaldavAccount.TYPE_MICROSOFT,
-        username = username,
-    )
-
-    private fun microsoftResult(
-        email: String? = null,
-        preferredUsername: String? = "alice@example.com",
-        subject: String? = "1234",
-        grantedScopes: String? = "https://graph.microsoft.com/Tasks.ReadWrite https://graph.microsoft.com/User.Read openid profile email",
-    ) = OAuthResult(
-        accessToken = "access-token",
-        refreshToken = "refresh-token",
-        tokenEndpoint = "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-        clientId = "client-id",
-        grantedScopes = grantedScopes,
-        idToken = idToken(
-            listOfNotNull(
-                subject?.let { "\"sub\":\"$it\"" },
-                email?.let { "\"email\":\"$it\"" },
-                preferredUsername?.let { "\"preferred_username\":\"$it\"" },
-            ).joinToString(",", "{", "}")
-        ),
-    )
 
     private fun googleTasksResult(
         grantedScopes: String? = "$GOOGLE_TASKS_SCOPE openid email",

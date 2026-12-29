@@ -14,14 +14,6 @@ class OAuthProviderAuthParamsTest {
     }
 
     @Test
-    fun microsoftIsAskedToShowTheAccountChooser() {
-        assertEquals(
-            mapOf("prompt" to "select_account"),
-            OAuthProvider.MICROSOFT.authParams(),
-        )
-    }
-
-    @Test
     fun gitHubIsAskedToShowTheAccountChooser() {
         assertEquals(
             mapOf("prompt" to "select_account"),
@@ -62,14 +54,6 @@ class OAuthProviderAuthParamsTest {
                 "login_hint" to "user@example.com",
             ),
             OAuthProvider.GOOGLE_TASKS.authParams(loginHint = "user@example.com"),
-        )
-    }
-
-    @Test
-    fun signingMicrosoftInAgainAsksForThatAccountsPassword() {
-        assertEquals(
-            mapOf("login_hint" to "user@example.com", "prompt" to "login"),
-            OAuthProvider.MICROSOFT.authParams(loginHint = "user@example.com"),
         )
     }
 

@@ -192,30 +192,6 @@ data class Task @OptIn(ExperimentalSerializationApi::class) constructor(
                 && status == original.status
     }
 
-    fun microsoftUpToDate(original: Task?): Boolean {
-        if (this === original) {
-            return true
-        }
-        if (original == null) {
-            return false
-        }
-        if (parent != original.parent) {
-            return false
-        }
-        return if (parent > 0L) {
-            title == original.title
-                    && completionDate == original.completionDate
-        } else {
-            title == original.title
-                    && priority == original.priority
-                    && dueDate == original.dueDate
-                    && completionDate == original.completionDate
-                    && deletionDate == original.deletionDate
-                    && notes == original.notes
-                    && recurrence == original.recurrence
-        }
-    }
-
     val isSaved: Boolean
         get() = id != NO_ID
 

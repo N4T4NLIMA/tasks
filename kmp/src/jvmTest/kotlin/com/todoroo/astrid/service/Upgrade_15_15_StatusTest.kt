@@ -2,7 +2,6 @@ package com.todoroo.astrid.service
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -76,16 +75,6 @@ class Upgrade_15_15_StatusTest : DatabaseTest() {
     }
 
     @Test
-    fun skipsMicrosoftAccounts() = runBlocking {
-        val calendar = calendar(accountType = CaldavAccount.TYPE_MICROSOFT)
-        val task = cachedTask(calendar, "a", "STATUS:IN-PROCESS")
-
-        Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache).run()
-
-        assertEquals(Task.Status.NEEDS_ACTION, status(task))
-    }
-
-    @Test
     fun readsTasksOrgAccounts() = runBlocking {
         val calendar = calendar(accountType = CaldavAccount.TYPE_TASKS)
         val task = cachedTask(calendar, "a", "STATUS:IN-PROCESS")
@@ -93,54 +82,6 @@ class Upgrade_15_15_StatusTest : DatabaseTest() {
         Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache).run()
 
         assertEquals(Task.Status.IN_PROCESS, status(task))
-    }
-
-    @Test
-    fun readsEtebaseAccounts() = runBlocking {
-        val calendar = calendar(accountType = CaldavAccount.TYPE_ETEBASE)
-        val task = cachedTask(calendar, "a", "STATUS:CANCELLED")
-
-        Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache).run()
-
-        assertEquals(Task.Status.CANCELLED, status(task))
-    }
-
-    @Test
-    fun skipsOpenTasksAccounts() = runBlocking {
-        val calendar = calendar(accountType = CaldavAccount.TYPE_OPENTASKS)
-        val task = cachedTask(calendar, "a", "STATUS:IN-PROCESS")
-
-        Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache).run()
-
-        assertEquals(Task.Status.NEEDS_ACTION, status(task))
-    }
-
-    @Test
-    fun forcesOpenTasksRefetchWhenProviderUnreadable() = runBlocking {
-        val calendar = calendar(accountType = CaldavAccount.TYPE_OPENTASKS)
-        caldavDao.update(calendar.copy(ctag = "ctag"))
-        val task = Task(title = "a").also { taskDao.createNew(it) }
-        caldavDao.insert(CaldavTask(task = task.id, calendar = calendar.uuid, remoteId = "a", etag = "etag"))
-
-        Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache) {
-            throw SecurityException("no tasks permission")
-        }.run()
-
-        assertNull(caldavDao.getCalendar(calendar.uuid!!)!!.ctag)
-        assertNull(caldavDao.getTask(task.id)!!.etag)
-    }
-
-    @Test
-    fun keepsOpenTasksEtagsWhenProviderReadable() = runBlocking {
-        val calendar = calendar(accountType = CaldavAccount.TYPE_OPENTASKS)
-        caldavDao.update(calendar.copy(ctag = "ctag"))
-        val task = Task(title = "a").also { taskDao.createNew(it) }
-        caldavDao.insert(CaldavTask(task = task.id, calendar = calendar.uuid, remoteId = "a", etag = "etag"))
-
-        Upgrade_15_15_Status(db.upgraderDao(), caldavDao, vtodoCache) {}.run()
-
-        assertEquals("ctag", caldavDao.getCalendar(calendar.uuid!!)!!.ctag)
-        assertEquals("etag", caldavDao.getTask(task.id)!!.etag)
     }
 
     private suspend fun status(id: Long) = taskDao.fetch(id)!!.status

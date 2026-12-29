@@ -90,7 +90,6 @@ import tasks.kmp.generated.resources.no_list_available
 import tasks.kmp.generated.resources.sort_list
 import tasks.kmp.generated.resources.subtask_list_locked
 import tasks.kmp.generated.resources.subtasks_multilevel_google_task
-import tasks.kmp.generated.resources.subtasks_multilevel_microsoft
 import tasks.kmp.generated.resources.subtasks_will_be_flattened
 import tasks.kmp.generated.resources.task_title
 import kotlinx.coroutines.delay
@@ -426,7 +425,6 @@ fun TaskEditScreen(
                             initialTime = state.startTime,
                             is24Hour = is24Hour,
                             autoClose = false,
-                            showDueDate = state.list?.account?.isOpenTasks != true,
                             times = state.datePickerPreferences.quickPickTimes,
                             initialDateInputMode = state.datePickerPreferences.datePickerInputMode,
                             onDateInputModeChange = viewModel::setDatePickerInputMode,
@@ -443,7 +441,6 @@ fun TaskEditScreen(
                         RecurrencePickerDialog(
                             recurrence = state.task.recurrence,
                             dueDate = state.task.dueDate,
-                            accountType = list.account.accountType,
                             calendarInputMode = state.datePickerPreferences.datePickerInputMode,
                             onCalendarInputModeChange = viewModel::setDatePickerInputMode,
                             onSelected = { recurrence ->
@@ -584,25 +581,16 @@ fun TaskEditScreen(
 
 private const val SAVING_INDICATOR_DELAY_MS = 400L
 
-internal enum class MultilevelSubtaskLimit { GoogleTasks, Microsoft }
-
-internal fun multilevelSubtaskLimit(state: TaskEditViewModel.State): MultilevelSubtaskLimit? {
-    val list = state.list ?: return null
+internal fun limitsSubtaskLevels(state: TaskEditViewModel.State): Boolean {
+    val list = state.list ?: return false
     if (state.task.parent <= 0 && !state.isDraft) {
-        return null
+        return false
     }
     if (list.isIcalendar) {
-        return null
+        return false
     }
     val original = state.originalList
-    if (original != null && (original.isIcalendar || original.uuid != list.uuid)) {
-        return null
-    }
-    return if (list.isGoogleTasks) {
-        MultilevelSubtaskLimit.GoogleTasks
-    } else {
-        MultilevelSubtaskLimit.Microsoft
-    }
+    return original == null || (!original.isIcalendar && original.uuid == list.uuid)
 }
 
 internal fun flattensOnSave(state: TaskEditViewModel.State): Boolean =
@@ -610,12 +598,10 @@ internal fun flattensOnSave(state: TaskEditViewModel.State): Boolean =
 
 @Composable
 private fun multilevelSubtaskMessage(state: TaskEditViewModel.State): String? =
-    when (multilevelSubtaskLimit(state)) {
-        null -> null
-        MultilevelSubtaskLimit.GoogleTasks ->
-            stringResource(Res.string.subtasks_multilevel_google_task)
-        MultilevelSubtaskLimit.Microsoft ->
-            stringResource(Res.string.subtasks_multilevel_microsoft)
+    if (limitsSubtaskLevels(state)) {
+        stringResource(Res.string.subtasks_multilevel_google_task)
+    } else {
+        null
     }
 
 @Composable

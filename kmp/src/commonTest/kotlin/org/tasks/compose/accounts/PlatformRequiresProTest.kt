@@ -13,7 +13,6 @@ class PlatformRequiresProTest {
         isAndroid = true,
         supportsCaldav = true,
         supportsGoogleTasks = true,
-        supportsMicrosoft = true,
         googleTasksRequiresPro = false,
     )
 
@@ -33,12 +32,6 @@ class PlatformRequiresProTest {
     fun googleTasksFollowsItsSetting() {
         assertFalse(Platform.GOOGLE_TASKS.requiresPro(android))
         assertTrue(Platform.GOOGLE_TASKS.requiresPro(desktop))
-    }
-
-    @Test
-    fun microsoftToDoIsFreeEverywhere() {
-        assertFalse(Platform.MICROSOFT.requiresPro(android))
-        assertFalse(Platform.MICROSOFT.requiresPro(desktop))
     }
 
     @Test

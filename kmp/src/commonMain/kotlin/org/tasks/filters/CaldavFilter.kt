@@ -5,7 +5,6 @@ import org.tasks.data.NO_COUNT
 import org.tasks.data.dao.TaskDao.TaskCriteria.activeAndVisible
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Task
@@ -66,7 +65,7 @@ data class CaldavFilter(
         get() = account.accountType == TYPE_GOOGLE_TASKS
 
     val isSingleLevel: Boolean
-        get() = isGoogleTasks || account.accountType == TYPE_MICROSOFT
+        get() = isGoogleTasks
 
     val isIcalendar: Boolean
         get() = !isSingleLevel

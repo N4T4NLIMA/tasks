@@ -243,7 +243,6 @@
     <string name="documentation">Documentação</string>
     <string name="preferences_advanced">Avançado</string>
     <string name="show_advanced_settings">Mostrar configurações avançadas</string>
-    <string name="etesync_selection_description">Sincronização criptografada de ponta a ponta</string>
     <string name="caldav_selection_description">Sincronização usando protocolos padrões e livres da Internet</string>
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="whats_new">Novidades</string>
@@ -299,7 +298,6 @@
     <string name="settings_default">Padrão</string>
     <string name="auto_dismiss_datetime_widget_summary">Fechar automaticamente ao selecionar o Widget</string>
     <string name="auto_dismiss_datetime_widget">Widget</string>
-    <string name="davx5_selection_description">Sincronize suas tarefas com o aplicativo DAVx⁵</string>
     <string name="start_date">Data inicial</string>
     <string name="SSD_sort_start">Por data inicial</string>
     <string name="cancel">Cancelar</string>
@@ -321,7 +319,6 @@
     <string name="android_auto_backup">Serviço de backup do Android</string>
     <string name="automatic_backups">Backup automático</string>
     <string name="local_lists">Listas locais</string>
-    <string name="decsync_selection_description">Sincronização baseada em arquivo</string>
     <string name="background_location_permission_required">Tasks coleta dados de localização para permitir lembretes baseados em localização, mesmo quando o aplicativo está fechado ou não estiver sendo usado.</string>
     <string name="no_app_found">Nenhum aplicativo pode atender a esta solicitação</string>
     <string name="filter_criteria_unstarted">Não iniciadas</string>
@@ -367,7 +364,6 @@
     <string name="app_settings">Configurações do aplicativo</string>
     <string name="enable_alarms_description">Para garantir que você seja notificado no momento certo, conceda permissão para definir alarmes e lembretes em \'Configurações\'</string>
     <string name="multiline_title_on">Pressione a tecla \'Enter\' para adicionar quebras de linha</string>
-    <string name="sync_warning_microsoft">Nem todos os detalhes das tarefas são sincronizados com o Microsoft To Do.</string>
     <string name="delete_comment">comentário</string>
     <string name="price_per_year_with_currency">%s/anual</string>
     <string name="price_per_month_with_currency">%s/mensal</string>
@@ -377,7 +373,6 @@
     <string name="yesterday">Ontem</string>
     <string name="enable_alarms">Seja notificado na hora certa</string>
     <string name="multiline_title">Permitir títulos com múltiplas linhas</string>
-    <string name="sync_warning_microsoft_title">Sobre a sincronização do Microsoft To Do</string>
     <string name="banner_app_updated_title">Aplicativo atualizado</string>
     <string name="banner_app_updated_description">As tarefas acabaram de ser atualizadas para %s. Gostaria de ver as notas de atualização?</string>
     <string name="multiline_title_off">Pressione \'Concluir\' para salvar a tarefa</string>

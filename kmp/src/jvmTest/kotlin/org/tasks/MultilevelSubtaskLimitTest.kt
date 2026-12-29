@@ -1,14 +1,11 @@
 package org.tasks
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_MICROSOFT
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.Task
 import org.tasks.filters.CaldavFilter
@@ -37,40 +34,30 @@ class MultilevelSubtaskLimitTest {
 
     @Test
     fun aTaskWithNoListYetNestsNothingAndSaysNothing() {
-        assertNull(multilevelSubtaskLimit(state(parent = 3, list = null)))
+        assertFalse(limitsSubtaskLevels(state(parent = 3, list = null)))
     }
 
     @Test
     fun aTopLevelTaskCanAlwaysHaveSubtasks() {
-        assertNull(multilevelSubtaskLimit(state(parent = 0, list = list(TYPE_GOOGLE_TASKS))))
+        assertFalse(limitsSubtaskLevels(state(parent = 0, list = list(TYPE_GOOGLE_TASKS))))
     }
 
     @Test
     fun aCaldavSubtaskCanHaveSubtasksOfItsOwn() {
-        assertNull(multilevelSubtaskLimit(state(parent = 3, list = list(TYPE_CALDAV))))
+        assertFalse(limitsSubtaskLevels(state(parent = 3, list = list(TYPE_CALDAV))))
     }
 
     @Test
     fun aGoogleSubtaskIsAsDeepAsItGoes() {
-        assertEquals(
-            MultilevelSubtaskLimit.GoogleTasks,
-            multilevelSubtaskLimit(state(parent = 3, list = list(TYPE_GOOGLE_TASKS))),
-        )
-    }
-
-    @Test
-    fun aMicrosoftSubtaskIsAsDeepAsItGoes() {
-        assertEquals(
-            MultilevelSubtaskLimit.Microsoft,
-            multilevelSubtaskLimit(state(parent = 3, list = list(TYPE_MICROSOFT))),
+        assertTrue(
+            limitsSubtaskLevels(state(parent = 3, list = list(TYPE_GOOGLE_TASKS))),
         )
     }
 
     @Test
     fun anUnsavedSubtaskIsInTheSamePositionAsASavedOne() {
-        assertEquals(
-            MultilevelSubtaskLimit.GoogleTasks,
-            multilevelSubtaskLimit(
+        assertTrue(
+            limitsSubtaskLevels(
                 state(parent = 0, list = list(TYPE_GOOGLE_TASKS), isDraft = true)
             ),
         )
@@ -78,37 +65,14 @@ class MultilevelSubtaskLimitTest {
 
     @Test
     fun movingTheTaskToAnotherListGivesItSubtasksBack() {
-        assertNull(
-            multilevelSubtaskLimit(
+        assertFalse(
+            limitsSubtaskLevels(
                 state(
                     parent = 3,
                     list = list(TYPE_GOOGLE_TASKS, uuid = "cal-2"),
                     originalList = list(TYPE_GOOGLE_TASKS, uuid = "cal-1"),
                 )
             )
-        )
-        assertNull(
-            multilevelSubtaskLimit(
-                state(
-                    parent = 3,
-                    list = list(TYPE_MICROSOFT),
-                    originalList = list(TYPE_CALDAV),
-                )
-            )
-        )
-    }
-
-    @Test
-    fun stayingOnTheSameListStillSaysWhyThereIsNoAddRow() {
-        assertEquals(
-            MultilevelSubtaskLimit.Microsoft,
-            multilevelSubtaskLimit(
-                state(
-                    parent = 3,
-                    list = list(TYPE_MICROSOFT),
-                    originalList = list(TYPE_MICROSOFT),
-                )
-            ),
         )
     }
 
@@ -120,7 +84,6 @@ class MultilevelSubtaskLimitTest {
     @Test
     fun aSingleLevelListFlattensTheNestingItIsGiven() {
         assertTrue(flattensOnSave(state(list = list(TYPE_GOOGLE_TASKS), nested = true)))
-        assertTrue(flattensOnSave(state(list = list(TYPE_MICROSOFT), nested = true)))
     }
 
     @Test

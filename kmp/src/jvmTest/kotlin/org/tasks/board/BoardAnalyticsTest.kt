@@ -22,16 +22,6 @@ class BoardAnalyticsTest {
     }
 
     @Test
-    fun syncedListsAreReportedByProvider() {
-        assertEquals("caldav", list(CaldavAccount.TYPE_CALDAV, url = "https://example.com/dav/").boardType())
-        assertEquals("google_tasks", list(CaldavAccount.TYPE_GOOGLE_TASKS).boardType())
-        assertEquals("microsoft", list(CaldavAccount.TYPE_MICROSOFT).boardType())
-        assertEquals("etebase", list(CaldavAccount.TYPE_ETEBASE).boardType())
-        assertEquals("opentasks", list(CaldavAccount.TYPE_OPENTASKS).boardType())
-        assertEquals("local", list(CaldavAccount.TYPE_LOCAL).boardType())
-    }
-
-    @Test
     fun filtersAreReportedByKind() {
         assertEquals("tag", TagFilter(TagData(name = "tag")).boardType())
         assertEquals("builtin", MyTasksFilter("My Tasks").boardType())
