@@ -12,7 +12,6 @@ import org.tasks.TaskRequests
 import org.tasks.analytics.Reporting
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.DesktopLinkClient
 import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.PurchaseState
 import org.tasks.billing.StripePurchases
@@ -29,7 +28,6 @@ import org.tasks.di.appModule
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.FilterSearch
 import org.tasks.logging.LogExporter
-import org.tasks.mcp.McpServerController
 import org.tasks.notifications.Notifier
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.TasksPreferences
@@ -112,12 +110,10 @@ class AppGraphTest {
             CaldavDao::class,
             ChipDataProvider::class,
             kotlinx.coroutines.CoroutineScope::class,
-            DesktopLinkClient::class,
             FilterPreferenceCodec::class,
             GitHubSponsorClient::class,
             GoogleTaskListSettingsViewModel::class,
             LogExporter::class,
-            McpServerController::class,
             NewListAccounts::class,
             PendingTaskSaves::class,
             PlatformConfiguration::class,
@@ -137,9 +133,6 @@ class AppGraphTest {
             UpgradeState::class,
         )
 
-        private val notOnAndroidYet = setOf(
-            DesktopLinkClient::class,
-            McpServerController::class,
-        )
+        private val notOnAndroidYet = emptySet<kotlin.reflect.KClass<*>>()
     }
 }

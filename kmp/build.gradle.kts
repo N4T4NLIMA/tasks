@@ -2,7 +2,6 @@
 
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -28,20 +27,6 @@ redacted {
 val appVersionCode: Int by extra
 val appVersionName: String by extra
 
-val libicalDir = layout.buildDirectory.dir("libical")
-
-val buildLibical by tasks.registering(Exec::class) {
-    inputs.file("build-libical.sh").withPathSensitivity(PathSensitivity.NONE)
-    outputs.dir(libicalDir.map { it.dir("libical.xcframework") })
-    outputs.dir(libicalDir.map { it.dir("src/zoneinfo") })
-    outputs.cacheIf { true }
-    commandLine("./build-libical.sh", libicalDir.get().asFile.relativeTo(projectDir).path)
-}
-
-fun libicalSlice(target: KotlinNativeTarget) = libicalDir.map {
-    it.dir("libical.xcframework/" + if (target.name.contains("Simulator")) "ios-arm64-simulator" else "ios-arm64")
-}
-
 kotlin {
     applyDefaultHierarchyTemplate()
     androidTarget {
@@ -53,14 +38,6 @@ kotlin {
     jvm {
         compilerOptions {
             jvmTarget.set(JvmTarget.fromTarget(libs.versions.jdk.get()))
-        }
-    }
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.compilations.getByName("main").cinterops.create("libical") {
-            definitionFile.set(file("src/nativeInterop/cinterop/libical.def"))
-            includeDirs(libicalSlice(target).map { it.dir("Headers") })
-            extraOpts("-libraryPath", libicalSlice(target).get().asFile.path)
-            tasks.named(interopProcessingTaskName).configure { dependsOn(buildLibical) }
         }
     }
     sourceSets {
@@ -122,9 +99,6 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             compileOnly(libs.slf4j.api)
             compileOnly(libs.xpp3)
-        }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
         }
         commonMain.dependencies {
             api(projects.cert4android)
@@ -227,32 +201,14 @@ fun registerBuildConfig(objectName: String) = tasks.register("generate${objectNa
 }
 
 val generateJvmBuildConfig = registerBuildConfig("JvmBuildConfig")
-val generateIosBuildConfig = registerBuildConfig("IosBuildConfig")
 
 kotlin.sourceSets.named("jvmMain") {
     kotlin.srcDir(generateJvmBuildConfig)
 }
 
-kotlin.sourceSets.named("iosMain") {
-    kotlin.srcDir(generateIosBuildConfig)
-}
-
-val libicalZoneinfo by tasks.registering(Sync::class) {
-    dependsOn(buildLibical)
-    from(libicalDir.map { it.dir("src/zoneinfo") }) {
-        include("**/*.ics")
-        into("files/zoneinfo")
-    }
-    into(layout.buildDirectory.dir("generated/zoneinfo"))
-}
-
 compose.resources {
     publicResClass = true
     generateResClass = always
-    customDirectory(
-        sourceSetName = "iosMain",
-        directoryProvider = libicalZoneinfo.map { layout.buildDirectory.dir("generated/zoneinfo").get() },
-    )
 }
 
 android {
