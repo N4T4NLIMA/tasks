@@ -10,6 +10,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
+import org.tasks.billing.Inventory
 import org.tasks.resources.getString
 import org.tasks.databinding.DialogIconPickerBinding
 import org.tasks.dialogs.ColorPickerAdapter.Palette
@@ -60,6 +61,7 @@ class ColorPalettePicker : DialogFragment() {
 
     @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var colorProvider: ColorProvider
+    @Inject lateinit var inventory: Inventory
 
     private lateinit var colors: List<Pickable>
     private lateinit var palette: Palette
