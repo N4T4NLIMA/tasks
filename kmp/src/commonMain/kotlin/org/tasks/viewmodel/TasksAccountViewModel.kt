@@ -32,7 +32,6 @@ import org.tasks.compose.settings.SharedCalendarDisplay
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.PrincipalDao
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.PushTokenManager
 import org.tasks.jobs.BackgroundWork
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskDeleter
@@ -83,7 +82,6 @@ open class TasksAccountViewModel(
     private val caldavDao: CaldavDao,
     private val principalDao: PrincipalDao,
     private val backgroundWork: BackgroundWork,
-    private val pushTokenManager: PushTokenManager,
     private val taskDeleter: TaskDeleter,
     private val tasksPreferences: TasksPreferences,
     private val subscriptionProvider: SubscriptionProvider,
@@ -303,7 +301,6 @@ open class TasksAccountViewModel(
     }
 
     suspend fun logout(account: CaldavAccount) {
-        pushTokenManager.unregisterToken(account)
         taskDeleter.delete(account)
         accountDataRepository.clear()
     }

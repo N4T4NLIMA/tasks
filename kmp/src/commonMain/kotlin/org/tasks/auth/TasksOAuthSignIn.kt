@@ -9,7 +9,6 @@ import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.PushTokenManager
 import org.tasks.security.Encryption
 
 fun interface NativeAuthorizer {
@@ -36,7 +35,6 @@ class TasksOAuthSignIn(
     private val serverEnvironment: TasksServerEnvironment,
     private val clientFactory: CaldavClientFactory,
     private val purchaseClaim: PurchaseClaim?,
-    private val pushTokenManager: PushTokenManager,
     private val analytics: Analytics,
     oauthClient: TasksOAuthClient,
     redirect: OAuthRedirect,
@@ -64,7 +62,6 @@ class TasksOAuthSignIn(
             encryption = encryption,
             provider = clientFactory,
             purchaseClaim = purchaseClaim,
-            pushTokenManager = pushTokenManager,
             analytics = analytics,
             accountData = accountData,
         )

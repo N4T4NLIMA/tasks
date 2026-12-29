@@ -1,7 +1,6 @@
 package org.tasks.analytics
 
 import android.content.Context
-import org.tasks.fcm.FcmTokenProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.R
 import org.tasks.preferences.Preferences
@@ -17,7 +16,7 @@ class Firebase @Inject constructor(
     @param:ApplicationContext val context: Context,
     private val preferences: Preferences,
     override val tasksPreferences: TasksPreferences,
-) : Reporting, FcmTokenProvider {
+) : Reporting {
     override val analyticsEnabled: Boolean
         get() = false
 
@@ -69,6 +68,4 @@ class Firebase @Inject constructor(
     fun registerPrefChangeListener() {}
 
     fun unregisterPrefChangeListener() {}
-
-    override suspend fun getToken(): String? = null
 }

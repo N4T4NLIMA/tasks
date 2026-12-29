@@ -35,7 +35,6 @@ class TasksBasicAuthTest {
                 user = "alice",
                 token = "s3cret",
                 tosVersion = 3,
-                pushToken = "push-1",
                 subscriptionInfo = TasksBasicAuth.SubscriptionInfo("annual", "purchase-1"),
             )
         ).get("https://caldav.example.com/")
@@ -43,7 +42,6 @@ class TasksBasicAuthTest {
         val headers = request!!.headers
         assertEquals("Basic YWxpY2U6czNjcmV0", headers["Authorization"])
         assertEquals("3", headers["tasks-tos-version"])
-        assertEquals("push-1", headers["X-Push-Token"])
         assertEquals("annual", headers["tasks-sku"])
         assertEquals("purchase-1", headers["tasks-token"])
     }
@@ -53,7 +51,6 @@ class TasksBasicAuthTest {
         client(TasksBasicAuth(user = "alice", token = "s3cret", tosVersion = 0)).get("https://caldav.example.com/")
 
         val headers = request!!.headers
-        assertNull(headers["X-Push-Token"])
         assertNull(headers["tasks-sku"])
         assertNull(headers["tasks-token"])
     }

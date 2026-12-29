@@ -52,8 +52,6 @@ import org.tasks.data.db.Database
 import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.Place
 import org.tasks.data.getOrCreateDefaultListFilter
-import org.tasks.fcm.FcmTokenProvider
-import org.tasks.fcm.PushTokenManager
 import org.tasks.googleapis.DefaultListProvider
 import org.tasks.jobs.RefreshScheduler
 import org.tasks.location.Geocoder
@@ -441,7 +439,6 @@ val coreModule: Module = module {
             purchaseClaim = PurchaseClaims(
                 listOfNotNull(get<PurchaseClaim>(), getOrNull<AppStorePurchases>())
             ),
-            pushTokenManager = get(),
             analytics = get<Reporting>(),
             oauthClient = get(SignInOAuthClient),
             redirect = get(),
@@ -473,16 +470,6 @@ val coreModule: Module = module {
     } binds arrayOf(StripeCheckouts::class, PurchaseClaim::class)
     single<PaymentRequiredClaim> {
         PaymentRequiredClaims { listOfNotNull(get<StripePurchases>(), getOrNull<AppStorePurchases>()) }
-    }
-    single {
-        PushTokenManager(
-            tokenProvider = getOrNull() ?: object : FcmTokenProvider {
-                override suspend fun getToken(): String? = null
-            },
-            caldavDao = get(),
-            tasksClientProvider = get(),
-            scope = get(),
-        )
     }
     factory<TagMetadataEditor> { get<TagMetadataSync>() }
     factory<SignInHandler> {

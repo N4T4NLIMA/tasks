@@ -7,7 +7,6 @@ enum class SyncSource(
 ) {
     NONE(false),
     USER_INITIATED(true),
-    PUSH_NOTIFICATION(showIndicator = false, expedited = true),
     CONTENT_OBSERVER(true),
     BACKGROUND(false),
     TASK_CHANGE(showIndicator = true, immediate = false),

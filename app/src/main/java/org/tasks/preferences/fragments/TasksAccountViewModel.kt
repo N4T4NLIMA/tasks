@@ -8,7 +8,6 @@ import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.PrincipalDao
-import org.tasks.fcm.PushTokenManager
 import org.tasks.jobs.BackgroundWork
 import org.tasks.preferences.TasksPreferences
 import org.tasks.service.TaskDeleter
@@ -22,7 +21,6 @@ class TasksAccountViewModel @Inject constructor(
     caldavDao: CaldavDao,
     principalDao: PrincipalDao,
     backgroundWork: BackgroundWork,
-    pushTokenManager: PushTokenManager,
     taskDeleter: TaskDeleter,
     tasksPreferences: TasksPreferences,
     subscriptionProvider: SubscriptionProvider,
@@ -34,7 +32,6 @@ class TasksAccountViewModel @Inject constructor(
     caldavDao = caldavDao,
     principalDao = principalDao,
     backgroundWork = backgroundWork,
-    pushTokenManager = pushTokenManager,
     taskDeleter = taskDeleter,
     tasksPreferences = tasksPreferences,
     subscriptionProvider = subscriptionProvider,

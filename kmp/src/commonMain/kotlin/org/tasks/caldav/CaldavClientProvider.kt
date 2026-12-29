@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.FcmTokenProvider
 import org.tasks.http.KtorClientFactory
 import org.tasks.http.installBasicDigestAuth
 import org.tasks.preferences.TasksPreferences
@@ -15,7 +14,6 @@ class CaldavClientProvider(
     private val tasksPreferences: TasksPreferences,
     private val environment: TasksServerEnvironment,
     private val httpClientFactory: KtorClientFactory,
-    private val tokenProvider: FcmTokenProvider? = null,
     private val subscriptionProvider: () -> TasksBasicAuth.SubscriptionInfo? = { null },
 ) : CaldavClientFactory {
 
@@ -64,13 +62,11 @@ class CaldavClientProvider(
         val httpUrl = url?.toCaldavUrl()
         val tosVersion = tasksPreferences.get(TasksPreferences.acceptedTosVersion, 0)
         val password = encryption.decrypt(account.password) ?: ""
-        val pushToken = if (account.isTasksOrg) tokenProvider?.getToken() else null
         val auth = getAuth(
             account.username,
             password,
             account.url,
             tosVersion,
-            pushToken,
         )
         val client = createHttpClient(auth)
         return if (account.isTasksOrg) {
@@ -85,7 +81,6 @@ class CaldavClientProvider(
         password: String?,
         url: String?,
         tosVersion: Int,
-        pushToken: String? = null,
     ): CaldavAuth? = when {
         username.isNullOrBlank() || password.isNullOrBlank() -> null
         url?.startsWith(environment.caldavUrl) == true -> CaldavAuth.Tasks(
@@ -93,7 +88,6 @@ class CaldavClientProvider(
                 user = username,
                 token = password,
                 tosVersion = tosVersion,
-                pushToken = pushToken,
                 subscriptionInfo = subscriptionProvider(),
             )
         )

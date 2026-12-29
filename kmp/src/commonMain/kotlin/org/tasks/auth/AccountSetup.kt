@@ -19,7 +19,6 @@ import org.tasks.data.UUIDHelper
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.tasksOrgAccount
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.fcm.PushTokenManager
 import org.tasks.http.HttpException
 import org.tasks.http.httpStatusMessage
 import org.tasks.http.isConnectionFailure
@@ -83,7 +82,6 @@ suspend fun setupTasksAccount(
     encryption: Encryption,
     provider: CaldavClientFactory,
     purchaseClaim: PurchaseClaim?,
-    pushTokenManager: PushTokenManager,
     analytics: Analytics,
     accountData: TasksAccountDataRepository? = null,
 ): CaldavAccount {
@@ -140,9 +138,6 @@ suspend fun setupTasksAccount(
         signInAgain(existing, password, caldavDao) {
             existing.url?.takeIf { it.isNotBlank() && stillThere(it) } ?: homeSet()
         }
-    }
-    if (account.error.isNullOrBlank()) {
-        pushTokenManager.registerTokenForAccount(account)
     }
     if (added) {
         analytics.logEvent(
