@@ -17,6 +17,7 @@ fun WelcomeScreen(
     filePickerIntent: Intent,
     onBack: () -> Unit,
     onSignIn: () -> Unit,
+    onSignInWithGoogle: () -> Unit,
     onContinueWithoutSync: () -> Unit,
     onImportBackup: () -> Unit,
     openLegalUrl: (String) -> Unit,
@@ -47,6 +48,7 @@ fun WelcomeScreen(
     WelcomeScreenLayout(
         showLegalDisclosure = !IS_GENERIC,
         onSignIn = onSignIn,
+        onSignInWithGoogle = onSignInWithGoogle,
         onContinueWithoutSync = onContinueWithoutSync,
         onImportBackup = {
             onImportBackup()

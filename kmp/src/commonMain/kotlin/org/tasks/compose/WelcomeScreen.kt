@@ -49,7 +49,9 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.continue_without_sync
 import tasks.kmp.generated.resources.gplv3_license
+import tasks.kmp.generated.resources.ic_google
 import tasks.kmp.generated.resources.ic_round_icon
+import tasks.kmp.generated.resources.sign_in_with_google
 import tasks.kmp.generated.resources.legal_disclosure
 import tasks.kmp.generated.resources.legal_disclosure_prefix_continuing
 import tasks.kmp.generated.resources.privacy_policy_proper
@@ -64,6 +66,7 @@ fun WelcomeScreenLayout(
     showLegalDisclosure: Boolean,
     showImportBackup: Boolean = true,
     onSignIn: () -> Unit,
+    onSignInWithGoogle: (() -> Unit)? = null,
     onContinueWithoutSync: () -> Unit,
     onImportBackup: () -> Unit = {},
     openLegalUrl: (String) -> Unit,
@@ -129,6 +132,7 @@ fun WelcomeScreenLayout(
                             showLegalDisclosure = showLegalDisclosure,
                             showImportBackup = showImportBackup,
                             onSignIn = onSignIn,
+                            onSignInWithGoogle = onSignInWithGoogle,
                             onContinueWithoutSync = onContinueWithoutSync,
                             onImportBackup = onImportBackup,
                             openLegalUrl = openLegalUrl,
@@ -157,6 +161,7 @@ fun WelcomeScreenLayout(
                             showLegalDisclosure = showLegalDisclosure,
                             showImportBackup = showImportBackup,
                             onSignIn = onSignIn,
+                            onSignInWithGoogle = onSignInWithGoogle,
                             onContinueWithoutSync = onContinueWithoutSync,
                             onImportBackup = onImportBackup,
                             openLegalUrl = openLegalUrl,
@@ -238,6 +243,7 @@ private fun WelcomeContent(
     showLegalDisclosure: Boolean,
     showImportBackup: Boolean,
     onSignIn: () -> Unit,
+    onSignInWithGoogle: (() -> Unit)?,
     onContinueWithoutSync: () -> Unit,
     onImportBackup: () -> Unit,
     openLegalUrl: (String) -> Unit,
@@ -270,6 +276,27 @@ private fun WelcomeContent(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
+        }
+
+        onSignInWithGoogle?.let { signInWithGoogle ->
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedButton(
+                onClick = signInWithGoogle,
+                modifier = buttonModifier
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_google),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(Res.string.sign_in_with_google),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))

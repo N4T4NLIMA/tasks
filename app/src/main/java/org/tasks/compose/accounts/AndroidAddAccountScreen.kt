@@ -44,7 +44,7 @@ fun AddAccountPreview() {
             configuration = PlatformConfiguration(
                 supportsTasksOrg = false,
                 supportsCaldav = true,
-                supportsGoogleTasks = false,
+                supportsGoogleTasks = true,
                 supportsMicrosoft = false,
                 billingProvider = org.tasks.billing.BillingProvider.GOOGLE_PLAY,
             ),

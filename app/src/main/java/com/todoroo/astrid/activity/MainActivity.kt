@@ -377,7 +377,19 @@ class MainActivity : AppCompatActivity() {
                             LaunchedEffect(Unit) {
                                 firebase.logEvent(R.string.event_screen_welcome)
                             }
+                            val googleSignIn = rememberLauncherForActivityResult(
+                                ActivityResultContracts.StartActivityForResult()
+                            ) { result ->
+                                result.data
+                                    ?.getStringExtra(GtasksLoginActivity.EXTRA_ERROR)
+                                    ?.let { toast(it) }
+                            }
                             WelcomeScreen(
+                                onSignInWithGoogle = {
+                                    googleSignIn.launch(
+                                        Intent(this@MainActivity, GtasksLoginActivity::class.java)
+                                    )
+                                },
                                 importViewModel = importViewModel,
                                 filePickerIntent = FileHelper.newFilePickerIntent(
                                     this@MainActivity,
