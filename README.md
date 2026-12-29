@@ -47,13 +47,12 @@ O símbolo `@` fica reservado para marcar pessoas no futuro.
 | `kmp` | regras e telas compartilhadas |
 | `data` | banco de dados local |
 | `cert4android` | certificados do CalDAV |
-| `composeApp`, `iosApp` | base para a versão iOS |
 
 ## Planos
 
 1. Android (foco atual)
 2. Web
-3. iOS
+3. iOS (a recriar a partir da versão Android)
 
 ## Licença
 
