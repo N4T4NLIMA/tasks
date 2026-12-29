@@ -19,9 +19,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.tasks.R
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.auth.SignInActivity
-import org.tasks.billing.PurchaseActivity
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.compose.settings.LocalAccountScreen
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.extensions.Context.toast
@@ -71,7 +68,7 @@ class LocalAccount : Fragment() {
                 onDelete = { viewModel.delete(navigateBack) },
                 onCanMigrate = {
                     viewModel.canMigrate(
-                        onPurchaseRequired = { startPurchase() },
+                        onPurchaseRequired = { startSignIn() },
                         onSignInRequired = { startSignIn() },
                     )
                 },
@@ -85,14 +82,6 @@ class LocalAccount : Fragment() {
                 onDiscardDialogChange = { showDiscardDialog = it },
             )
         }
-    }
-
-    private fun startPurchase() {
-        startActivity(
-            Intent(context, PurchaseActivity::class.java)
-                .putExtra(EXTRA_NAME_YOUR_PRICE, false)
-                .putExtra(EXTRA_SOURCE, "local_account_migrate"),
-        )
     }
 
     private fun startSignIn() {

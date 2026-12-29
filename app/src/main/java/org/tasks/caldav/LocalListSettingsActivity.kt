@@ -20,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.ShortcutManager
 import org.tasks.analytics.Firebase
-import org.tasks.billing.PurchaseActivity
 import org.tasks.compose.ColorWheelDialog
 import org.tasks.compose.components.AnimatedBanner
 import org.tasks.compose.settings.ListSettingsScreen
@@ -84,12 +83,7 @@ class LocalListSettingsActivity : AppCompatActivity() {
                         viewModel.closeColorPicker()
                         showColorWheel = true
                     },
-                    onSubscribe = { source ->
-                        startActivity(
-                            Intent(this, PurchaseActivity::class.java)
-                                .putExtra(PurchaseActivity.EXTRA_SOURCE, source)
-                        )
-                    },
+                    onSubscribe = {},
                     onAddShortcut = remember { addShortcutCallback(viewModel.state::value, primaryColor, defaultFilterProvider, firebase, shortcutManager) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = { _, calendar -> onSaved(calendar) }) } },
                     onAddWidget = remember { addWidgetCallback(viewModel.state::value, defaultFilterProvider, firebase) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = { _, calendar -> onSaved(calendar) }) } },
                     headerContent = {

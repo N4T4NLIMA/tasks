@@ -12,7 +12,6 @@ import org.tasks.data.entity.CaldavAccount
 @Composable
 fun AndroidMainSettingsScreen(
     accounts: List<CaldavAccount>,
-    proCardState: ProCardState?,
     environmentLabel: String? = null,
     showBackupWarning: Boolean,
     showWidgets: Boolean,
@@ -20,11 +19,11 @@ fun AndroidMainSettingsScreen(
     onAccountClick: (CaldavAccount) -> Unit,
     onAddAccountClick: () -> Unit,
     onSettingsClick: (SettingsDestination) -> Unit,
-    onProCardClick: () -> Unit,
 ) {
     MainSettingsScreen(
         accounts = accounts,
-        proCardState = proCardState,
+        proCardState = null,
+        onProCardClick = {},
         environmentLabel = environmentLabel,
         showBackupWarning = showBackupWarning,
         showWidgets = showWidgets,
@@ -32,7 +31,6 @@ fun AndroidMainSettingsScreen(
         onAccountClick = onAccountClick,
         onAddAccountClick = onAddAccountClick,
         onSettingsClick = onSettingsClick,
-        onProCardClick = onProCardClick,
         bottomContent = {
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         },

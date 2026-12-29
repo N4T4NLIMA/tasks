@@ -18,9 +18,6 @@ import org.tasks.PlatformConfiguration
 import org.tasks.R
 import org.tasks.auth.SignInActivity
 import org.tasks.billing.Inventory
-import org.tasks.billing.PurchaseActivity
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_NAME_YOUR_PRICE
-import org.tasks.billing.PurchaseActivity.Companion.EXTRA_SOURCE
 import org.tasks.compose.settings.WorksWithScreen
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.BasePreferences
@@ -46,13 +43,7 @@ class WorksWith : Fragment() {
                 hasCloudSubscription = inventory.hasTasksSubscription,
                 onLinkClick = { context?.openUri(it) },
                 onMcpSettingsClick = {},
-                onPricingClick = {
-                    startActivity(
-                        Intent(context, PurchaseActivity::class.java)
-                            .putExtra(EXTRA_NAME_YOUR_PRICE, false)
-                            .putExtra(EXTRA_SOURCE, "works_with")
-                    )
-                },
+                onPricingClick = {},
                 onSignInClick = {
                     startActivity(
                         Intent(context, SignInActivity::class.java)
