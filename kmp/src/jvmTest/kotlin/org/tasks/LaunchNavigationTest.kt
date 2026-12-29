@@ -26,7 +26,6 @@ class LaunchNavigationTest {
             SettingsDestination,
             LinkDesktopDestination,
             CaldavSignInDestination,
-            EtebaseSignInDestination,
         )
 
         assertTrue(backStack.popForLaunch(closeSearch = false))

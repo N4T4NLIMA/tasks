@@ -30,8 +30,6 @@ import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.CaldavAccountSettingsViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
-import org.tasks.viewmodel.EtebaseAccountSettingsViewModel
-import org.tasks.viewmodel.EtebaseCalendarSettingsViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
 import org.tasks.viewmodel.GoogleTasksAccountViewModel
 import org.tasks.viewmodel.HelpAndFeedbackViewModel
@@ -141,19 +139,6 @@ val appModule: Module = module {
             calendar = params.get(),
         )
     }
-    viewModel { params ->
-        EtebaseCalendarSettingsViewModel(
-            caldavDao = get(),
-            clientProvider = get(),
-            taskDeleter = get(),
-            reporting = get(),
-            purchaseState = get(),
-            hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
-            isDark = params.get(),
-            account = params.get(),
-            calendar = params.get(),
-        )
-    }
     viewModel { StripeCheckoutViewModel(purchases = get(), reporting = get(), background = get()) }
     viewModel {
         ProCardViewModel(
@@ -201,15 +186,6 @@ val appModule: Module = module {
             reporting = get(),
             tagMetadataSync = get(),
             tagMetadataActivation = get(),
-        )
-    }
-    viewModel {
-        EtebaseAccountSettingsViewModel(
-            caldavDao = get(),
-            clientProvider = get(),
-            encryption = get(),
-            taskDeleter = get(),
-            reporting = get(),
         )
     }
     viewModelOf(::AppViewModel)

@@ -17,7 +17,6 @@ constraintlayout = "2.2.2"
 dagger-hilt = "2.60.1"
 dashclock-api = "2.0.0"
 desugar_jdk_libs = "2.1.5"
-etebase = "2.4.0"
 firebase = "35.0.2"
 firebase-crashlytics-gradle = "3.0.8"
 google-oauth2 = "1.39.0"
@@ -146,8 +145,6 @@ dmfs-opentasks-provider = { module = "com.github.tasks.opentasks:opentasks-provi
 dmfs-recur = { module = "org.dmfs:lib-recur", version = "0.11.4" }
 #noinspection NewerVersionAvailable
 dmfs-rfc5545-datetime = { module = "org.dmfs:rfc5545-datetime", version = "0.2.4" }
-etebase-android = { module = "com.etebase:client", version.ref = "etebase" }
-etebase-jvm = { module = "com.etebase:client-jvm", version.ref = "etebase" }
 firebase = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
 firebase-config = { module = "com.google.firebase:firebase-config" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }

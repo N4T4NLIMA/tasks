@@ -213,8 +213,6 @@ import org.tasks.compose.accounts.SignInProgressDialog
 import org.tasks.compose.settings.CaldavAccountSettingsPane
 import org.tasks.compose.settings.DesktopLinkCallbacks
 import org.tasks.compose.settings.RestorePurchasesScreen
-import org.tasks.compose.settings.EtebaseAccountSettingsDetail
-import org.tasks.compose.settings.EtebaseAccountSettingsPane
 import org.tasks.compose.settings.GoogleTasksAccountSettingsDetail
 import org.tasks.compose.settings.GoogleTasksAccountSettingsPane
 import org.tasks.compose.settings.MicrosoftAccountSettingsDetail
@@ -283,7 +281,6 @@ import org.tasks.viewmodel.AddAccountViewModel
 import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
-import org.tasks.viewmodel.EtebaseCalendarSettingsViewModel
 import org.tasks.viewmodel.LocalListSettingsViewModel
 import org.tasks.viewmodel.TagSettingsViewModel
 import org.tasks.viewmodel.FilterPickerViewModel
@@ -434,7 +431,6 @@ fun App(
                             subclass(WelcomeDestination::class, WelcomeDestination.serializer())
                             subclass(AddAccountDestination::class, AddAccountDestination.serializer())
                             subclass(CaldavSignInDestination::class, CaldavSignInDestination.serializer())
-                            subclass(EtebaseSignInDestination::class, EtebaseSignInDestination.serializer())
                             subclass(TaskListDestination::class, TaskListDestination.serializer())
                             subclass(TaskEditDestination::class, TaskEditDestination.serializer())
                             subclass(SettingsDestination::class, SettingsDestination.serializer())
@@ -1142,7 +1138,6 @@ fun App(
                                         )
                                     }
                                     Platform.CALDAV -> backStack.push(CaldavSignInDestination)
-                                    Platform.ETEBASE -> backStack.push(EtebaseSignInDestination)
                                     else -> signInSession.signIn(
                                         platform = platform,
                                         source = AnalyticsEvents.SOURCE_ADD_ACCOUNT,
@@ -1172,16 +1167,6 @@ fun App(
                             onNavigateBack = { backStack.removeLastOrNull() },
                             onAccountCreated = {
                                 if (backStack.lastOrNull() is CaldavSignInDestination) {
-                                    backStack.removeLastOrNull()
-                                }
-                            },
-                        )
-                    }
-                    entry<EtebaseSignInDestination> {
-                        org.tasks.compose.settings.EtebaseSignInScreen(
-                            onNavigateBack = { backStack.removeLastOrNull() },
-                            onAccountCreated = {
-                                if (backStack.lastOrNull() is EtebaseSignInDestination) {
                                     backStack.removeLastOrNull()
                                 }
                             },
@@ -2351,8 +2336,7 @@ private val EmptyDrawerState = DrawerViewModel.State()
  */
 private fun List<NavKey>.isAddingAccount(): Boolean = any {
     it is AddAccountDestination ||
-        it is CaldavSignInDestination ||
-        it is EtebaseSignInDestination
+        it is CaldavSignInDestination
 }
 
 private val TaskListPaneMinWidth = 280.dp
@@ -2694,15 +2678,6 @@ private fun ListSettingsDialog(
             onSubscribe = onSubscribe,
             viewModelKey = viewModelKey,
         )
-        account.isEtebaseAccount -> EtebaseListSettingsDialog(
-            account = account,
-            calendar = calendar,
-            isDark = isDark,
-            onDismiss = onDismiss,
-            onDeleted = onDeleted,
-            onSubscribe = onSubscribe,
-            viewModelKey = viewModelKey,
-        )
         account.isLocalList -> LocalListSettingsDialog(
             account = account,
             calendar = calendar,
@@ -2920,52 +2895,6 @@ private fun CaldavListSettingsDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EtebaseListSettingsDialog(
-    account: CaldavAccount,
-    calendar: CaldavCalendar,
-    isDark: Boolean,
-    onDismiss: (CaldavCalendar?) -> Unit,
-    onDeleted: () -> Unit = {},
-    onSubscribe: (String) -> Unit,
-    viewModelKey: String,
-) {
-    val viewModel = koinViewModel<EtebaseCalendarSettingsViewModel>(
-        key = viewModelKey,
-        parameters = { parametersOf(isDark, account, calendar) },
-    )
-    val state by viewModel.state.collectAsState()
-
-    val dismiss = { onDismiss(null) }
-
-    TasksBasicAlertDialog(
-        onDismissRequest = {
-            if (state.hasChanges) {
-                viewModel.showDiscardDialog()
-            } else {
-                dismiss()
-            }
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        ListSettingsScreen(
-            viewModel = viewModel,
-            onSave = { viewModel.save { calendar -> onDismiss(calendar) } },
-            onDelete = { viewModel.delete { onDeleted() } },
-            onNavigateBack = dismiss,
-            onSelectColor = {
-                viewModel.selectColor(it?.originalColor ?: 0)
-            },
-            onColorWheelSelected = {
-                viewModel.closeColorPicker()
-                onSubscribe(AnalyticsEvents.SOURCE_COLORS)
-            },
-            onSubscribe = onSubscribe,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun TagSettingsDialog(
     tagData: TagData,
     isDark: Boolean,
@@ -3104,14 +3033,6 @@ private fun SettingsScreen(
                                             navigator.navigateTo(
                                                 ListDetailPaneScaffoldRole.Detail,
                                                 CaldavAccountSettingsPane(account.id),
-                                            )
-                                        }
-                                    }
-                                    account.isEtebaseAccount -> {
-                                        scope.launch {
-                                            navigator.navigateTo(
-                                                ListDetailPaneScaffoldRole.Detail,
-                                                EtebaseAccountSettingsPane(account.id),
                                             )
                                         }
                                     }
@@ -3297,14 +3218,6 @@ private fun SettingsScreen(
                     }
                     is CaldavAccountSettingsPane -> {
                         CaldavAccountSettingsDetail(
-                            pane = selectedContent,
-                            onNavigateBack = {
-                                scope.launch { navigator.navigateBack() }
-                            },
-                        )
-                    }
-                    is EtebaseAccountSettingsPane -> {
-                        EtebaseAccountSettingsDetail(
                             pane = selectedContent,
                             onNavigateBack = {
                                 scope.launch { navigator.navigateBack() }

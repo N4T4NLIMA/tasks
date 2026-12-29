@@ -84,9 +84,6 @@ data class TasksAccountSettingsPane(val uuid: String) : SettingsPane
 data class CaldavAccountSettingsPane(val accountId: Long) : SettingsPane
 
 @CommonParcelize
-data class EtebaseAccountSettingsPane(val accountId: Long) : SettingsPane
-
-@CommonParcelize
 data class GoogleTasksAccountSettingsPane(val accountId: Long) : SettingsPane
 
 @CommonParcelize

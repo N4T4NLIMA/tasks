@@ -78,7 +78,6 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.db.Database
-import org.tasks.etebase.EtebaseClientProvider
 import org.tasks.fcm.FcmTokenProvider
 import org.tasks.fcm.PushTokenManager
 import org.tasks.feed.BlogFeedChecker
@@ -335,19 +334,6 @@ class ApplicationModule {
     )
 
     @Provides
-    fun providesEtebaseClientProvider(
-        @ApplicationContext context: Context,
-        encryption: KeyStoreEncryption,
-        caldavDao: CaldavDao,
-        httpClientFactory: HttpClientFactory,
-    ): EtebaseClientProvider = EtebaseClientProvider(
-        filesDir = context.filesDir.absolutePath,
-        encryption = encryption,
-        caldavDao = caldavDao,
-        httpClientFactory = httpClientFactory,
-    )
-
-    @Provides
     fun providesOpenTaskDao(
         @ApplicationContext context: Context,
         caldavDao: CaldavDao,
@@ -601,14 +587,12 @@ class ApplicationModule {
         caldavDao: CaldavDao,
         taskDeleter: TaskDeleter,
         caldavClientProvider: CaldavClientProvider,
-        etebaseClientProvider: EtebaseClientProvider,
         microsoftClientProvider: MicrosoftClientProvider,
         invokerFactory: org.tasks.googleapis.InvokerFactory,
     ) = org.tasks.api.ApiListManager(
         caldavDao = caldavDao,
         taskDeleter = taskDeleter,
         caldavClientProvider = caldavClientProvider,
-        etebaseClientProvider = etebaseClientProvider,
         microsoftClientProvider = microsoftClientProvider,
         gtasksInvoker = { invokerFactory.getGtasksInvoker(it.username!!) },
     )

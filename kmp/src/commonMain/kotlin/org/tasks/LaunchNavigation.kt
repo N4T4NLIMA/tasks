@@ -32,7 +32,6 @@ private val NavKey.isDisplacedByLaunch: Boolean
         SettingsDestination,
         LinkDesktopDestination,
         CaldavSignInDestination,
-        EtebaseSignInDestination,
         BoardDestination -> true
         else -> false
     }
