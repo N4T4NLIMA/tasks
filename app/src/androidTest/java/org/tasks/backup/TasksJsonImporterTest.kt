@@ -1,5 +1,6 @@
 package org.tasks.backup
 
+import dagger.hilt.android.testing.HiltAndroidTest
 import com.natpryce.makeiteasy.MakeItEasy.with
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
