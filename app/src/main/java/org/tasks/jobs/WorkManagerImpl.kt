@@ -46,7 +46,6 @@ import org.tasks.jobs.WorkManager.Companion.TAG_REFRESH
 import org.tasks.jobs.WorkManager.Companion.TAG_REMOTE_CONFIG
 import org.tasks.jobs.WorkManager.Companion.TAG_BLOG_FEED
 import org.tasks.jobs.WorkManager.Companion.TAG_SYNC
-import org.tasks.jobs.WorkManager.Companion.TAG_UPDATE_PURCHASES
 import org.tasks.notifications.Throttle
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.TasksPreferences
@@ -201,8 +200,6 @@ class WorkManagerImpl(
         enqueue(builder)
     }
 
-    override fun updatePurchases() =
-        enqueueUnique(TAG_UPDATE_PURCHASES, UpdatePurchaseWork::class.java)
 
     override suspend fun scheduleBlogFeedCheck() {
         val mode = BlogFeedMode.fromValue(

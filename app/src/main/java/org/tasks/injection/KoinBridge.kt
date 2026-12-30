@@ -23,11 +23,7 @@ import org.tasks.api.ApiWriter
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOrgAccountSignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.PurchaseState
-import org.tasks.billing.StripeCheckouts
-import org.tasks.billing.StripePurchases
-import org.tasks.billing.SubscriptionProvider
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.broadcast.RefreshEvents
@@ -43,7 +39,6 @@ import org.tasks.compose.AndroidAppPlatform
 import org.tasks.compose.AppPlatform
 import org.tasks.logging.AndroidLogExporter
 import org.tasks.logging.LogExporter
-import org.tasks.billing.StoreBillingProvider
 import org.tasks.compose.chips.ChipDataProvider
 import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
@@ -98,12 +93,9 @@ interface HiltBridge {
     fun reporting(): Reporting
     fun purchaseState(): PurchaseState
     fun syncAdapters(): SyncAdapters
-    fun stripePurchases(): StripePurchases
-    fun subscriptionProvider(): SubscriptionProvider
     fun pendingTaskSaves(): PendingTaskSaves
     fun repeatRuleToString(): RepeatRuleToString
     fun newListAccounts(): NewListAccounts
-    fun gitHubSponsorClient(): GitHubSponsorClient
     fun refreshBroadcaster(): RefreshBroadcaster
     @ApplicationScope fun applicationScope(): CoroutineScope
     fun vtodoCache(): VtodoCache
@@ -147,12 +139,10 @@ interface HiltBridge {
     fun alarmDao(): AlarmDao
     fun caldavClientFactory(): CaldavClientFactory
     fun keyStoreEncryption(): KeyStoreEncryption
-    fun stripeCheckouts(): StripeCheckouts
     fun composeRefreshBroadcaster(): ComposeRefreshBroadcaster
     fun appPlatform(): AndroidAppPlatform
     fun invokerFactory(): InvokerFactory
     fun logExporter(): AndroidLogExporter
-    fun storeBillingProvider(): StoreBillingProvider?
 }
 
 fun hiltForwardsModule(bridge: HiltBridge): Module = module {
@@ -166,12 +156,9 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.reporting() }
     factory { bridge.purchaseState() }
     factory { bridge.syncAdapters() }
-    factory { bridge.stripePurchases() }
-    factory { bridge.subscriptionProvider() }
     factory { bridge.pendingTaskSaves() }
     factory { bridge.repeatRuleToString() }
     factory { bridge.newListAccounts() }
-    factory { bridge.gitHubSponsorClient() }
     factory { bridge.refreshBroadcaster() }
     factory { bridge.applicationScope() }
     factory { bridge.vtodoCache() }
@@ -216,7 +203,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.alarmDao() }
     factory { bridge.caldavClientFactory() }
     factory { bridge.keyStoreEncryption() }
-    factory { bridge.stripeCheckouts() }
     factory { bridge.composeRefreshBroadcaster() }
     factory { bridge.appPlatform() }
     factory { bridge.invokerFactory() }
@@ -227,11 +213,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory<LogExporter> { bridge.logExporter() }
 }
 
-fun storeBillingModule(provider: StoreBillingProvider?) = module {
-    if (provider != null) {
-        single<StoreBillingProvider> { provider }
-    }
-}
 
 fun Application.startKoinOverHilt() {
     val bridge = EntryPointAccessors.fromApplication(this, HiltBridge::class.java)
@@ -239,7 +220,6 @@ fun Application.startKoinOverHilt() {
         androidContext(this@startKoinOverHilt)
         modules(
             hiltForwardsModule(bridge),
-            storeBillingModule(bridge.storeBillingProvider()),
             appModule,
             androidAppModule,
         )

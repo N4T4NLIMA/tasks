@@ -32,7 +32,6 @@ interface AppPlatform {
     @Composable
     fun importBackupLauncher(): (() -> Unit)? = null
 
-    fun manageSubscriptionUrl(): String? = null
 
     @Composable
     fun showBackupWarning(): Boolean = false

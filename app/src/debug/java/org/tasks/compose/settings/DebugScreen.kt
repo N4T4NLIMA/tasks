@@ -25,7 +25,6 @@ fun DebugScreen(
     crashOnViolationEnabled: Boolean,
     unlockProEnabled: Boolean,
     showDebugFilters: Boolean,
-    iapTitle: String,
     onStrictModeVm: (Boolean) -> Unit,
     onStrictModeThread: (Boolean) -> Unit,
     onCrashOnViolation: (Boolean) -> Unit,
@@ -33,7 +32,6 @@ fun DebugScreen(
     onShowDebugFilters: (Boolean) -> Unit,
     onCrashApp: () -> Unit,
     onRestartApp: () -> Unit,
-    onIap: () -> Unit,
     onClearHints: () -> Unit,
     onCreateTasks: () -> Unit,
 ) {
@@ -104,12 +102,6 @@ fun DebugScreen(
                 PreferenceRow(
                     title = stringResource(R.string.debug_force_restart),
                     onClick = onRestartApp,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                PreferenceRow(
-                    title = iapTitle,
-                    onClick = onIap,
                 )
             }
             SettingsItemCard(position = CardPosition.Middle) {

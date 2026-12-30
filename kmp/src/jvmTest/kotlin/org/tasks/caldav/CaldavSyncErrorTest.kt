@@ -11,7 +11,6 @@ import at.bitfire.dav4jvm.ktor.exception.HttpException
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.anyVararg
-import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -22,11 +21,8 @@ import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
 import org.tasks.analytics.AnalyticsEvents.SYNC_NOT_FOUND
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PaymentRequiredClaim
-import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
-import java.io.IOException
 
 class CaldavSyncErrorTest : DatabaseTest() {
     private val server = failFastServer()
@@ -34,23 +30,10 @@ class CaldavSyncErrorTest : DatabaseTest() {
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val encryption = testEncryption()
     private val reporting = mock<Reporting>()
-    private var claimOutcome: PaymentRequiredOutcome = PaymentRequiredOutcome.NotClaimed
-    private var claims = 0
-    private var guest = false
-    private val accountData = mock<TasksAccountDataRepository> {
-        onBlocking { fetchAndCache(any<TasksAccountClient>()) } doAnswer {
-            TasksAccountResponse(guest = guest)
-        }
-        onBlocking { getAccountResponse() } doAnswer {
-            TasksAccountResponse(guest = guest)
-        }
-    }
-    private val synchronizer = synchronizer {
-        claims++
-        claimOutcome
-    }
+    private val accountData = mock<TasksAccountDataRepository>()
+    private val synchronizer by lazy { synchronizer() }
 
-    private fun synchronizer(claim: PaymentRequiredClaim) = CaldavSynchronizer(
+    private fun synchronizer() = CaldavSynchronizer(
         caldavDao = caldavDao,
         dirtyDao = db.dirtyDao(),
         refreshBroadcaster = mock(),
@@ -62,7 +45,6 @@ class CaldavSyncErrorTest : DatabaseTest() {
         vtodoCache = mock(),
         accountDataRepository = accountData,
         tagMetadataSync = mock { on { isPrimary(any()) } doReturn false },
-        paymentRequiredClaim = claim,
     )
     private lateinit var account: CaldavAccount
 
@@ -159,125 +141,4 @@ class CaldavSyncErrorTest : DatabaseTest() {
 
         assertTrue(caldavDao.getAccountByUuid("account")!!.isTosRequired())
     }
-
-    @Test
-    fun `a 402 on Tasks_org claims the held subscription and syncs again`() = runBlocking {
-        val tasks = tasksAccount()
-        claimOutcome = PaymentRequiredOutcome.Claimed
-        server.enqueue(MockResponse().setResponseCode(402))
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, claims)
-        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
-    }
-
-    @Test
-    fun `a 402 after claiming is not claimed again in the same sync`() = runBlocking {
-        val tasks = tasksAccount()
-        claimOutcome = PaymentRequiredOutcome.Claimed
-        server.enqueue(MockResponse().setResponseCode(402))
-        server.enqueue(MockResponse().setResponseCode(402))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, claims)
-        assertTrue(caldavDao.getAccountByUuid("tasks")!!.isPaymentRequired())
-    }
-
-    @Test
-    fun `a 402 with nothing to claim is still payment required`() = runBlocking {
-        val tasks = tasksAccount()
-        server.enqueue(MockResponse().setResponseCode(402))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, claims)
-        assertTrue(caldavDao.getAccountByUuid("tasks")!!.isPaymentRequired())
-    }
-
-    @Test
-    fun `a 402 whose subscription funds another account names it`() = runBlocking {
-        val tasks = tasksAccount()
-        claimOutcome = PaymentRequiredOutcome.InUse("b**@e**.com")
-        server.enqueue(MockResponse().setResponseCode(402))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(
-            "${CaldavAccount.ERROR_PURCHASE_TOKEN_IN_USE}b**@e**.com",
-            caldavDao.getAccountByUuid("tasks")!!.error,
-        )
-    }
-
-    @Test
-    fun `a guest claims the held subscription before syncing`() = runBlocking {
-        val tasks = tasksAccount()
-        guest = true
-        claimOutcome = PaymentRequiredOutcome.Claimed
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, claims)
-        assertEquals(1, server.requestCount)
-        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
-        verifyBlocking(accountData) { fetchAndCache(any<TasksAccountClient>()) }
-        verifyBlocking(accountData) { getAccountResponse() }
-    }
-
-    @Test
-    fun `a guest whose subscription funds another account keeps syncing`() = runBlocking {
-        val tasks = tasksAccount()
-        guest = true
-        claimOutcome = PaymentRequiredOutcome.InUse("b**@e**.com")
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, claims)
-        assertEquals(1, server.requestCount)
-        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
-    }
-
-    @Test
-    fun `a guest whose claim fails keeps syncing`() = runBlocking {
-        val tasks = tasksAccount()
-        guest = true
-        val synchronizer = synchronizer { throw IOException("offline") }
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(1, server.requestCount)
-        assertEquals("HTTP 499", caldavDao.getAccountByUuid("tasks")!!.error)
-    }
-
-    @Test
-    fun `a paid Tasks_org account does not claim`() = runBlocking {
-        val tasks = tasksAccount()
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(0, claims)
-    }
-
-    @Test
-    fun `a 402 from another caldav server claims nothing`() = runBlocking {
-        server.enqueue(MockResponse().setResponseCode(402))
-
-        synchronizer.sync(account, hasPro = true)
-
-        assertEquals(0, claims)
-    }
-
-    private suspend fun tasksAccount() = CaldavAccount(
-        uuid = "tasks",
-        username = "user",
-        password = encryption.encrypt("password"),
-        url = server.url("/dav/").toString(),
-        accountType = CaldavAccount.TYPE_TASKS,
-    ).let { it.copy(id = caldavDao.insert(it)) }
 }

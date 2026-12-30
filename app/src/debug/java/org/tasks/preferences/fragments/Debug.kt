@@ -38,7 +38,6 @@ class Debug : Fragment() {
                 crashOnViolationEnabled = viewModel.crashOnViolationEnabled,
                 unlockProEnabled = viewModel.unlockProEnabled,
                 showDebugFilters = viewModel.showDebugFilters,
-                iapTitle = viewModel.iapTitle,
                 onStrictModeVm = { viewModel.updateStrictModeVm(it) },
                 onStrictModeThread = { viewModel.updateStrictModeThread(it) },
                 onCrashOnViolation = { viewModel.updateCrashOnViolation(it) },
@@ -49,9 +48,6 @@ class Debug : Fragment() {
                 },
                 onRestartApp = {
                     kotlin.system.exitProcess(0)
-                },
-                onIap = {
-                    viewModel.toggleIap(requireActivity()) {}
                 },
                 onClearHints = {
                     viewModel.clearHints()

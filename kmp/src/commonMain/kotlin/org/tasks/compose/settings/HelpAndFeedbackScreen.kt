@@ -55,7 +55,6 @@ import tasks.kmp.generated.resources.whats_new
 @Composable
 fun HelpAndFeedbackScreen(
     versionName: String,
-    isGooglePlay: Boolean,
     showTermsOfService: Boolean,
     showSendLogs: Boolean,
     showCollectStatistics: Boolean,
@@ -98,7 +97,7 @@ fun HelpAndFeedbackScreen(
                 )
             }
             SettingsItemCard(
-                position = if (isGooglePlay) CardPosition.Middle else CardPosition.Last,
+                position = CardPosition.Last,
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.blog_notifications),
@@ -112,15 +111,6 @@ fun HelpAndFeedbackScreen(
                     ),
                     onClick = onBlogFeedModeClick,
                 )
-            }
-            if (isGooglePlay) {
-                SettingsItemCard(position = CardPosition.Last) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.rate_tasks),
-                        icon = TasksIcons.STAR_BORDER,
-                        onClick = onRateTasks,
-                    )
-                }
             }
         }
 
@@ -195,7 +185,7 @@ fun HelpAndFeedbackScreen(
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
             SettingsItemCard(
-                position = if (isGooglePlay) CardPosition.First else CardPosition.Only,
+                position = CardPosition.Only,
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.source_code),
@@ -203,15 +193,6 @@ fun HelpAndFeedbackScreen(
                     summary = stringResource(Res.string.license_summary),
                     onClick = onSourceCode,
                 )
-            }
-            if (isGooglePlay) {
-                SettingsItemCard(position = CardPosition.Last) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.third_party_licenses),
-                        icon = TasksIcons.GAVEL,
-                        onClick = onThirdPartyLicenses,
-                    )
-                }
             }
         }
 

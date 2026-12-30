@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import androidx.core.net.toUri
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -31,8 +30,6 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.robolectric.shadows.ShadowAppTask
-import org.tasks.billing.GitHubSponsorClient
-import org.tasks.billing.GitHubSponsorOAuthClient
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertFailsWith
@@ -79,72 +76,6 @@ class SchemeRedirectTest {
     }
 
     @Test
-    fun aSponsorRestoreComesBackToItsOwnScheme() = runTest {
-        val client = sponsorClient()
-        val result = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val activity = launchRedirectActivity()
-
-        val authUrl = shadowOf(activity.get()).nextStartedActivity.data!!
-
-        assertEquals(
-            "org.tasks.github.sponsor://oauth2redirect",
-            authUrl.getQueryParameter("redirect_uri"),
-        )
-        assertEquals("Ov23limM74bOgBgCBrJ5", authUrl.getQueryParameter("client_id"))
-
-        result.cancelAndJoin()
-    }
-
-    @Test
-    fun reopeningAfterTheTabIsGoneOpensItAgainInACustomTab() = runTest {
-        val client = sponsorClient()
-        val callerOpened = mutableListOf<String>()
-        val first = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val activity = launchRedirectActivity()
-        val authUrl = shadowOf(activity.get()).nextStartedActivity.data.toString()
-        activity.pause()
-
-        val second = async(UnconfinedTestDispatcher(testScheduler)) {
-            client.signIn { callerOpened.add(it) }
-        }
-        val reopen = shadowOf(context).nextStartedActivity
-        activity.newIntent(reopen)
-        activity.resume()
-
-        assertEquals(ComponentName(context, OAuthRedirectActivity::class.java), reopen.component)
-        assertEquals(authUrl, shadowOf(activity.get()).nextStartedActivity.data.toString())
-        assertFalse(activity.get().isFinishing)
-        assertTrue(first.isActive)
-        assertTrue(second.isActive)
-        assertTrue(callerOpened.isEmpty())
-
-        first.cancelAndJoin()
-        second.cancelAndJoin()
-    }
-
-    @Test
-    fun reopeningBringsBackTheTabWhereTheUserLeftIt() = runTest {
-        val browserTask = task(base = OAuthRedirectActivity::class.java.name, top = CUSTOM_TAB)
-        val appTask = task(base = APP_ACTIVITY)
-        appTasks(appTask, browserTask)
-        val client = sponsorClient()
-        val first = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val activity = launchRedirectActivity()
-        shadowOf(activity.get()).nextStartedActivity
-        activity.pause()
-
-        val second = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-
-        assertTrue(shadowOf(browserTask).hasMovedToFront())
-        assertFalse(shadowOf(appTask).hasMovedToFront())
-        assertNull(shadowOf(context).nextStartedActivity)
-        assertTrue(second.isActive)
-
-        first.cancelAndJoin()
-        second.cancelAndJoin()
-    }
-
-    @Test
     fun aRedirectNobodyIsWaitingForReturnsToTheAppWithoutRestartingIt() = runTest {
         val appTask = task(base = APP_ACTIVITY)
         appTasks(task(base = OAuthRedirectActivity::class.java.name), appTask)
@@ -155,31 +86,6 @@ class SchemeRedirectTest {
         assertTrue(shadowOf(appTask).hasMovedToFront())
         assertNull(shadowOf(activity.get()).nextStartedActivity)
         assertTrue(activity.get().isFinishing)
-    }
-
-    @Test
-    fun reopeningWhenTheOAuthTaskContentsAreUnknownOpensTheTabAgain() = runTest {
-        val browserTask = task(base = OAuthRedirectActivity::class.java.name, top = null)
-        appTasks(task(base = APP_ACTIVITY), browserTask)
-        val client = sponsorClient()
-        val first = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val activity = launchRedirectActivity()
-        val authUrl = shadowOf(activity.get()).nextStartedActivity.data.toString()
-        activity.pause()
-
-        val second = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val reopen = shadowOf(context).nextStartedActivity
-        activity.newIntent(reopen)
-        activity.resume()
-
-        assertFalse(shadowOf(browserTask).hasMovedToFront())
-        assertEquals(ComponentName(context, OAuthRedirectActivity::class.java), reopen.component)
-        assertEquals(authUrl, shadowOf(activity.get()).nextStartedActivity.data.toString())
-        assertTrue(first.isActive)
-        assertTrue(second.isActive)
-
-        first.cancelAndJoin()
-        second.cancelAndJoin()
     }
 
     @Test
@@ -286,30 +192,6 @@ class SchemeRedirectTest {
     }
 
     @Test
-    fun closingTheBrowserEndsASponsorRestoreAsCancelled() = runTest {
-        val client = sponsorClient()
-        val result = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-        val activity = launchRedirectActivity()
-        shadowOf(activity.get()).nextStartedActivity
-
-        activity.pause().resume()
-
-        assertEquals(GitHubSponsorClient.VerifyResult.Cancelled, result.await())
-    }
-
-    @Test
-    fun aSignInStartedDuringASponsorRestoreEndsItAsCancelled() = runTest {
-        val client = sponsorClient()
-        val result = async(UnconfinedTestDispatcher(testScheduler)) { client.signIn { } }
-
-        val signIn = authorize(OAuthProvider.GOOGLE)
-
-        assertEquals(GitHubSponsorClient.VerifyResult.Cancelled, result.await())
-        assertTrue(signIn.result.isActive)
-        signIn.result.cancelAndJoin()
-    }
-
-    @Test
     fun aSignInKeepsWaitingForTheBrowserHoweverLongItTakes() = runTest {
         val authorization = authorize(OAuthProvider.GOOGLE)
 
@@ -320,13 +202,6 @@ class SchemeRedirectTest {
 
         authorization.result.cancelAndJoin()
     }
-
-    private fun TestScope.sponsorClient(redirect: OAuthRedirect = this@SchemeRedirectTest.redirect) =
-        GitHubSponsorOAuthClient(
-            verify = { _, _ -> error("should not reach verification") },
-            redirect = redirect,
-            scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
-        )
 
     @Test
     fun appleComesBackToTheAppOnceTheServerHasTheFormPost() = runTest {

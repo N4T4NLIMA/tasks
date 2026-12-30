@@ -93,7 +93,6 @@ class TasksApplication : Application(), Configuration.Provider {
         createMiscellaneousNotificationChannel()
         ThemeBase.getThemeBase(preferences, inventory, null).setDefaultNightMode()
         localBroadcastManager.registerRefreshReceiver(RefreshBroadcastReceiver())
-        scope.launch { inventory.subscription.collect { firebase.setSku(it?.sku) } }
         backgroundWork()
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
@@ -190,7 +189,6 @@ class TasksApplication : Application(), Configuration.Provider {
         workManager.get().apply {
             scheduleBackup()
             scheduleConfigRefresh()
-            updatePurchases()
             scheduleRefresh()
             scheduleBlogFeedCheck()
         }

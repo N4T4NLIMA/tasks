@@ -24,7 +24,6 @@ fun HelpAndFeedbackContent(
 ) {
     HelpAndFeedbackScreen(
         versionName = viewModel.versionName,
-        isGooglePlay = viewModel.isGooglePlay,
         showTermsOfService = viewModel.showTermsOfService,
         showSendLogs = viewModel.showSendLogs,
         showCollectStatistics = viewModel.showCollectStatistics,

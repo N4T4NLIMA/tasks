@@ -12,7 +12,6 @@ import org.tasks.data.entity.CaldavAccount
 @Composable
 fun AndroidMainSettingsScreen(
     accounts: List<CaldavAccount>,
-    environmentLabel: String? = null,
     showBackupWarning: Boolean,
     showWidgets: Boolean,
     isDebug: Boolean = BuildConfig.DEBUG,
@@ -22,9 +21,6 @@ fun AndroidMainSettingsScreen(
 ) {
     MainSettingsScreen(
         accounts = accounts,
-        proCardState = null,
-        onProCardClick = {},
-        environmentLabel = environmentLabel,
         showBackupWarning = showBackupWarning,
         showWidgets = showWidgets,
         isDebug = isDebug,
