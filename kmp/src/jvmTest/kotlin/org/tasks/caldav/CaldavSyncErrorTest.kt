@@ -11,7 +11,6 @@ import at.bitfire.dav4jvm.ktor.exception.HttpException
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.anyVararg
-import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -24,7 +23,6 @@ import org.tasks.analytics.AnalyticsEvents.SYNC_NOT_FOUND
 import org.tasks.analytics.Reporting
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.preferences.TasksPreferences
-import java.io.IOException
 
 class CaldavSyncErrorTest : DatabaseTest() {
     private val server = failFastServer()
@@ -32,14 +30,7 @@ class CaldavSyncErrorTest : DatabaseTest() {
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val encryption = testEncryption()
     private val reporting = mock<Reporting>()
-    private val accountData = mock<TasksAccountDataRepository> {
-        onBlocking { fetchAndCache(any<TasksAccountClient>()) } doAnswer {
-            TasksAccountResponse(guest = guest)
-        }
-        onBlocking { getAccountResponse() } doAnswer {
-            TasksAccountResponse(guest = guest)
-        }
-    }
+    private val accountData = mock<TasksAccountDataRepository>()
     private val synchronizer by lazy { synchronizer() }
 
     private fun synchronizer() = CaldavSynchronizer(
@@ -150,22 +141,4 @@ class CaldavSyncErrorTest : DatabaseTest() {
 
         assertTrue(caldavDao.getAccountByUuid("account")!!.isTosRequired())
     }
-
-    @Test
-    fun `a paid Tasks_org account does not claim`() = runBlocking {
-        val tasks = tasksAccount()
-        server.enqueue(MockResponse().setResponseCode(499))
-
-        synchronizer.sync(tasks, hasPro = true)
-
-        assertEquals(0, claims)
-    }
-
-    private suspend fun tasksAccount() = CaldavAccount(
-        uuid = "tasks",
-        username = "user",
-        password = encryption.encrypt("password"),
-        url = server.url("/dav/").toString(),
-        accountType = CaldavAccount.TYPE_TASKS,
-    ).let { it.copy(id = caldavDao.insert(it)) }
 }

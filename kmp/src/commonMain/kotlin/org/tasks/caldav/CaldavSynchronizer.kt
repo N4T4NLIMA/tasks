@@ -166,7 +166,6 @@ class CaldavSynchronizer @Inject constructor(
         }
     }
 
-
     private suspend fun synchronize(account: CaldavAccount) = provider.forAccount(account).use { caldavClient ->
         var serverType = account.serverType
 
@@ -268,7 +267,6 @@ class CaldavSynchronizer @Inject constructor(
         Logger.e(e) { "Failed to fetch account data" }
         accountDataRepository.getAccountResponse()?.guest ?: false
     }
-
 
     private suspend fun isDeletedRemotely(client: CaldavClient, calendar: CaldavCalendar): Boolean {
         val url = calendar.url?.takeIf { it.isNotBlank() } ?: return true
