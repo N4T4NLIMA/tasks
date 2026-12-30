@@ -1,8 +1,6 @@
 package org.tasks.backup
 
 import kotlinx.serialization.Serializable
-import org.tasks.backup.TasksJsonImporter.LegacyLocation
-import org.tasks.data.GoogleTask
 import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.Attachment
 import org.tasks.data.entity.CaldavTask
@@ -23,6 +21,4 @@ class TaskBackup(
     val attachments: List<Attachment>? = null,
     val caldavTasks: List<CaldavTask>? = null,
     val vtodo: String? = null,
-    val google: List<GoogleTask>? = null,
-    val locations: List<LegacyLocation>? = null,
 )

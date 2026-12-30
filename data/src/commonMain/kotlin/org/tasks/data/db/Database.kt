@@ -1,6 +1,5 @@
 package org.tasks.data.db
 
-import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -27,7 +26,6 @@ import org.tasks.data.dao.TaskAttachmentDao
 import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.dao.TaskListMetadataDao
-import org.tasks.data.dao.UpgraderDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.Attachment
@@ -87,13 +85,6 @@ import org.tasks.data.entity.UserActivity
         ListFts::class,
         FilterFts::class,
     ],
-    autoMigrations = [
-        AutoMigration(from = 83, to = 84, spec = AutoMigrate83to84::class),
-        AutoMigration(from = 88, to = 89, spec = AutoMigrate88to89::class),
-        AutoMigration(from = 91, to = 92),
-        AutoMigration(from = 93, to = 94, spec = AutoMigrate93to94::class),
-        AutoMigration(from = 99, to = 100, spec = AutoMigrate99to100::class),
-    ],
     version = 100
 )
 @ConstructedBy(DatabaseConstructor::class)
@@ -114,7 +105,6 @@ abstract class Database : RoomDatabase() {
     abstract fun deletionDao(): DeletionDao
     abstract fun contentProviderDao(): Astrid2ContentProviderDao
     abstract fun apiDao(): ApiDao
-    abstract fun upgraderDao(): UpgraderDao
     abstract fun principalDao(): PrincipalDao
     abstract fun completionDao(): CompletionDao
     abstract fun metadataDao(): MetadataDao

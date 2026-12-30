@@ -1,6 +1,5 @@
 package org.tasks.caldav
 
-import com.todoroo.astrid.service.Upgrade_15_13
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import org.junit.After
@@ -89,26 +88,6 @@ class CalendarUrlSyncTest : DatabaseTest() {
             CaldavTask(task = task.id, calendar = calendar.uuid, remoteId = "task", etag = "etag")
         )
         return task.id
-    }
-
-    @Test
-    fun `list stored by okhttp survives the first sync after upgrading`() = runBlocking {
-        val calendar = CaldavCalendar(
-            account = account.uuid,
-            uuid = "calendar",
-            url = "${account.url}$LIST/",
-            ctag = CTAG,
-        ).also { caldavDao.insert(it) }
-        val task = insertSyncedTask(calendar)
-        enqueueCalendars("$HOME_SET$LIST/")
-
-        Upgrade_15_13(caldavDao).canonicalizeUrls()
-        synchronizer.sync(account)
-
-        assertFalse(caldavDao.getAccountByUuid(account.uuid!!)!!.hasError)
-        assertEquals(listOf("calendar"), caldavDao.getCalendarsByAccount(account.uuid!!).map { it.uuid })
-        assertNotNull(taskDao.fetch(task))
-        assertNotNull(caldavDao.getTask(task))
     }
 
     @Test

@@ -41,15 +41,6 @@ class FilterCriteriaProvider @Inject constructor(
 ) {
     private val r = context.resources
 
-    suspend fun rebuildFilter(filter: Filter): Filter {
-        val serialized = filter.criterion?.takeIf { it.isNotBlank() }
-        val criterion = fromString(serialized)
-        return filter.copy(
-            sql = criterion.sql,
-            criterion = CriterionInstance.serialize(criterion),
-        )
-    }
-
     suspend fun fromString(criterion: String?): List<CriterionInstance> {
         if (criterion.isNullOrBlank()) {
             return emptyList()
