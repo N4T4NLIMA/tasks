@@ -20,7 +20,6 @@ fun rememberNewListHandler(
     onResult: (Filter?) -> Unit,
 ): (CaldavAccount) -> Unit {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val currentOnResult by rememberUpdatedState(onResult)
     val newList =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
