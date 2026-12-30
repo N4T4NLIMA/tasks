@@ -1,6 +1,5 @@
 package org.tasks.filters
 
-import org.tasks.billing.PurchaseState
 import org.tasks.compose.components.iconOr
 import org.tasks.data.entity.TagData
 import org.tasks.themes.TasksIcons
@@ -8,25 +7,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FilterIconTest {
-    private val pro = object : PurchaseState {
-        override val hasTasksAccount = false
-        override val hasPro = true
-        override val hasTasksSubscription = false
-    }
-
     @Test
     fun aKnownIconIsUsed() {
-        assertEquals("pets", TagFilter(TagData(icon = "pets")).getIcon(pro))
+        assertEquals("pets", TagFilter(TagData(icon = "pets")).getIcon())
     }
 
     @Test
     fun aLegacyIconNumberFallsBackToTheTypeIcon() {
-        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "3")).getIcon(pro))
+        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "3")).getIcon())
     }
 
     @Test
     fun anUnknownIconNameFallsBackToTheTypeIcon() {
-        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "not_an_icon")).getIcon(pro))
+        assertEquals(TasksIcons.DEFAULT_TAG, TagFilter(TagData(icon = "not_an_icon")).getIcon())
     }
 
     @Test

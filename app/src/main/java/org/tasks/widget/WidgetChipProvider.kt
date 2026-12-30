@@ -6,7 +6,6 @@ import androidx.annotation.ColorInt
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.BuildConfig
 import org.tasks.R
-import org.tasks.billing.Inventory
 import org.tasks.data.TaskContainer
 import org.tasks.data.entity.Task
 import org.tasks.data.isHidden
@@ -28,7 +27,6 @@ import javax.inject.Inject
 class WidgetChipProvider @Inject constructor(
     @ApplicationContext private val context: Context,
     private val chipListCache: ChipDataProvider,
-    private val inventory: Inventory,
 ) {
     var isDark = false
 
@@ -110,7 +108,7 @@ class WidgetChipProvider @Inject constructor(
         newChip(filter.tint).apply {
             setTextViewText(R.id.chip_text, filter.title)
             filter
-                .getIcon(inventory)
+                .getIcon()
                 ?.let { iconName ->
                     try {
                         val iconUri = WidgetIconProvider.getIconUri(

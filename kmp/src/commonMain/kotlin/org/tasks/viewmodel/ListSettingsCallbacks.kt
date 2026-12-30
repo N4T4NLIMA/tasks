@@ -11,7 +11,6 @@ interface ListSettingsCallbacks {
     fun setColor(value: Int)
     fun setIcon(value: String)
 
-    fun refreshPro()
 
     fun openColorPicker()
     fun closeColorPicker()

@@ -15,7 +15,6 @@ import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
 import org.tasks.MainDispatcherRule
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.data.entity.CaldavAccount
@@ -34,14 +33,10 @@ class TagSettingsViewModelTest : DatabaseTest() {
     private val tagMetadataSync =
         TagMetadataSync(caldavDao, tagDataDao, mock(), mock(), preferences)
 
-    private fun viewModel(
-        tagData: TagData,
-        purchaseState: PurchaseState = mock<PurchaseState>(),
-    ) = TagSettingsViewModel(
+    private fun viewModel(tagData: TagData) = TagSettingsViewModel(
         tagDataDao = tagDataDao,
         refreshBroadcaster = mock<RefreshBroadcaster>(),
         reporting = mock<Reporting>(),
-        purchaseState = purchaseState,
         tagMetadataSync = tagMetadataSync,
         syncAdapters = mock<SyncAdapters>(),
         isDark = false,
@@ -57,19 +52,6 @@ class TagSettingsViewModelTest : DatabaseTest() {
         val account = caldavDao.getAccount(caldavDao.insert(CaldavAccount()))!!
         preferences.set(TasksPreferences.metadataPrimaryAccount, account.id!!)
         preferences.set(TasksPreferences.metadataStoreAccount, account.id!!)
-    }
-
-    @Test
-    fun `a purchase made behind the dialog unlocks it when refreshed`() {
-        val purchases = FakePurchaseState()
-        val vm = viewModel(TagData(), purchases)
-        vm.openIconPicker()
-
-        purchases.hasPro = true
-        vm.refreshPro()
-
-        assertTrue(vm.viewState.value.hasPro)
-        assertTrue(vm.viewState.value.showIconPicker)
     }
 
     @Test

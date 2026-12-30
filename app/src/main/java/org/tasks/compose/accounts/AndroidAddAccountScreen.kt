@@ -11,26 +11,14 @@ import org.tasks.themes.TasksSettingsTheme
 @Composable
 fun AddAccountScreenWrapper(
     configuration: PlatformConfiguration,
-    hasTasksAccount: Boolean,
-    hasPro: Boolean,
-    needsConsent: Boolean,
     onBack: () -> Unit,
     signIn: (Platform) -> Unit,
-    openLegalUrl: (String) -> Unit,
-    onConsent: suspend () -> Unit = {},
-    onNameYourPriceInfo: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     AddAccountScreen(
         configuration = configuration,
-        hasTasksAccount = hasTasksAccount,
-        hasPro = hasPro,
-        needsConsent = needsConsent,
         onBack = onBack,
         signIn = signIn,
-        openLegalUrl = openLegalUrl,
-        onConsent = onConsent,
-        onNameYourPriceInfo = onNameYourPriceInfo,
     )
 }
 
@@ -46,12 +34,8 @@ fun AddAccountPreview() {
                 supportsCaldav = true,
                 supportsGoogleTasks = true,
             ),
-            hasTasksAccount = false,
-            hasPro = false,
-            needsConsent = false,
             onBack = {},
             signIn = {},
-            openLegalUrl = {},
         )
     }
 }

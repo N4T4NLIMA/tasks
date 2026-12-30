@@ -18,7 +18,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.tasks.R
 import org.tasks.compose.settings.LocalAccountScreen
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.extensions.Context.toast
 import org.tasks.preferences.BasePreferences
 import org.tasks.themes.Theme
 import tasks.kmp.generated.resources.Res
@@ -63,18 +62,6 @@ class LocalAccount : Fragment() {
                 onNameChange = viewModel::setDisplayName,
                 onSave = { viewModel.save(navigateBack) },
                 onDelete = { viewModel.delete(navigateBack) },
-                onCanMigrate = {
-                    viewModel.canMigrate(
-                        onPurchaseRequired = {},
-                        onSignInRequired = {},
-                    )
-                },
-                onMigrateConfirm = {
-                    viewModel.confirmMigration {
-                        context?.toast(R.string.migrating_tasks)
-                        navigateBack()
-                    }
-                },
                 onNavigateBack = navigateBack,
                 onDiscardDialogChange = { showDiscardDialog = it },
             )

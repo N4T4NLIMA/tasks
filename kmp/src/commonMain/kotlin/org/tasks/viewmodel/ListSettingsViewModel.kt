@@ -9,7 +9,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
@@ -22,13 +21,12 @@ abstract class ListSettingsViewModel(
     protected val caldavDao: CaldavDao,
     protected val taskDeleter: TaskDeleter,
     protected val reporting: Reporting,
-    purchaseState: PurchaseState,
     isDark: Boolean,
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
     internal val stateManager: ListSettingsStateManager =
-        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+        ListSettingsStateManager(isDark, account, calendar, hasColorWheel),
 ) : ViewModel(), ListSettingsCallbacks by stateManager {
 
     init {

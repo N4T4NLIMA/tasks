@@ -33,8 +33,6 @@ class DebugViewModel @Inject constructor(
         private set
     var crashOnViolationEnabled by mutableStateOf(false)
         private set
-    var unlockProEnabled by mutableStateOf(false)
-        private set
     var showDebugFilters by mutableStateOf(false)
         private set
     var showRestartDialog by mutableStateOf(false)
@@ -44,7 +42,6 @@ class DebugViewModel @Inject constructor(
         strictModeVmEnabled = preferences.getBoolean(R.string.p_strict_mode_vm, false)
         strictModeThreadEnabled = preferences.getBoolean(R.string.p_strict_mode_thread, false)
         crashOnViolationEnabled = preferences.getBoolean(R.string.p_crash_main_queries, false)
-        unlockProEnabled = preferences.getBoolean(R.string.p_debug_pro, false)
         viewModelScope.launch {
             showDebugFilters = tasksPreferences.get(TasksPreferences.showDebugFilters, false)
         }
@@ -66,11 +63,6 @@ class DebugViewModel @Inject constructor(
         preferences.setBoolean(R.string.p_crash_main_queries, enabled)
         crashOnViolationEnabled = enabled
         showRestartDialog = true
-    }
-
-    fun updateUnlockPro(enabled: Boolean) {
-        preferences.setBoolean(R.string.p_debug_pro, enabled)
-        unlockProEnabled = enabled
     }
 
     fun updateShowDebugFilters(enabled: Boolean) {

@@ -3,26 +3,14 @@ package org.tasks.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.os.Handler
-import android.view.View
-import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import com.todoroo.andlib.utility.AndroidUtilities.preS
-import androidx.core.graphics.ColorUtils
-import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.runBlocking
 import org.tasks.R
-import org.tasks.resources.getString
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.upgrade
-import org.tasks.billing.Inventory
 import org.tasks.themes.ThemeBase
-import org.tasks.themes.ThemeBase.EXTRA_THEME_OVERRIDE
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -46,7 +34,6 @@ class ThemePickerDialog : DialogFragment() {
         }
     }
 
-    @Inject lateinit var inventory: Inventory
     @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var themeBase: ThemeBase
 
@@ -60,54 +47,25 @@ class ThemePickerDialog : DialogFragment() {
         widget = arguments?.getBoolean(EXTRA_WIDGET) ?: false
         val themes = resources
             .getStringArray(if (widget) R.array.widget_themes else R.array.base_theme_names)
-            .let { if (widget && (preS() || !inventory.hasPro)) it.dropLast(1).toTypedArray() else it }
+            .let { if (widget && preS()) it.dropLast(1).toTypedArray() else it }
 
-        adapter = object : ArrayAdapter<String>(requireActivity(), R.layout.simple_list_item_single_choice, themes) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val view = super.getView(position, convertView, parent)
-                val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
-                val textColor = if (isAvailable(position)) onSurface
-                    else ColorUtils.setAlphaComponent(onSurface, 0x61)
-                val text: TextView = view.findViewById(R.id.text1)
-                text.setTextColor(textColor)
-                return view
-            }
-        }
+        adapter = ArrayAdapter(requireActivity(), R.layout.simple_list_item_single_choice, themes)
 
         dialog = dialogBuilder.newDialog()
                 .setTitle(R.string.theme)
                 .setSingleChoiceItems(adapter, requireArguments().getInt(EXTRA_SELECTED)) { _, which ->
                     selected = which
-                    if (available()) {
-                        deliverResult()
-                    } else {
-                        updateButton()
-                        activity?.intent?.putExtra(EXTRA_THEME_OVERRIDE, which)
-                        Handler().post {
-                            ThemeBase(which).setDefaultNightMode()
-                            activity?.recreate()
-                        }
-                    }
+                    deliverResult()
                 }
                 .setPositiveButton(R.string.ok) { _, _ ->
                     deliverResult()
                 }
                 .show()
-        updateButton()
         return dialog as Dialog
     }
 
     override fun onCancel(dialog: DialogInterface) {
-        if (available()) {
-            deliverResult()
-        } else {
-            // Restore original theme on cancel
-            val original = requireArguments().getInt(EXTRA_SELECTED)
-            parentFragmentManager.setFragmentResult(
-                REQUEST_KEY,
-                bundleOf(EXTRA_SELECTED to original)
-            )
-        }
+        deliverResult()
     }
 
     private fun deliverResult() {
@@ -123,19 +81,4 @@ class ThemePickerDialog : DialogFragment() {
 
         outState.putInt(EXTRA_SELECTED, selected)
     }
-
-    private fun updateButton() {
-        val text = if (available()) {
-            getString(R.string.cancel)
-        } else {
-            runBlocking { getString(Res.string.upgrade) }
-        }
-
-        dialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.text = text
-    }
-
-    private fun available() = isAvailable(selected)
-
-    private fun isAvailable(index: Int) =
-        inventory.purchasedThemes() || ThemeBase(index).isFree || widget
 }

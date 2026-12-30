@@ -20,7 +20,6 @@ import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.R
 import org.tasks.TasksApplication
 import org.tasks.analytics.Firebase
-import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavSynchronizer
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
@@ -46,7 +45,6 @@ class SyncWork @AssistedInject constructor(
     private val caldavDao: CaldavDao,
     private val caldavSynchronizer: Lazy<CaldavSynchronizer>,
     private val googleTaskSynchronizer: Lazy<AndroidGoogleTaskSynchronizer>,
-    private val inventory: Inventory,
     private val tasksPreferences: TasksPreferences,
 ) : BaseWorker(context, workerParams, firebase) {
 
@@ -105,22 +103,11 @@ class SyncWork @AssistedInject constructor(
     private suspend fun setSyncSource(source: SyncSource) =
         tasksPreferences.set(TasksPreferences.syncSource, source.name)
 
-    private suspend fun hasTosAcceptance(): Boolean {
-        if (!TasksApplication.IS_GOOGLE_PLAY && !inventory.hasTasksAccount) {
-            return true
-        }
-        val currentTosVersion = firebase.getTosVersion()
-        val acceptedTosVersion = tasksPreferences.get(TasksPreferences.acceptedTosVersion, 0)
-        return acceptedTosVersion >= currentTosVersion
-    }
-
     private suspend fun doSync() {
-        inventory.updateTasksAccount()
         val hasNetworkConnectivity = context.hasNetworkConnectivity()
-        if (hasNetworkConnectivity && hasTosAcceptance()) {
+        if (hasNetworkConnectivity) {
             googleTaskJobs().plus(caldavJobs()).awaitAll()
         }
-        inventory.updateTasksAccount()
     }
 
     private suspend fun googleTaskJobs(): List<Deferred<Unit>> = coroutineScope {
@@ -138,7 +125,7 @@ class SyncWork @AssistedInject constructor(
                 Thread.currentThread().contextClassLoader = context.classLoader
                 when (it.accountType) {
                     TYPE_TASKS,
-                    TYPE_CALDAV -> caldavSynchronizer.get().sync(it, inventory.hasPro)
+                    TYPE_CALDAV -> caldavSynchronizer.get().sync(it)
                 }
             }
         }

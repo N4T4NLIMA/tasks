@@ -36,12 +36,10 @@ class Debug : Fragment() {
                 strictModeVmEnabled = viewModel.strictModeVmEnabled,
                 strictModeThreadEnabled = viewModel.strictModeThreadEnabled,
                 crashOnViolationEnabled = viewModel.crashOnViolationEnabled,
-                unlockProEnabled = viewModel.unlockProEnabled,
                 showDebugFilters = viewModel.showDebugFilters,
                 onStrictModeVm = { viewModel.updateStrictModeVm(it) },
                 onStrictModeThread = { viewModel.updateStrictModeThread(it) },
                 onCrashOnViolation = { viewModel.updateCrashOnViolation(it) },
-                onUnlockPro = { viewModel.updateUnlockPro(it) },
                 onShowDebugFilters = { viewModel.updateShowDebugFilters(it) },
                 onCrashApp = {
                     throw RuntimeException("Crashed app from debug preferences")

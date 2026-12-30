@@ -23,12 +23,10 @@ fun DebugScreen(
     strictModeVmEnabled: Boolean,
     strictModeThreadEnabled: Boolean,
     crashOnViolationEnabled: Boolean,
-    unlockProEnabled: Boolean,
     showDebugFilters: Boolean,
     onStrictModeVm: (Boolean) -> Unit,
     onStrictModeThread: (Boolean) -> Unit,
     onCrashOnViolation: (Boolean) -> Unit,
-    onUnlockPro: (Boolean) -> Unit,
     onShowDebugFilters: (Boolean) -> Unit,
     onCrashApp: () -> Unit,
     onRestartApp: () -> Unit,
@@ -67,13 +65,6 @@ fun DebugScreen(
                     title = stringResource(R.string.debug_main_queries),
                     checked = crashOnViolationEnabled,
                     onCheckedChange = onCrashOnViolation,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.debug_pro),
-                    checked = unlockProEnabled,
-                    onCheckedChange = onUnlockPro,
                 )
             }
             SettingsItemCard(position = CardPosition.Last) {

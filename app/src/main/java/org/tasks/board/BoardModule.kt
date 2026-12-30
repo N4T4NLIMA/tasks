@@ -12,7 +12,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import org.tasks.TaskEditDestination
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.edit.TaskEditDependencies
@@ -65,7 +64,6 @@ object BoardModule {
         caldavDao: CaldavDao,
         googleTaskDao: GoogleTaskDao,
         refreshBroadcaster: RefreshBroadcaster,
-        purchaseState: PurchaseState,
         reporting: Reporting,
         composeRefreshBroadcaster: ComposeRefreshBroadcaster,
         headerFormatter: HeaderFormatter,
@@ -83,7 +81,6 @@ object BoardModule {
                 preferences
             },
             refreshBroadcaster = refreshBroadcaster,
-            purchaseState = purchaseState,
             reporting = reporting,
             formatHeaders = headerFormatter::headerStrings,
             refreshFlow = composeRefreshBroadcaster.refreshes,

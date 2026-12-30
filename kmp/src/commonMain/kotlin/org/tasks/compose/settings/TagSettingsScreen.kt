@@ -63,13 +63,11 @@ fun TagSettingsScreen(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onNavigateBack: () -> Unit,
-    onSubscribe: (String) -> Unit,
     onColorWheelSelected: () -> Unit = {},
     onAddShortcut: (() -> Unit)? = null,
     onAddWidget: (() -> Unit)? = null,
 ) {
     val state by viewModel.viewState.collectAsState()
-    LaunchedEffect(Unit) { viewModel.refreshPro() }
     val isNew = state.isNew
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -169,11 +167,9 @@ fun TagSettingsScreen(
 
     if (state.showColorPicker) {
         ColorPickerDialog(
-            hasPro = state.hasPro,
             colors = state.pickerColors,
             onDismiss = viewModel::closeColorPicker,
             onColorSelected = { viewModel.selectColor(it.originalColor) },
-            onSubscribe = { onSubscribe("list_colors") },
             onColorWheelSelected = onColorWheelSelected,
             showColorWheel = state.hasColorWheel,
         )
@@ -195,8 +191,6 @@ fun TagSettingsScreen(
                 onQueryChange = iconPickerViewModel::onQueryChange,
                 onSelected = { viewModel.selectIcon(it.name) },
                 toggleCollapsed = iconPickerViewModel::setCollapsed,
-                hasPro = state.hasPro,
-                subscribe = { onSubscribe("icons") },
             )
         }
     }

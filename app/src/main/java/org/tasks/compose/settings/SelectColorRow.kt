@@ -60,7 +60,6 @@ fun SelectColorRow(
             showColorPicker = false
         }
         ColorPickerDialog(
-            hasPro = true,
             colors = pickerColors,
             onDismiss = { showColorPicker = false },
             onColorSelected = { selectColor(it.originalColor) },

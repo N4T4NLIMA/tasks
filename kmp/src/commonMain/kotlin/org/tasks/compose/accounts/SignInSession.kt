@@ -17,7 +17,6 @@ import org.tasks.auth.RedirectSupersededException
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.WrongAccountException
 import org.tasks.auth.signInError
-import org.tasks.billing.PurchaseState
 import org.tasks.caldav.PurchaseTokenInUseException
 import org.tasks.http.HttpException
 import org.tasks.http.isConnectionFailure
@@ -70,7 +69,6 @@ sealed interface SignInState {
 class SignInSession(
     private val scope: CoroutineScope,
     private val signInHandler: SignInHandler,
-    private val purchaseState: PurchaseState,
     private val reportFailure: (Throwable) -> Unit = {},
     private val reportError: (SignInState.Error, String?) -> Unit = { _, _ -> },
 ) {
@@ -92,7 +90,7 @@ class SignInSession(
     val paywallSource: String?
         get() = active?.paywallSource
     val offersUpgrade: Boolean
-        get() = !purchaseState.hasTasksSubscription
+        get() = true
     private var owner: IndexedValue<Any>? = null
     private var active: Attempt? = null
     private var current: Job? = null
@@ -183,11 +181,7 @@ class SignInSession(
                         }
                         ?: attempt
                 }
-                if (purchaseState.hasSubscription && !purchaseState.hasTasksSubscription) {
-                    SignInState.Error.UpgradeRequired
-                } else {
-                    SignInState.Error.PaymentRequired
-                }
+                SignInState.Error.UpgradeRequired
             } catch (e: Exception) {
                 Logger.e { "Sign in failed: ${scrubEmails(e.stackTraceToString())}" }
                 if (e.isUnexpected()) {

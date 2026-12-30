@@ -18,12 +18,6 @@ fun PlatformConfiguration.supports(platform: Platform): Boolean = when (platform
     Platform.CALDAV -> supportsCaldav
 }
 
-fun Platform.requiresPro(configuration: PlatformConfiguration): Boolean = when (this) {
-    Platform.CALDAV -> true
-    Platform.GOOGLE_TASKS -> configuration.googleTasksRequiresPro
-    Platform.TASKS_ORG -> false
-}
-
 val Platform.signInFollowsPaywall: Boolean
     get() = when (this) {
         Platform.CALDAV,

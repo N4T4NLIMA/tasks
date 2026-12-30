@@ -23,7 +23,6 @@ import org.tasks.api.ApiWriter
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOrgAccountSignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.broadcast.RefreshEvents
@@ -91,7 +90,6 @@ interface HiltBridge {
     fun preferences(): Preferences
     fun appPreferences(): AppPreferences
     fun reporting(): Reporting
-    fun purchaseState(): PurchaseState
     fun syncAdapters(): SyncAdapters
     fun pendingTaskSaves(): PendingTaskSaves
     fun repeatRuleToString(): RepeatRuleToString
@@ -154,7 +152,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.appPreferences() }
     factory<QueryPreferences> { bridge.preferences() }
     factory { bridge.reporting() }
-    factory { bridge.purchaseState() }
     factory { bridge.syncAdapters() }
     factory { bridge.pendingTaskSaves() }
     factory { bridge.repeatRuleToString() }
@@ -238,7 +235,6 @@ val androidAppModule: Module = module {
             caldavDao = get(),
             taskDeleter = get(),
             reporting = get(),
-            purchaseState = get(),
             invokerFactory = { account -> invokers.getGtasksInvoker(account.username!!) },
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
             isDark = params.get(),

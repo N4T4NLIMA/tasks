@@ -68,7 +68,6 @@ import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Firebase
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.Inventory
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.compose.AddAccountDestination
@@ -125,7 +124,6 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var defaultFilterProvider: DefaultFilterProvider
     @Inject lateinit var theme: Theme
     @Inject lateinit var taskCreator: TaskCreator
-    @Inject lateinit var inventory: Inventory
     @Inject lateinit var colorProvider: ColorProvider
     @Inject lateinit var locationDao: LocationDao
     @Inject lateinit var tagDataDao: TagDataDao
@@ -146,7 +144,6 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
     private var currentNightMode = 0
-    private var currentPro = false
     private var actionMode: ActionMode? = null
     private var navController: NavController? = null
     private var isReady = false
@@ -167,7 +164,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setUpContent() {
         currentNightMode = nightMode
-        currentPro = inventory.hasPro
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
@@ -210,7 +206,7 @@ class MainActivity : AppCompatActivity() {
                         .flow(TasksPreferences.acceptedTosVersion, 0)
                         .collectAsStateWithLifecycle(0)
                     val needsTosAcceptance = acceptedTosVersion < currentTosVersion &&
-                            (IS_GOOGLE_PLAY || inventory.hasTasksAccount)
+                            IS_GOOGLE_PLAY
                     suspend fun setAcceptedTosVersion(version: Int) {
                         tasksPreferences.set(TasksPreferences.acceptedTosVersion, version)
                     }
@@ -445,18 +441,10 @@ class MainActivity : AppCompatActivity() {
                             }
                             AddAccountScreenWrapper(
                                 configuration = configuration,
-                                hasTasksAccount = addAccountViewModel.hasTasksAccount,
-                                hasPro = addAccountViewModel.hasPro,
-                                needsConsent = acceptedTosVersion < currentTosVersion,
                                 onBack = { navController.popBackStack() },
                                 signIn = { platform ->
                                     firebase.logEvent(R.string.event_add_account, R.string.param_source to "onboarding", R.string.param_selection to platform)
                                     doSignIn(platform)
-                                },
-                                openLegalUrl = { openUri(it) },
-                                onConsent = { setAcceptedTosVersion(currentTosVersion) },
-                                onNameYourPriceInfo = {
-                                    firebase.logEvent(R.string.event_onboarding_name_your_price)
                                 },
                             )
                         }
@@ -639,7 +627,7 @@ class MainActivity : AppCompatActivity() {
         if (upgrading) {
             return
         }
-        if (currentNightMode != nightMode || currentPro != inventory.hasPro) {
+        if (currentNightMode != nightMode) {
             restartActivity()
             return
         }

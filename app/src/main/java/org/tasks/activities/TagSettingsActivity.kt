@@ -80,7 +80,6 @@ class TagSettingsActivity : AppCompatActivity() {
                         }
                     },
                     onNavigateBack = { finish() },
-                    onSubscribe = {},
                     onColorWheelSelected = { showColorWheel = true },
                     onAddShortcut = if (canAddShortcut) {
                         {

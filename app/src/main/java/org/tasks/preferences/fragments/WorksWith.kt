@@ -15,7 +15,6 @@ import androidx.fragment.compose.content
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.PlatformConfiguration
 import org.tasks.R
-import org.tasks.billing.Inventory
 import org.tasks.compose.settings.WorksWithScreen
 import org.tasks.extensions.Context.openUri
 import org.tasks.preferences.BasePreferences
@@ -27,7 +26,6 @@ class WorksWith : Fragment() {
 
     @Inject lateinit var theme: Theme
     @Inject lateinit var configuration: PlatformConfiguration
-    @Inject lateinit var inventory: Inventory
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,12 +35,8 @@ class WorksWith : Fragment() {
         SettingsTheme(theme) {
             WorksWithScreen(
                 configuration = configuration,
-                hasTasksAccount = inventory.hasTasksAccount,
-                hasCloudSubscription = inventory.hasTasksSubscription,
                 onLinkClick = { context?.openUri(it) },
                 onMcpSettingsClick = {},
-                onPricingClick = {},
-                onSignInClick = {},
                 bottomInsets = {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 },

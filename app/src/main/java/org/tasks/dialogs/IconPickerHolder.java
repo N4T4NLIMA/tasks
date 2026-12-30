@@ -13,17 +13,14 @@ public class IconPickerHolder extends RecyclerView.ViewHolder {
 
   private final Context context;
   private final Callback<Integer> onClick;
-  private final Runnable onProRequired;
   private final AppCompatImageView imageView;
 
   private int index;
-  private boolean isEnabled;
 
   IconPickerHolder(
       Context context,
       DialogIconPickerCellBinding binding,
-      Callback<Integer> onClick,
-      Runnable onProRequired) {
+      Callback<Integer> onClick) {
     super(binding.getRoot());
 
     imageView = binding.icon;
@@ -31,20 +28,14 @@ public class IconPickerHolder extends RecyclerView.ViewHolder {
 
     this.context = context;
     this.onClick = onClick;
-    this.onProRequired = onProRequired;
   }
 
   private void onClick() {
-    if (isEnabled) {
-      onClick.call(index);
-    } else {
-      onProRequired.run();
-    }
+    onClick.call(index);
   }
 
-  public void bind(int index, int icon, int tint, float alpha, boolean isEnabled) {
+  public void bind(int index, int icon, int tint, float alpha) {
     this.index = index;
-    this.isEnabled = isEnabled;
     imageView.setAlpha(alpha);
     imageView.setImageDrawable(DrawableUtil.getWrapped(context, icon));
     DrawableUtil.setTint(imageView.getDrawable(), tint);

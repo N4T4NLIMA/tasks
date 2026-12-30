@@ -30,7 +30,6 @@ import io.ktor.http.appendPathSegments
 import io.ktor.http.content.ByteArrayContent
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.password_required
-import tasks.kmp.generated.resources.subscription_required
 import org.tasks.analytics.AnalyticsEvents.INITIAL_SYNC_COMPLETE
 import org.tasks.analytics.AnalyticsEvents.PARAM_SERVER_TYPE
 import org.tasks.analytics.AnalyticsEvents.PARAM_TASK_COUNT
@@ -105,12 +104,8 @@ class CaldavSynchronizer @Inject constructor(
     private val accountDataRepository: TasksAccountDataRepository,
     private val tagMetadataSync: TagMetadataSync,
 ) {
-    suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
+    suspend fun sync(account: CaldavAccount) {
         Logger.d(TAG) { "Synchronizing $account" }
-        if (!hasPro && !account.isTasksOrg) {
-            setError(account, getString(Res.string.subscription_required))
-            return
-        }
         if (account.password.isNullOrBlank()) {
             setError(account, if (account.isTasksOrg) {
                 ERROR_UNAUTHORIZED

@@ -73,7 +73,6 @@ data class WorksWithEntry(
     val available: (PlatformConfiguration) -> Boolean = { true },
     val requiresStore: AppStore? = null,
     val requiresStoreDescription: StringResource? = null,
-    val showPricingIfUnsubscribed: Boolean = false,
     val openMcpSettingsOnDesktop: Boolean = false,
 )
 

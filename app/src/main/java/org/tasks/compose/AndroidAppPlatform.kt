@@ -42,7 +42,6 @@ import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Firebase
-import org.tasks.billing.Inventory
 import org.tasks.compose.accounts.Platform
 import org.tasks.files.FileHelper
 import org.tasks.jobs.WorkManager
@@ -88,7 +87,6 @@ class AndroidAppPlatform @Inject constructor(
     private val firebase: Firebase,
     private val tasksPreferences: TasksPreferences,
     private val preferences: Preferences,
-    private val inventory: Inventory,
     private val workManager: WorkManager,
     private val localBroadcastManager: LocalBroadcastManager,
     private val completionMessages: CompletionMessages,
@@ -166,7 +164,7 @@ class AndroidAppPlatform @Inject constructor(
         val accepted by tasksPreferences
             .flow(TasksPreferences.acceptedTosVersion, 0)
             .collectAsStateWithLifecycle(current)
-        if (accepted < current && (IS_GOOGLE_PLAY || inventory.hasTasksAccount)) {
+        if (accepted < current && IS_GOOGLE_PLAY) {
             TosUpdateDialog(
                 isUpdate = accepted > 0,
                 onAccept = {

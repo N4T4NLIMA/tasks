@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.throttleLatest
 import org.tasks.data.dao.CaldavDao
@@ -35,7 +34,6 @@ open class DrawerViewModel(
     private val taskDao: TaskDao,
     private val caldavDao: CaldavDao,
     private val tasksPreferences: TasksPreferences,
-    private val purchaseState: PurchaseState,
     refreshFlow: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
@@ -103,7 +101,7 @@ open class DrawerViewModel(
         filterProvider
             .allFilters()
             .filter { it.title.contains(query, ignoreCase = true) }
-            .map { it.toDrawerItem(purchaseState, taskDao, selectedFilter) }
+            .map { it.toDrawerItem(taskDao, selectedFilter) }
             .let { filters ->
                 _state.update { it.copy(searchItems = filters.toPersistentList()) }
             }
@@ -119,7 +117,7 @@ open class DrawerViewModel(
     private suspend fun org.tasks.filters.FilterListItem.toDrawerItem(
         selectedFilter: Filter?,
     ): DrawerItem = when (this) {
-        is Filter -> toDrawerItem(purchaseState, taskDao, selectedFilter)
+        is Filter -> toDrawerItem(taskDao, selectedFilter)
         is NavigationDrawerSubheader -> DrawerItem.Header(
             title = title ?: "",
             collapsed = isCollapsed,

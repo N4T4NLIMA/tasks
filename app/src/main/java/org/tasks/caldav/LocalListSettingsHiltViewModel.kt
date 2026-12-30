@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.tasks.R
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_CALENDAR
 import org.tasks.data.dao.CaldavDao
@@ -28,14 +27,12 @@ class LocalListSettingsHiltViewModel @Inject constructor(
     caldavDao: CaldavDao,
     taskDeleter: TaskDeleter,
     reporting: Reporting,
-    purchaseState: PurchaseState,
     @ApplicationContext context: Context,
 ) : LocalListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,
     reporting = reporting,
     appPreferences = preferences,
-    purchaseState = purchaseState,
     isDark = context.resources.getBoolean(R.bool.is_dark),
     account = savedStateHandle.get<CaldavAccount>(EXTRA_CALDAV_ACCOUNT)!!,
     calendar = savedStateHandle[EXTRA_CALDAV_CALENDAR]

@@ -36,8 +36,6 @@ import org.tasks.auth.TasksOAuthSignIn
 import org.tasks.auth.TasksServerEnvironment
 import org.tasks.auth.oauthClient
 import org.tasks.auth.tasksOAuthSignIn
-import org.tasks.billing.Inventory
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.CaldavClientProvider
@@ -279,9 +277,6 @@ class ApplicationModule {
     fun providesPendingTaskSaves(@ApplicationScope scope: CoroutineScope) = PendingTaskSaves(scope)
 
     @Provides
-    fun providesPurchaseState(inventory: Inventory): PurchaseState = inventory
-
-    @Provides
     fun providesCalendarHelper(gcalHelper: GCalHelper): CalendarHelper = gcalHelper
 
     @Provides
@@ -298,14 +293,12 @@ class ApplicationModule {
         taskDao: TaskDao,
         caldavDao: CaldavDao,
         tasksPreferences: TasksPreferences,
-        purchaseState: PurchaseState,
         composeRefreshBroadcaster: ComposeRefreshBroadcaster,
     ) = DrawerViewModel(
         filterProvider = filterProvider,
         taskDao = taskDao,
         caldavDao = caldavDao,
         tasksPreferences = tasksPreferences,
-        purchaseState = purchaseState,
         refreshFlow = composeRefreshBroadcaster.refreshes,
     )
 
