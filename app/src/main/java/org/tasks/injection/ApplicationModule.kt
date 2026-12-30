@@ -214,10 +214,6 @@ class ApplicationModule {
 
     @Provides
     @Singleton
-    fun getUpgraderDao(db: Database) = db.upgraderDao()
-
-    @Provides
-    @Singleton
     fun getPrincipalDao(db: Database) = db.principalDao()
 
     @Provides

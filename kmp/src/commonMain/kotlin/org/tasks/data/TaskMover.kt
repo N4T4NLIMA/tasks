@@ -112,12 +112,6 @@ class TaskMover @Inject constructor(
         }
     }
 
-    suspend fun migrateLocalTasks() {
-        val list = caldavDao.getLocalList()
-        val account = list.account?.let { caldavDao.getAccountByUuid(it) } ?: return
-        move(taskDao.getLocalTasks(), CaldavFilter(calendar = list, account = account))
-    }
-
     private suspend fun performMove(task: Task, selectedList: CaldavFilter): Boolean {
         googleTaskDao.getByTaskId(task.id)?.let {
             return moveGoogleTask(task, it, selectedList)

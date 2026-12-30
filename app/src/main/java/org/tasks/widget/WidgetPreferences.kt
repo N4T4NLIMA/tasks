@@ -5,7 +5,6 @@ import androidx.core.content.ContextCompat
 import com.google.common.base.Joiner
 import com.google.common.base.Splitter
 import com.todoroo.astrid.core.SortHelper
-import com.todoroo.astrid.service.Upgrader.Companion.getLegacyColor
 import org.tasks.R
 import org.tasks.extensions.Context.isNightMode
 import org.tasks.preferences.Preferences
@@ -153,10 +152,35 @@ class WidgetPreferences(
                 return color
             }
             val index = getInt(R.string.p_widget_color, -1)
-            color = context.getColor(getLegacyColor(index, org.tasks.kmp.R.color.blue_500))
+            color = context.getColor(legacyColor(index))
             setInt(R.string.p_widget_color_v2, color)
             return color
         }
+    private fun legacyColor(index: Int): Int = when (index) {
+        0 -> org.tasks.kmp.R.color.blue_grey_500
+        1 -> org.tasks.kmp.R.color.grey_900
+        2 -> org.tasks.kmp.R.color.red_500
+        3 -> org.tasks.kmp.R.color.pink_500
+        4 -> org.tasks.kmp.R.color.purple_500
+        5 -> org.tasks.kmp.R.color.deep_purple_500
+        6 -> org.tasks.kmp.R.color.indigo_500
+        7 -> org.tasks.kmp.R.color.blue_500
+        8 -> org.tasks.kmp.R.color.light_blue_500
+        9 -> org.tasks.kmp.R.color.cyan_500
+        10 -> org.tasks.kmp.R.color.teal_500
+        11 -> org.tasks.kmp.R.color.green_500
+        12 -> org.tasks.kmp.R.color.light_green_500
+        13 -> org.tasks.kmp.R.color.lime_500
+        14 -> org.tasks.kmp.R.color.yellow_500
+        15 -> org.tasks.kmp.R.color.amber_500
+        16 -> org.tasks.kmp.R.color.orange_500
+        17 -> org.tasks.kmp.R.color.deep_orange_500
+        18 -> org.tasks.kmp.R.color.brown_500
+        19 -> org.tasks.kmp.R.color.grey_500
+        20 -> R.color.white_100
+        else -> org.tasks.kmp.R.color.blue_500
+    }
+
     fun setColor(color: Int) {
         setInt(R.string.p_widget_color_v2, color)
     }
@@ -216,21 +240,6 @@ class WidgetPreferences(
 
     private fun setString(resId: Int, value: String) {
         preferences.setString(getKey(resId), value)
-    }
-
-    fun maintainExistingConfiguration() {
-        val rowOpacity = getInt(R.string.p_widget_opacity, 100)
-        setInt(R.string.p_widget_header_opacity, rowOpacity)
-        setInt(R.string.p_widget_footer_opacity, rowOpacity)
-        val showDueDate = getBoolean(R.string.p_widget_show_due_date, true)
-        setString(
-            R.string.p_widget_due_date_position,
-            if (showDueDate) "1" else "2"
-        ) // below or hidden
-        setBoolean(R.string.p_widget_show_dividers, false) // no dividers
-        setBoolean(R.string.p_widget_show_menu, false) // no menu
-        setString(R.string.p_widget_spacing, "1") // compact
-        setBoolean(R.string.p_widget_show_description, false) // no description
     }
 
     override var sortMode: Int

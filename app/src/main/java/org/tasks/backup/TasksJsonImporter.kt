@@ -6,40 +6,13 @@ import android.util.JsonReader
 import org.tasks.data.dao.DirtyDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.TaskSaver
-import org.tasks.data.entity.Alarm
-import org.tasks.data.entity.Alarm.Companion.TYPE_RANDOM
-import org.tasks.data.entity.Alarm.Companion.TYPE_REL_END
-import org.tasks.data.entity.Alarm.Companion.TYPE_REL_START
-import org.tasks.data.TaskMover
-import com.todoroo.astrid.service.Upgrade_13_11.Companion.migrateLegacyIcon
-import com.todoroo.astrid.service.Upgrade_13_2
-import com.todoroo.astrid.service.Upgrade_14_11
-import com.todoroo.astrid.service.Upgrade_14_13
-import com.todoroo.astrid.service.Upgrade_15_10
-import com.todoroo.astrid.service.Upgrade_15_13
-import com.todoroo.astrid.service.Upgrade_15_13.Companion.canonicalized
-import com.todoroo.astrid.service.Upgrade_15_14_1
-import com.todoroo.astrid.service.Upgrade_15_15_Status
-import com.todoroo.astrid.service.Upgrader
-import com.todoroo.astrid.service.Upgrader.Companion.V12_4
-import com.todoroo.astrid.service.Upgrader.Companion.V12_8
-import com.todoroo.astrid.service.Upgrader.Companion.V6_4
-import com.todoroo.astrid.service.Upgrader.Companion.getAndroidColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
 import org.tasks.extensions.lenientJson
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.caldav.VtodoCache
-import org.tasks.data.GoogleTaskAccount
-import org.tasks.data.GoogleTaskList
-import org.tasks.data.convertPictureUri
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.FilterDao
@@ -51,23 +24,15 @@ import org.tasks.data.dao.TaskListMetadataDao
 import org.tasks.data.dao.UserActivityDao
 import org.tasks.data.entity.Attachment
 import org.tasks.data.entity.CaldavAccount
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_GOOGLE_TASKS
 import org.tasks.data.entity.CaldavCalendar
-import org.tasks.data.entity.CaldavTask
 import org.tasks.data.entity.Filter
-import org.tasks.data.entity.Geofence
 import org.tasks.data.entity.Place
 import org.tasks.data.entity.Tag
 import org.tasks.data.entity.TagData
-import org.tasks.data.entity.Task
 import org.tasks.data.entity.TaskAttachment
-import org.tasks.data.entity.TaskDirtyVersion
 import org.tasks.data.entity.TaskListMetadata
-import org.tasks.db.Migrations.repeatFrom
-import org.tasks.db.Migrations.withoutFrom
 import org.tasks.extensions.forEach
 import org.tasks.extensions.jsonString
-import org.tasks.filters.FilterCriteriaProvider
 import org.tasks.preferences.Preferences
 import timber.log.Timber
 import java.io.IOException
@@ -89,12 +54,9 @@ class TasksJsonImporter @Inject constructor(
     private val taskAttachmentDao: TaskAttachmentDao,
     private val caldavDao: CaldavDao,
     private val preferences: Preferences,
-    private val taskMover: TaskMover,
     private val taskListMetadataDao: TaskListMetadataDao,
     private val vtodoCache: VtodoCache,
-    private val filterCriteriaProvider: FilterCriteriaProvider,
     private val firebase: Firebase,
-    private val upgrade_15_10: Upgrade_15_10,
 ) {
     suspend fun importTasks(
         context: Context,
@@ -119,22 +81,7 @@ class TasksJsonImporter @Inject constructor(
         val calendarUuidMap = mutableMapOf<String, String>()
         try {
             val version = importMetadata(context, inputStreamProvider, accountUuidMap, calendarUuidMap)
-            importTasks(context, inputStreamProvider, onProgress, version, result, calendarUuidMap)
-            if (version < Upgrader.V8_2) {
-                val themeIndex = preferences.getInt(R.string.p_theme_color, 7)
-                preferences.setInt(
-                        R.string.p_theme_color,
-                        getAndroidColor(context, themeIndex))
-            }
-            if (version < Upgrader.V9_6) {
-                taskMover.migrateLocalTasks()
-            }
-            if (version < Upgrade_15_10.VERSION) {
-                upgrade_15_10.migrateRandomReminder()
-            }
-            if (version in Upgrade_15_13.VERSION until Upgrade_15_14_1.VERSION) {
-                Upgrade_15_14_1(caldavDao).downloadAgain()
-            }
+            importTasks(context, inputStreamProvider, onProgress, result, calendarUuidMap)
             Timber.d("Updating parents")
             caldavDao.updateParents(force = true)
             firebase.logEvent(
@@ -171,7 +118,6 @@ class TasksJsonImporter @Inject constructor(
         val reader = JsonReader(bufferedReader)
         reader.isLenient = true
         val ignoreKeys = ignorePrefs.map { context.getString(it) }
-        val importedAccounts = mutableMapOf<String, CaldavAccount>()
         reader.beginObject()
         var version = 0
         while (reader.hasNext()) {
@@ -185,7 +131,7 @@ class TasksJsonImporter @Inject constructor(
                             "places" -> reader.forEach<Place> { place ->
                                 if (locationDao.getByUid(place.uid!!) == null) {
                                     locationDao.insert(
-                                        place.copy(icon = place.icon.migrateLegacyIcon())
+                                        place
                                     )
                                 }
                             }
@@ -194,38 +140,15 @@ class TasksJsonImporter @Inject constructor(
                                     return@forEach
                                 }
                                 tagDataDao.insert(
-                                    tagData.copy(
-                                        color = themeToColor(context, version, tagData.color ?: 0),
-                                        icon = tagData.icon.migrateLegacyIcon(),
-                                    )
+                                    tagData
                                 )
                             }
-                            "filters" -> reader.forEach<Filter> {
-                                it
-                                    .let {
-                                        if (version < Upgrade_13_2.VERSION)
-                                            filterCriteriaProvider.rebuildFilter(it)
-                                        else
-                                            it
-                                    }
-                                    .let { filter ->
-                                        if (filterDao.getByName(filter.title!!) == null) {
-                                            filterDao.insert(
-                                                filter.copy(
-                                                    color = themeToColor(context, version, filter.color ?: 0),
-                                                    icon = filter.icon.migrateLegacyIcon(),
-                                                )
-                                            )
-                                        }
-                                    }
-                            }
-                            "caldavAccounts" -> reader.forEach<CaldavAccount> { imported ->
-                                val account = if (version < Upgrade_15_13.VERSION) {
-                                    imported.canonicalized()
-                                } else {
-                                    imported
+                            "filters" -> reader.forEach<Filter> { filter ->
+                                if (filterDao.getByName(filter.title!!) == null) {
+                                    filterDao.insert(filter)
                                 }
-                                importedAccounts[account.uuid!!] = account
+                            }
+                            "caldavAccounts" -> reader.forEach<CaldavAccount> { account ->
                                 if (caldavDao.getAccountByUuid(account.uuid!!) != null) {
                                     return@forEach
                                 }
@@ -236,14 +159,9 @@ class TasksJsonImporter @Inject constructor(
                                     caldavDao.insert(account)
                                 }
                             }
-                            "caldavCalendars" -> reader.forEach<CaldavCalendar> { imported ->
-                                if (caldavDao.getCalendarByUuid(imported.uuid!!) != null) {
+                            "caldavCalendars" -> reader.forEach<CaldavCalendar> { calendar ->
+                                if (caldavDao.getCalendarByUuid(calendar.uuid!!) != null) {
                                     return@forEach
-                                }
-                                val calendar = if (version < Upgrade_15_13.VERSION) {
-                                    imported.canonicalized(importedAccounts[imported.account])
-                                } else {
-                                    imported
                                 }
                                 val remappedAccount = accountUuidMap[calendar.account] ?: calendar.account
                                 val existingByUrl = calendar.url
@@ -255,11 +173,7 @@ class TasksJsonImporter @Inject constructor(
                                     calendarUuidMap[calendar.uuid!!] = existingByUrl.uuid!!
                                 } else {
                                     caldavDao.insert(
-                                        calendar.copy(
-                                            account = remappedAccount,
-                                            color = themeToColor(context, version, calendar.color),
-                                            icon = calendar.icon.migrateLegacyIcon(),
-                                        )
+                                        calendar.copy(account = remappedAccount)
                                     )
                                 }
                             }
@@ -294,30 +208,6 @@ class TasksJsonImporter @Inject constructor(
                                 lenientJson.decodeFromString<Map<String, Set<String>>>(reader.jsonString())
                                     .filterNot { (k, _) -> ignoreKeys.contains(k) }
                                     .forEach { (k, v) -> preferences.setStringSet(k, v as HashSet<String>)}
-                            "googleTaskAccounts" -> reader.forEach<GoogleTaskAccount> { googleTaskAccount ->
-                                if (caldavDao.getAccount(TYPE_GOOGLE_TASKS, googleTaskAccount.account!!) == null) {
-                                    caldavDao.insert(
-                                        CaldavAccount(
-                                            accountType = TYPE_GOOGLE_TASKS,
-                                            uuid = googleTaskAccount.account,
-                                            name = googleTaskAccount.account,
-                                            username = googleTaskAccount.account,
-                                        )
-                                    )
-                                }
-                            }
-                            "googleTaskLists" -> reader.forEach<GoogleTaskList> { googleTaskList ->
-                                if (caldavDao.getCalendar(googleTaskList.remoteId!!) == null) {
-                                    caldavDao.insert(
-                                        CaldavCalendar(
-                                            account = googleTaskList.account,
-                                            uuid = googleTaskList.remoteId,
-                                            color = themeToColor(context, version, googleTaskList.color ?: 0),
-                                            icon = googleTaskList.icon?.toString().migrateLegacyIcon(),
-                                        )
-                                    )
-                                }
-                            }
                             else -> {
                                 Timber.w("Skipping $element")
                                 reader.skipValue()
@@ -342,7 +232,6 @@ class TasksJsonImporter @Inject constructor(
         context: Context,
         inputStreamProvider: () -> InputStream,
         onProgress: (suspend (String) -> Unit)?,
-        version: Int,
         result: ImportResult,
         calendarUuidMap: Map<String, String>,
     ) {
@@ -366,7 +255,7 @@ class TasksJsonImporter @Inject constructor(
                                     onProgress?.invoke(
                                         context.getString(R.string.import_progress_read, result.taskCount)
                                     )
-                                    importTask(backup, version, rawJson, result, calendarUuidMap)
+                                    importTask(backup, result, calendarUuidMap)
                                 }
                                 reader.endArray()
                             }
@@ -391,24 +280,12 @@ class TasksJsonImporter @Inject constructor(
 
     private suspend fun importTask(
         backup: TaskBackup,
-        version: Int,
-        rawJson: String,
         result: ImportResult,
         calendarUuidMap: Map<String, String>,
     ) {
         val task = backup.task
-        val perTaskDirty: Pair<Long, Long>? = when {
-            backup.dirtyVersion != null && backup.syncedVersion != null ->
-                backup.dirtyVersion to backup.syncedVersion
-            version >= DIRTY_FLAG_VERSION -> {
-                val synced = backup.syncedVersion ?: 0L
-                val dirty = backup.dirtyVersion ?: (synced + 1)
-                dirty to synced
-            }
-            else -> null
-        }
-        val googleLastSync = if (perTaskDirty == null) lastSyncValues(rawJson, "google") else emptyList()
-        val caldavLastSync = if (perTaskDirty == null) lastSyncValues(rawJson, "caldavTasks") else emptyList()
+        val syncedVersion = backup.syncedVersion ?: 0L
+        val dirtyVersion = backup.dirtyVersion ?: (syncedVersion + 1)
         taskDao.fetch(task.uuid)
             ?.let {
                 result.skipCount++
@@ -435,93 +312,17 @@ class TasksJsonImporter @Inject constructor(
             result.skipCount++
             return
         }
-        if (version < Upgrade_15_15_Status.VERSION) {
-            statusFromBackupVtodo(backup, calendarUuidMap)?.let { task.status = it }
-        }
         task.suppressRefresh()
         task.suppressSync()
         taskDao.createNew(task)
         val taskId = task.id
         val taskUuid = task.uuid
-        val skipAllDayAlarms = version < Upgrade_14_13.VERSION
-                && task.hasDueDate()
-                && !task.hasDueTime()
-                && !preferences.isDefaultDueTimeEnabled()
         backup.alarms
             ?.map { it.copy(task = taskId) }
-            ?.let { if (skipAllDayAlarms) emptyList() else it }
             ?.let { alarmDao.insert(it) }
-        if (version < V12_4) {
-            val alarms = Upgrade_14_11.fromLegacyFlags(task.ringFlags, task.id)
-                .filter { alarm ->
-                    when (alarm.type) {
-                        TYPE_REL_START -> task.hasStartDate()
-                        TYPE_REL_END -> task.hasDueDate()
-                        else -> true
-                    }
-                }
-                .let { if (skipAllDayAlarms) emptyList() else it }
-                .let {
-                    if (task.randomReminder > 0) {
-                        it + Alarm(task = task.id, time = task.randomReminder, type = TYPE_RANDOM)
-                    } else {
-                        it
-                    }
-                }
-            alarmDao.insert(alarms)
-            task.ringFlags = when {
-                task.isNotifyModeFive -> Task.NOTIFY_MODE_FIVE
-                task.isNotifyModeNonstop -> Task.NOTIFY_MODE_NONSTOP
-                else -> 0
-            }
-            taskSaver.save(task, null)
-        }
-        if (version < V12_8) {
-            task.repeatFrom = task.recurrence.repeatFrom()
-            task.recurrence = task.recurrence.withoutFrom()
-        }
         backup.comments?.forEach { comment ->
             comment.targetId = taskUuid
-            if (version < V6_4) {
-                comment.convertPictureUri()
-            }
             userActivityDao.createNew(comment)
-        }
-        backup.google?.forEachIndexed { index, googleTask ->
-            val id = caldavDao.insert(
-                CaldavTask(
-                    task = taskId,
-                    calendar = googleTask.listId,
-                    remoteId = googleTask.remoteId,
-                    remoteOrder = googleTask.remoteOrder,
-                    remoteParent = googleTask.remoteParent,
-                    deleted = googleTask.deleted,
-                )
-            )
-            if (googleTask.deleted == 0L) {
-                val (dirty, synced) = perTaskDirty
-                    ?: reconstructDirtyVersion(googleLastSync.getOrNull(index), task.modificationDate)
-                dirtyDao.setDirtyState(id, dirty, synced)
-            }
-        }
-        backup.locations?.forEach { location ->
-            val place = Place(
-                longitude = location.longitude,
-                latitude = location.latitude,
-                name = location.name,
-                address = location.address,
-                url = location.url,
-                phone = location.phone,
-            )
-            locationDao.insert(place)
-            locationDao.insert(
-                Geofence(
-                    task = taskId,
-                    place = place.uid,
-                    isArrival = location.arrival,
-                    isDeparture = location.departure,
-                )
-            )
         }
         backup.tags?.forEach tags@ { tag ->
             val tagData = findTagData(tag) ?: return@tags
@@ -548,13 +349,11 @@ class TasksJsonImporter @Inject constructor(
                 )
             }
             ?.let { taskAttachmentDao.insert(it) }
-        backup.caldavTasks?.forEachIndexed { index, caldavTask ->
+        backup.caldavTasks?.forEach { caldavTask ->
             val remappedCalendar = calendarUuidMap[caldavTask.calendar] ?: caldavTask.calendar
             val id = caldavDao.insert(caldavTask.copy(task = taskId, calendar = remappedCalendar))
             if (!caldavTask.isDeleted()) {
-                val (dirty, synced) = perTaskDirty
-                    ?: reconstructDirtyVersion(caldavLastSync.getOrNull(index), task.modificationDate)
-                dirtyDao.setDirtyState(id, dirty, synced)
+                dirtyDao.setDirtyState(id, dirtyVersion, syncedVersion)
             }
         }
         backup.vtodo?.let {
@@ -565,25 +364,6 @@ class TasksJsonImporter @Inject constructor(
             vtodoCache.putVtodo(caldavCalendar, caldavTask.copy(calendar = remappedCalendar), it)
         }
         result.importCount++
-    }
-
-    private suspend fun statusFromBackupVtodo(
-        backup: TaskBackup,
-        calendarUuidMap: Map<String, String>,
-    ): Int? {
-        val vtodo = backup.vtodo ?: return null
-        val caldavTask = backup.caldavTasks?.firstOrNull { !it.isDeleted() } ?: return null
-        val calendarUuid = caldavTask.calendar?.let { calendarUuidMap[it] ?: it } ?: return null
-        val account = caldavDao.getCalendar(calendarUuid)?.account ?: return null
-        if (caldavDao.getAccountByUuid(account)?.accountType !in Upgrade_15_15_Status.CACHED_VTODO_TYPES) {
-            return null
-        }
-        return try {
-            Upgrade_15_15_Status.statusFromVtodo(vtodo)
-        } catch (e: Exception) {
-            Timber.e(e, "Failed to read status from backup vtodo")
-            null
-        }
     }
 
     private suspend fun findExistingAccount(account: CaldavAccount): CaldavAccount? =
@@ -607,32 +387,13 @@ class TasksJsonImporter @Inject constructor(
     private suspend fun findTagData(uid: String, name: String): TagData? =
             tagDataDao.getByUuid(uid) ?: tagDataDao.getTagByName(name)
 
-    private fun themeToColor(context: Context, version: Int, color: Int) =
-            if (version < Upgrader.V8_2) getAndroidColor(context, color) else color
-
     class ImportResult {
         var taskCount = 0
         var importCount = 0
         var skipCount = 0
     }
 
-    @Deprecated("For backup use only")
-    @Serializable
-    class LegacyLocation {
-        var name: String? = null
-        var address: String? = null
-        var phone: String? = null
-        var url: String? = null
-        var latitude = 0.0
-        var longitude = 0.0
-        var radius = 0
-        var arrival = false
-        var departure = false
-    }
-
     companion object {
-        const val DIRTY_FLAG_VERSION = 150706
-
         private val ignorePrefs = intArrayOf(
                 R.string.p_current_version,
                 R.string.p_backups_android_backup_last,
@@ -640,26 +401,5 @@ class TasksJsonImporter @Inject constructor(
                 R.string.p_last_backup,
                 R.string.p_install_date,
         )
-
-        private fun lastSyncValues(rawJson: String, key: String): List<Long?> = try {
-            lenientJson.parseToJsonElement(rawJson).jsonObject[key]?.jsonArray
-                ?.map { entry ->
-                    entry.jsonObject["cd_last_sync"]?.jsonPrimitive?.longOrNull
-                        ?: entry.jsonObject["lastSync"]?.jsonPrimitive?.longOrNull
-                }
-                .orEmpty()
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to parse lastSync values from backup")
-            emptyList()
-        }
-
-        /**
-         * Keep in sync with `CommonMigrations.MIGRATION_92_93`
-         */
-        private fun reconstructDirtyVersion(lastSync: Long?, modified: Long): Pair<Long, Long> = when {
-            lastSync == null || lastSync == 0L -> 1L to 0L
-            modified > lastSync -> 2L to 1L
-            else -> 1L to 1L
-        }
     }
 }

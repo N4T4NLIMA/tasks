@@ -1,12 +1,8 @@
 package org.tasks.backup
 
 import com.natpryce.makeiteasy.MakeItEasy.with
-import com.todoroo.astrid.service.Upgrade_15_13
-import com.todoroo.astrid.service.Upgrade_15_14_1
-import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -139,53 +135,6 @@ class TasksJsonImporterTest : InjectingTestCase() {
     }
 
     @Test
-    fun readStatusFromVtodoInPre1515Backup() = runBlocking {
-        setupAccount("acc-1")
-        setupCalendar("acc-1", "cal-1")
-        cacheVtodo(setupTask("test task", "cal-1", "remote-1"), "cal-1", "remote-1", "IN-PROCESS")
-
-        val backup = export().withVersion(Upgrade_15_14_1.VERSION)
-        database.clearAllTables()
-        import(backup)
-
-        assertEquals(Task.Status.IN_PROCESS, taskDao.getAll().single().status)
-    }
-
-    @Test
-    fun ignoreVtodoStatusInCurrentBackup() = runBlocking {
-        setupAccount("acc-1")
-        setupCalendar("acc-1", "cal-1")
-        cacheVtodo(setupTask("test task", "cal-1", "remote-1"), "cal-1", "remote-1", "IN-PROCESS")
-
-        val backup = export()
-        database.clearAllTables()
-        import(backup)
-
-        assertEquals(Task.Status.NEEDS_ACTION, taskDao.getAll().single().status)
-    }
-
-    private suspend fun cacheVtodo(task: Task, calendar: String, remoteId: String, status: String) {
-        val caldavTask = caldavDao.getTasks(task.id).single()
-        vtodoCache.putVtodo(
-            caldavDao.getCalendar(calendar)!!,
-            caldavTask,
-            listOf(
-                "BEGIN:VCALENDAR",
-                "VERSION:2.0",
-                "PRODID:test",
-                "BEGIN:VTODO",
-                "UID:$remoteId",
-                "DTSTAMP:20260101T000000Z",
-                "SUMMARY:${task.title}",
-                "STATUS:$status",
-                "END:VTODO",
-                "END:VCALENDAR",
-                "",
-            ).joinToString("\r\n"),
-        )
-    }
-
-    @Test
     fun skipDuplicatesByUuid() = runBlocking {
         val task = Task(title = "test task")
         taskDao.createNew(task)
@@ -251,32 +200,6 @@ class TasksJsonImporterTest : InjectingTestCase() {
     }
 
     @Test
-    fun deduplicateCaldavUrlsStoredBeforeCanonicalization() = runBlocking {
-        val ncUrl = "https://nextcloud.example.com/remote.php/dav/calendars/foo%40example.com/"
-        val ncCalUrl = "${ncUrl}tasks/"
-        setupAccount("acc-A", accountType = TYPE_CALDAV, url = ncUrl, username = "user")
-        setupCalendar("acc-A", "cal-A", url = ncCalUrl)
-        setupTask("nextcloud task", "cal-A", "nc-remote-1")
-
-        val backup = export().withVersion(Upgrade_15_13.VERSION - 1)
-        database.clearAllTables()
-
-        val canonicalUrl = "https://nextcloud.example.com/remote.php/dav/calendars/foo@example.com/"
-        setupAccount("acc-B", accountType = TYPE_CALDAV, url = canonicalUrl, username = "user")
-        setupCalendar("acc-B", "cal-B", url = "${canonicalUrl}tasks/")
-        setupTask("nextcloud task", "cal-B", "nc-remote-1")
-
-        val result = import(backup)
-
-        assertEquals(1, result.taskCount)
-        assertEquals(0, result.importCount)
-        assertEquals(1, result.skipCount)
-        assertEquals(1, taskDao.getAll().size)
-        assertEquals(listOf(canonicalUrl), caldavDao.getAccounts().map { it.url })
-        assertEquals(listOf("${canonicalUrl}tasks/"), caldavDao.getCalendars().map { it.url })
-    }
-
-    @Test
     fun importNewTaskToRemappedCalendar() = runBlocking {
         setupAccount("acc-A")
         setupCalendar("acc-A", "cal-A")
@@ -328,33 +251,4 @@ class TasksJsonImporterTest : InjectingTestCase() {
         assertEquals("important", tagDataDao.getAll()[0].name)
     }
 
-    @Test
-    fun downloadTasksAgainAfterRestoringDamagedBackup() = runBlocking {
-        setupAccount("acc-1", accountType = TYPE_CALDAV)
-        setupCalendar("acc-1", "cal-1", ctag = "ctag")
-        setupTask("test task", "cal-1", "remote-1", etag = "etag")
-
-        val backup = export().withVersion(Upgrade_15_13.VERSION)
-        database.clearAllTables()
-
-        import(backup)
-
-        assertEquals(Upgrade_15_14_1.CTAG, caldavDao.getCalendars().single().ctag)
-        assertNull(caldavDao.getTasks(taskDao.getAll().single().id).single().etag)
-    }
-
-    @Test
-    fun keepSyncStateAfterRestoringRepairedBackup() = runBlocking {
-        setupAccount("acc-1", accountType = TYPE_CALDAV)
-        setupCalendar("acc-1", "cal-1", ctag = "ctag")
-        setupTask("test task", "cal-1", "remote-1", etag = "etag")
-
-        val backup = export().withVersion(Upgrade_15_14_1.VERSION)
-        database.clearAllTables()
-
-        import(backup)
-
-        assertEquals("ctag", caldavDao.getCalendars().single().ctag)
-        assertEquals("etag", caldavDao.getTasks(taskDao.getAll().single().id).single().etag)
-    }
 }
