@@ -12,10 +12,7 @@ import org.tasks.TaskRequests
 import org.tasks.analytics.Reporting
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.PurchaseState
-import org.tasks.billing.StripePurchases
-import org.tasks.billing.SubscriptionProvider
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AppPlatform
@@ -111,7 +108,6 @@ class AppGraphTest {
             ChipDataProvider::class,
             kotlinx.coroutines.CoroutineScope::class,
             FilterPreferenceCodec::class,
-            GitHubSponsorClient::class,
             GoogleTaskListSettingsViewModel::class,
             LogExporter::class,
             NewListAccounts::class,
@@ -122,8 +118,6 @@ class AppGraphTest {
             RepeatRuleToString::class,
             Reporting::class,
             AppPlatform::class,
-            StripePurchases::class,
-            SubscriptionProvider::class,
             SubtaskTreeRegistry::class,
             SyncAdapters::class,
             TagDataDao::class,

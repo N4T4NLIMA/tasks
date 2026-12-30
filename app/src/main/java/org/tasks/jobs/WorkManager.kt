@@ -29,7 +29,6 @@ interface WorkManager : BackgroundWork {
 
     fun scheduleDriveUpload(uri: Uri, purge: Boolean)
 
-    override fun updatePurchases()
 
     override suspend fun scheduleBlogFeedCheck()
 
@@ -41,7 +40,6 @@ interface WorkManager : BackgroundWork {
         const val TAG_BACKGROUND_SYNC = "tag_background_sync"
         const val TAG_REMOTE_CONFIG = "tag_remote_config"
         const val TAG_MIGRATE_LOCAL = "tag_migrate_local"
-        const val TAG_UPDATE_PURCHASES = "tag_update_purchases"
         const val TAG_NOTIFICATIONS = "tag_notifications"
         const val TAG_BLOG_FEED = "tag_blog_feed"
         const val BLOG_FEED_INTERVAL_HOURS = 24.toLong()

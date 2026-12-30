@@ -19,8 +19,6 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.tasks.DatabaseTest
 import org.tasks.InMemoryDataStore
-import org.tasks.billing.PaymentRequiredClaim
-import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.caldav.LineSeparatorFixtures.CUT_OFF_NOTES
 import org.tasks.caldav.LineSeparatorFixtures.DAMAGED
 import org.tasks.caldav.LineSeparatorFixtures.NOTES
@@ -134,7 +132,6 @@ class ResetSyncTest : DatabaseTest() {
             vtodoCache = vtodoCache,
             accountDataRepository = mock(),
             tagMetadataSync = mock { onBlocking { isPrimary(any()) } doReturn false },
-            paymentRequiredClaim = PaymentRequiredClaim { PaymentRequiredOutcome.NotClaimed },
         )
     }
 

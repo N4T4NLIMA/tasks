@@ -87,8 +87,6 @@ data class GoogleTasksAccountSettingsPane(val accountId: Long) : SettingsPane
 @Composable
 fun MainSettingsScreen(
     accounts: List<CaldavAccount>,
-    proCardState: ProCardState?,
-    environmentLabel: String? = null,
     showBackupWarning: Boolean,
     showWidgets: Boolean,
     showNotifications: Boolean = true,
@@ -97,7 +95,6 @@ fun MainSettingsScreen(
     onAccountClick: (CaldavAccount) -> Unit,
     onAddAccountClick: () -> Unit,
     onSettingsClick: (SettingsDestination) -> Unit,
-    onProCardClick: () -> Unit,
     bottomContent: @Composable () -> Unit = {},
 ) {
     Column(
@@ -108,21 +105,9 @@ fun MainSettingsScreen(
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-        // Pro/tasks.org card
-        if (proCardState != null) {
-            AccountSettingsCard(
-                state = proCardState,
-                onClick = onProCardClick,
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
-                environmentLabel = environmentLabel,
-            )
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
-        }
-
         // Accounts card group
-        val hasTasksOrg = proCardState is ProCardState.TasksOrgAccount
-        if (accounts.isNotEmpty() || !hasTasksOrg) {
-            val totalAccountItems = accounts.size + if (!hasTasksOrg) 1 else 0
+        run {
+            val totalAccountItems = accounts.size + 1
             Column(
                 modifier = Modifier.padding(horizontal = SettingsContentPadding),
                 verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
@@ -137,16 +122,14 @@ fun MainSettingsScreen(
                         )
                     }
                 }
-                if (!hasTasksOrg) {
-                    SettingsItemCard(
-                        position = if (accounts.isEmpty()) CardPosition.Only else CardPosition.Last,
-                    ) {
-                        PreferenceRow(
-                            title = stringResource(Res.string.add_account),
-                            icon = TasksIcons.ADD,
-                            onClick = onAddAccountClick
-                        )
-                    }
+                SettingsItemCard(
+                    position = if (accounts.isEmpty()) CardPosition.Only else CardPosition.Last,
+                ) {
+                    PreferenceRow(
+                        title = stringResource(Res.string.add_account),
+                        icon = TasksIcons.ADD,
+                        onClick = onAddAccountClick
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(SettingsContentPadding))

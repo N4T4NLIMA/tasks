@@ -2,7 +2,6 @@ package org.tasks
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
-import org.tasks.compose.pricing.PricingMode
 
 @Serializable
 data object WelcomeDestination : NavKey
@@ -21,22 +20,6 @@ data object SettingsDestination : NavKey
 
 @Serializable
 data object BoardDestination : NavKey
-
-@Serializable
-data class RestorePurchasesDestination(
-    val source: String? = null,
-    val forCloud: Boolean = false,
-) : NavKey
-
-@Serializable
-data object SubscriptionOnboardingDestination : NavKey
-
-@Serializable
-data class PricingDestination(
-    val source: String,
-    val mode: PricingMode? = null,
-    val resumeSignIn: Boolean = false,
-) : NavKey
 
 @Serializable
 data object SearchDestination : NavKey

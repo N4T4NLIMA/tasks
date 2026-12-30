@@ -29,7 +29,6 @@ import org.tasks.audio.SoundPlayer
 import org.tasks.auth.DeviceGoogleTasksSignIn
 import org.tasks.ForegroundActivity
 import org.tasks.auth.OAuthSignInHandler
-import org.tasks.auth.PurchaseClaim
 import org.tasks.auth.SchemeRedirect
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOAuthClient
@@ -38,19 +37,12 @@ import org.tasks.auth.TasksServerEnvironment
 import org.tasks.auth.oauthClient
 import org.tasks.auth.tasksOAuthSignIn
 import org.tasks.billing.Inventory
-import org.tasks.billing.PaymentRequiredClaim
-import org.tasks.billing.PlayPurchaseStore
-import org.tasks.billing.PlayPurchaseVerifier
-import org.tasks.billing.PlayPurchases
 import org.tasks.billing.PurchaseState
-import org.tasks.billing.StoreSubscriptionProvider
-import org.tasks.billing.StripePurchases
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.FileStorage
 import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.caldav.TasksBasicAuth
 import org.tasks.caldav.VtodoCache
 import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
@@ -249,12 +241,6 @@ class ApplicationModule {
     @Singleton
     fun getSearchDao(db: Database) = db.searchDao()
 
-    @Provides
-    @Singleton
-    fun providePlayPurchases(
-        store: PlayPurchaseStore,
-        verifier: PlayPurchaseVerifier,
-    ) = PlayPurchases(store, verifier).also { runBlocking { it.load() } }
 
     @Singleton
     @ApplicationScope
@@ -334,17 +320,11 @@ class ApplicationModule {
         tasksPreferences: TasksPreferences,
         environment: TasksServerEnvironment,
         httpClientFactory: KtorClientFactory,
-        storeSubscriptionProvider: StoreSubscriptionProvider?,
     ): CaldavClientProvider = CaldavClientProvider(
         encryption = encryption,
         tasksPreferences = tasksPreferences,
         environment = environment,
         httpClientFactory = httpClientFactory,
-        subscriptionProvider = {
-            storeSubscriptionProvider?.current?.let { info ->
-                info.purchaseToken?.let { TasksBasicAuth.SubscriptionInfo(info.sku, it) }
-            }
-        },
     )
 
     @Provides
@@ -386,7 +366,6 @@ class ApplicationModule {
         clientProvider: CaldavClientProvider,
         redirect: SchemeRedirect,
         httpClientFactory: HttpClientFactory,
-        purchaseClaim: PurchaseClaim,
         firebase: Firebase,
         accountData: TasksAccountDataRepository,
     ): TasksOAuthSignIn = httpClientFactory.tasksOAuthSignIn(
@@ -394,7 +373,6 @@ class ApplicationModule {
         encryption = encryption,
         serverEnvironment = environment,
         clientFactory = clientProvider,
-        purchaseClaim = purchaseClaim,
         analytics = firebase,
         redirect = redirect,
         accountData = accountData,
@@ -439,10 +417,6 @@ class ApplicationModule {
     @Provides
     fun providesCaldavClientFactory(provider: CaldavClientProvider): org.tasks.caldav.CaldavClientFactory = provider
 
-    @Provides
-    fun providesPaymentRequiredClaim(
-        stripePurchases: dagger.Lazy<StripePurchases>,
-    ) = PaymentRequiredClaim { stripePurchases.get().claimForPaymentRequired() }
 
     @Provides
     @Singleton

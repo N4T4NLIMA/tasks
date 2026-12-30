@@ -8,14 +8,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import org.tasks.billing.BillingProvider
-import org.tasks.billing.NoOpPlayBilling
-import org.tasks.billing.NoOpPlayPurchaseStore
-import org.tasks.billing.PlayBilling
-import org.tasks.billing.PlayPurchaseStore
-import org.tasks.billing.PlayPurchaseVerifier
-import org.tasks.billing.StoreBillingProvider
-import org.tasks.billing.StoreSubscriptionProvider
 import org.tasks.location.Geocoder
 import org.tasks.location.GeocoderNominatim
 import org.tasks.location.LocationService
@@ -28,17 +20,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 class FlavorModule {
 
-    @Provides
-    @Singleton
-    fun providePlayBilling(billing: NoOpPlayBilling): PlayBilling = billing
 
-    @Provides
-    @Singleton
-    fun providePlayPurchaseVerifier(): PlayPurchaseVerifier = PlayPurchaseVerifier { true }
 
-    @Provides
-    @Singleton
-    fun providePlayPurchaseStore(store: NoOpPlayPurchaseStore): PlayPurchaseStore = store
 
     @Provides
     fun getPlatformConfiguration() = PlatformConfiguration(
@@ -49,7 +32,6 @@ class FlavorModule {
         supportsGeofences = true,
         supportsCalendarEvents = true,
         appStore = AppStore.FDROID,
-        billingProvider = BillingProvider.STRIPE,
         isAndroid = true,
         supportsColorWheel = true,
         isLibre = true,
@@ -80,11 +62,5 @@ class FlavorModule {
     @Provides
     fun getGeocoder(nominatim: GeocoderNominatim): Geocoder = nominatim
 
-    @Provides
-    @Singleton
-    fun provideStoreSubscriptionProvider(): StoreSubscriptionProvider? = null
 
-    @Provides
-    @Singleton
-    fun provideStoreBillingProvider(): StoreBillingProvider? = null
 }

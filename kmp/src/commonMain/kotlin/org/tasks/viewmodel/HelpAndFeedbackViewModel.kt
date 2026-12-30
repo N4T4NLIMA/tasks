@@ -11,7 +11,6 @@ import org.tasks.PlatformConfiguration
 import org.tasks.TasksBuildConfig
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
-import org.tasks.billing.BillingProvider
 import org.tasks.billing.PurchaseState
 import org.tasks.feed.BlogFeedMode
 import org.tasks.preferences.TasksPreferences
@@ -26,8 +25,6 @@ open class HelpAndFeedbackViewModel(
 
     val versionName: String = TasksBuildConfig.VERSION_NAME
 
-    val isGooglePlay: Boolean =
-        platformConfiguration.billingProvider == BillingProvider.GOOGLE_PLAY
 
     val showTermsOfService: Boolean =
         !platformConfiguration.isLibre || purchaseState.hasTasksAccount

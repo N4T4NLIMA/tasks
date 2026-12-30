@@ -121,12 +121,6 @@ class AndroidAppPlatform @Inject constructor(
         }
     }
 
-    override fun manageSubscriptionUrl(): String? =
-        inventory.subscription.value
-            ?.sku
-            ?.takeIf { IS_GOOGLE_PLAY }
-            ?.let { context.getString(R.string.manage_subscription_url, it) }
-
     @Composable
     override fun showBackupWarning(): Boolean {
         val activity = LocalActivity.current as ComponentActivity

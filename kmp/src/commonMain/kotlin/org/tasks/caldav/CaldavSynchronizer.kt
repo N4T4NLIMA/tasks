@@ -40,8 +40,6 @@ import org.tasks.analytics.AnalyticsEvents.SYNC_UNKNOWN_ACCESS
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Reporting
 import org.tasks.analytics.serverTypeName
-import org.tasks.billing.PaymentRequiredClaim
-import org.tasks.billing.PaymentRequiredOutcome
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.iCalendar.Companion.fromVtodo
@@ -106,7 +104,6 @@ class CaldavSynchronizer @Inject constructor(
     private val vtodoCache: VtodoCache,
     private val accountDataRepository: TasksAccountDataRepository,
     private val tagMetadataSync: TagMetadataSync,
-    private val paymentRequiredClaim: PaymentRequiredClaim,
 ) {
     suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
         Logger.d(TAG) { "Synchronizing $account" }
@@ -123,7 +120,7 @@ class CaldavSynchronizer @Inject constructor(
             return
         }
         try {
-            synchronizeOrClaim(account)
+            synchronize(account)
             if (account.lastSync == 0L) {
                 val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
                 val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
@@ -169,41 +166,12 @@ class CaldavSynchronizer @Inject constructor(
         }
     }
 
-    private suspend fun synchronizeOrClaim(account: CaldavAccount) {
-        try {
-            synchronize(account)
-        } catch (e: HttpException) {
-            if (e.statusCode != 402 || !account.isTasksOrg) {
-                throw e
-            }
-            when (val claim = claim()) {
-                PaymentRequiredOutcome.Claimed -> {
-                    Logger.i(TAG) { "Claimed the held subscription after a 402, syncing again" }
-                    synchronize(account)
-                }
-                is PaymentRequiredOutcome.InUse -> throw PurchaseTokenInUseException(claim.existingAccount)
-                PaymentRequiredOutcome.NotClaimed -> throw e
-            }
-        }
-    }
 
     private suspend fun synchronize(account: CaldavAccount) = provider.forAccount(account).use { caldavClient ->
         var serverType = account.serverType
 
         // Check guest status for Tasks.org accounts
-        val isGuest = if (caldavClient is TasksClient) {
-            isGuest(caldavClient) && when (val claim = claim()) {
-                PaymentRequiredOutcome.Claimed -> {
-                    Logger.i(TAG) { "Claimed the held subscription for a guest" }
-                    accountDataRepository.getAccountResponse()?.guest ?: false
-                }
-                is PaymentRequiredOutcome.InUse -> {
-                    Logger.i(TAG) { "The held subscription funds ${claim.existingAccount}, syncing as a guest" }
-                    true
-                }
-                PaymentRequiredOutcome.NotClaimed -> true
-            }
-        } else false
+        val isGuest = caldavClient is TasksClient && isGuest(caldavClient)
 
         val resources = try {
             caldavClient.calendars { headers ->
@@ -301,14 +269,6 @@ class CaldavSynchronizer @Inject constructor(
         accountDataRepository.getAccountResponse()?.guest ?: false
     }
 
-    private suspend fun claim(): PaymentRequiredOutcome = try {
-        paymentRequiredClaim.claimForPaymentRequired()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Logger.e(TAG, e) { "Failed to claim the held subscription" }
-        PaymentRequiredOutcome.NotClaimed
-    }
 
     private suspend fun isDeletedRemotely(client: CaldavClient, calendar: CaldavCalendar): Boolean {
         val url = calendar.url?.takeIf { it.isNotBlank() } ?: return true

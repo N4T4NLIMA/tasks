@@ -1,7 +1,5 @@
 package org.tasks.analytics
 
-import org.tasks.billing.BillingProvider
-import org.tasks.billing.SubscriptionSkus
 
 object AnalyticsEvents {
     const val APP_OPENED = "Application Opened"
@@ -35,7 +33,6 @@ object AnalyticsEvents {
     const val PRICING_SUBSCRIBE_CLICK = "pricing_subscribe_click"
     const val RESTORE_CANCELLED = "restore_cancelled"
     const val RESTORE_ERROR = "restore_error"
-    const val RESTORE_NOT_SPONSOR = "restore_not_sponsor"
     const val RESTORE_SELECTION = "restore_selection"
     const val RESTORE_SUCCESS = "restore_success"
     const val SCREEN_ADD_ACCOUNT = "screen_add_account"
@@ -179,33 +176,3 @@ object AnalyticsEvents {
         const val PRIVACY_POLICY = "privacy_policy"
     }
 }
-
-val BillingProvider.analyticsName: String
-    get() = name.lowercase()
-
-fun Analytics.logBillingFlow(
-    provider: BillingProvider,
-    state: String,
-    sku: String? = null,
-    result: String? = null,
-    vararg params: Pair<String, Any>,
-) = logEvent(
-    AnalyticsEvents.BILLING_FLOW_RESULT,
-    *listOfNotNull(
-        AnalyticsEvents.PARAM_PROVIDER to provider.analyticsName,
-        AnalyticsEvents.PARAM_STATE to state,
-        sku?.let { AnalyticsEvents.PARAM_SKU to it },
-        sku?.takeIf { SubscriptionSkus.isProSubscription(it) }?.let {
-            AnalyticsEvents.PARAM_PERIOD to if (SubscriptionSkus.isMonthly(it)) {
-                AnalyticsEvents.PERIOD_MONTHLY
-            } else {
-                AnalyticsEvents.PERIOD_ANNUAL
-            }
-        },
-        result?.let { AnalyticsEvents.PARAM_RESULT to it.take(100) },
-    ).toTypedArray(),
-    *params,
-)
-
-fun Analytics.logCloudOnboarding(step: String) =
-    logEvent(AnalyticsEvents.CLOUD_ONBOARDING, AnalyticsEvents.PARAM_STEP to step)

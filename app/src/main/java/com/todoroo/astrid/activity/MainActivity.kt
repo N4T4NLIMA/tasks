@@ -68,9 +68,7 @@ import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Firebase
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.GitHubSponsorClient
 import org.tasks.billing.Inventory
-import org.tasks.billing.StoreBillingProvider
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.compose.AddAccountDestination
@@ -145,8 +143,6 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var subtaskTrees: SubtaskTreeRegistry
     @Inject lateinit var chipDataProvider: ChipDataProvider
     @Inject lateinit var mainIntents: MainIntents
-    @JvmField @Inject var gitHubSponsorClient: GitHubSponsorClient? = null
-    @JvmField @Inject var storeBillingProvider: StoreBillingProvider? = null
 
     private val viewModel: MainActivityViewModel by viewModels()
     private var currentNightMode = 0

@@ -26,7 +26,7 @@ import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.MainSettingsViewModel
 import org.tasks.preferences.Preferences
 import org.tasks.preferences.PreferencesViewModel
-import org.tasks.preferences.ProCardViewModel
+import org.tasks.preferences.AccountsViewModel
 import org.tasks.preferences.fragments.GoogleTasksAccount.Companion.newGoogleTasksAccountPreference
 import org.tasks.preferences.fragments.CaldavAccountFragment.Companion.newCaldavAccountFragment
 import org.tasks.preferences.fragments.LocalAccount.Companion.newLocalAccountPreference
@@ -40,7 +40,7 @@ class MainSettingsComposeFragment : Fragment() {
     @Inject lateinit var preferences: Preferences
 
     private val viewModel: MainSettingsViewModel by viewModels()
-    private val proCardViewModel: ProCardViewModel by viewModels()
+    private val accountsViewModel: AccountsViewModel by viewModels()
     private val preferencesViewModel: PreferencesViewModel by activityViewModels()
 
     override fun onCreateView(
@@ -49,8 +49,7 @@ class MainSettingsComposeFragment : Fragment() {
         savedInstanceState: Bundle?
     ) = content {
         SettingsTheme(theme) {
-            val filteredAccounts = proCardViewModel.filteredAccounts.collectAsStateWithLifecycle().value
-            val environmentLabel = proCardViewModel.environmentLabel.collectAsStateWithLifecycle().value
+            val filteredAccounts = accountsViewModel.accounts.collectAsStateWithLifecycle().value
 
             // Calculate backup warning from activity's PreferencesViewModel
             val showBackupWarning = preferences.showBackupWarnings() &&
@@ -60,7 +59,6 @@ class MainSettingsComposeFragment : Fragment() {
 
             AndroidMainSettingsScreen(
                 accounts = filteredAccounts,
-                environmentLabel = environmentLabel,
                 showBackupWarning = showBackupWarning,
                 showWidgets = viewModel.supportsWidgets,
                 onAccountClick = { account -> handleAccountClick(account) },

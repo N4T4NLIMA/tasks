@@ -26,7 +26,6 @@ import org.tasks.tags.TagPickerViewModel
 import org.tasks.tasklist.HeaderFormatter
 import org.tasks.tasklist.headerStrings
 import org.tasks.viewmodel.AddAccountViewModel
-import org.tasks.viewmodel.AppViewModel
 import org.tasks.viewmodel.CaldavAccountSettingsViewModel
 import org.tasks.viewmodel.CaldavCalendarSettingsViewModel
 import org.tasks.viewmodel.DrawerViewModel
@@ -39,17 +38,13 @@ import org.tasks.viewmodel.LookAndFeelViewModel
 import org.tasks.viewmodel.MainSettingsViewModel
 import org.tasks.viewmodel.NavigationDrawerViewModel
 import org.tasks.viewmodel.NotificationsViewModel
-import org.tasks.viewmodel.ProCardViewModel
 import org.tasks.viewmodel.ReminderChange
 import org.tasks.viewmodel.SearchViewModel
 import org.tasks.viewmodel.SortSettingsViewModel
-import org.tasks.viewmodel.StripeCheckoutViewModel
-import org.tasks.viewmodel.SubscriptionOnboardingViewModel
 import org.tasks.viewmodel.TagSettingsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskEditViewModel
 import org.tasks.viewmodel.TaskListViewModel
-import org.tasks.viewmodel.TasksAccountViewModel
 
 val appModule: Module = module {
     single { TaskRequests() }
@@ -124,43 +119,6 @@ val appModule: Module = module {
             calendar = params.get(),
         )
     }
-    viewModel { StripeCheckoutViewModel(purchases = get(), reporting = get(), background = get()) }
-    viewModel {
-        ProCardViewModel(
-            caldavDao = get(),
-            subscriptionProvider = get(),
-            tasksPreferences = get(),
-            accountDataRepository = get(),
-            serverEnvironment = get(),
-        )
-    }
-    viewModel {
-        SubscriptionOnboardingViewModel(
-            caldavDao = get(),
-            tasksPreferences = get(),
-            reporting = get(),
-        )
-    }
-    viewModel {
-        GoogleTasksAccountViewModel(
-            caldavDao = get(),
-            taskDeleter = get(),
-        )
-    }
-    viewModel {
-        TasksAccountViewModel(
-            provider = get(),
-            reporting = get(),
-            accountDataRepository = get(),
-            caldavDao = get(),
-            principalDao = get(),
-            backgroundWork = get(),
-            taskDeleter = get(),
-            tasksPreferences = get(),
-            subscriptionProvider = get(),
-            caldavUrl = get<org.tasks.auth.TasksServerEnvironment>().caldavUrl,
-        )
-    }
     viewModel {
         CaldavAccountSettingsViewModel(
             caldavDao = get(),
@@ -172,7 +130,6 @@ val appModule: Module = module {
             tagMetadataActivation = get(),
         )
     }
-    viewModelOf(::AppViewModel)
     viewModelOf(::AddAccountViewModel)
     viewModel {
         SignInSessionViewModel(

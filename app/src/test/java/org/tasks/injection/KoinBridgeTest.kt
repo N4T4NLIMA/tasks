@@ -2,7 +2,6 @@ package org.tasks.injection
 
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,7 +11,6 @@ import org.koin.dsl.koinApplication
 import org.mockito.Mockito.mock
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksOrgAccountSignInHandler
-import org.tasks.billing.StoreBillingProvider
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.metadata.TagMetadataActivation
 import org.tasks.compose.AppPlatform
@@ -90,23 +88,6 @@ class KoinBridgeTest {
         assertEquals(bridged + aliases, definitions.map { it.primaryType }.toSet())
     }
 
-    @Test
-    fun storeBillingProviderIsTheFlavorsProvider() {
-        val provider = mock(StoreBillingProvider::class.java)
-        val app = koinApplication { modules(storeBillingModule(provider)) }
-
-        assertSame(provider, app.koin.get<StoreBillingProvider>())
-        app.close()
-    }
-
-    @Test
-    fun noStoreBillingProviderWhenTheFlavorHasNone() {
-        val app = koinApplication { modules(storeBillingModule(null)) }
-
-        assertNull(app.koin.getOrNull<StoreBillingProvider>())
-        app.close()
-    }
-
     private val forwardedMethods =
-        HiltBridge::class.java.methods.filterNot { it.name == "storeBillingProvider" }
+        HiltBridge::class.java.methods.toList()
 }
