@@ -36,8 +36,7 @@ class SubheaderClickHandler @Inject constructor(
             val collapsed = !subheader.isCollapsed
             when (subheader.subheaderType) {
                 PREFERENCE -> tasksPreferences.set(booleanPreferencesKey(subheader.id), collapsed)
-                CALDAV,
-                TASKS -> caldavDao.setCollapsed(subheader.id, collapsed)
+                CALDAV -> caldavDao.setCollapsed(subheader.id, collapsed)
             }
             refreshBroadcaster.broadcastRefresh()
         }
