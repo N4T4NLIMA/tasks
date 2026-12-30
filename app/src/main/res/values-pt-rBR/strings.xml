@@ -124,7 +124,6 @@
     <string name="TEA_timer_comment_stopped">deixou de fazer essa tarefa:</string>
     <string name="TEA_timer_comment_spent">Tempo gasto:</string>
     <string name="voice_create_prompt">Fale para criar uma tarefa</string>
-    <string name="EPr_voiceInputEnabled_title">Entrada de voz</string>
     <string name="voice_command_added_task">Tarefa adicionada</string>
     <plurals name="Ntasks">
         <item quantity="one">%d tarefa</item>
@@ -146,7 +145,6 @@
     <string name="row_spacing">Espaçamento da linha</string>
     <string name="customize_edit_screen">Personalizar tela de edição</string>
     <string name="add_location">Adicionar localização</string>
-    <string name="remove">Remover</string>
     <string name="geofence_radius">Raio de Geofence</string>
     <string name="tags">Etiquetas</string>
     <string name="date_shortcut_morning">Manhã</string>
@@ -242,12 +240,10 @@
     <string name="color_wheel">Círculo de cores</string>
     <string name="documentation">Documentação</string>
     <string name="preferences_advanced">Avançado</string>
-    <string name="show_advanced_settings">Mostrar configurações avançadas</string>
     <string name="caldav_selection_description">Sincronização usando protocolos padrões e livres da Internet</string>
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="whats_new">Novidades</string>
     <string name="action_new_task">Nova tarefa</string>
-    <string name="help_and_feedback">Ajuda &amp; feedback</string>
     <string name="list_separator_with_space">", "</string>
     <string name="url">URL</string>
     <string name="widget_due_date_hidden">Escondido</string>
@@ -274,8 +270,6 @@
     <string name="reset_sort_order">Redefinir ordenação</string>
     <string name="sort_modified_group">Modificado em %s</string>
     <string name="sort_created_group">Criado em %s</string>
-    <string name="support_development_subscribe">Desbloquear funcionalidades adicionais e oferecer suporte a software de código aberto</string>
-    <string name="enjoying_tasks">Curtindo Tasks\?</string>
     <string name="filter_eisenhower_box_4">Não é importante e não é urgente</string>
     <string name="filter_eisenhower_box_3">Não é importante e urgente</string>
     <string name="filter_eisenhower_box_2">Importante e não urgente</string>
@@ -302,7 +296,6 @@
     <string name="SSD_sort_start">Por data inicial</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
-    <string name="your_subscription_expired">Sua assinatura expirou. Assine agora para continuar o serviço.</string>
     <string name="custom_filter_is_subtask">É uma subtarefa</string>
     <string name="custom_filter_has_subtask">Tem subtarefas</string>
     <string name="multi_select_reschedule">Reagendar</string>
@@ -323,15 +316,9 @@
     <string name="no_app_found">Nenhum aplicativo pode atender a esta solicitação</string>
     <string name="filter_criteria_unstarted">Não iniciadas</string>
     <string name="always_display_full_date">Mostrar data completa</string>
-    <string name="tasks_org_account_required">É necessária uma conta em Tasks.org</string>
     <string name="copied_to_clipboard">%s copiado para a área de transferência</string>
-    <string name="app_password">Senha do aplicativo</string>
-    <string name="migrate_count">Mover %s para Tasks.org</string>
-    <string name="migrating_tasks">Migrando tarefas</string>
     <string name="authentication_required">Autorização necessária</string>
     <string name="sign_in_with_google">Faça login com Google</string>
-    <string name="authorization_cancelled">Autorização cancelada</string>
-    <string name="privacy">Privacidade</string>
     <string name="open_source">Código aberto</string>
     <string name="support">Suporte</string>
     <string name="header_spacing">Espaçamento</string>
@@ -358,12 +345,9 @@
     <string name="show_edit_screen_without_unlock_summary">Permite o uso do bloco \"Configurações Rápidas\" sem desbloquear o dispositivo</string>
     <string name="customize_drawer">Personalizar menu</string>
     <string name="comment">Comentário</string>
-    <string name="app_settings">Configurações do aplicativo</string>
     <string name="enable_alarms_description">Para garantir que você seja notificado no momento certo, conceda permissão para definir alarmes e lembretes em \'Configurações\'</string>
     <string name="multiline_title_on">Pressione a tecla \'Enter\' para adicionar quebras de linha</string>
     <string name="delete_comment">comentário</string>
-    <string name="price_per_year_with_currency">%s/anual</string>
-    <string name="price_per_month_with_currency">%s/mensal</string>
     <string name="button_learn_more">Saiba mais</string>
     <string name="sync_warning_google_tasks_title">Sobre a sincronização do Google Tarefas</string>
     <string name="sync_warning_google_tasks">Nem todos os detalhes das tarefas são sincronizados com o Google Tarefas</string>
@@ -378,10 +362,7 @@
     <string name="import_failed_message">Erro ao ler arquivo de backup</string>
     <string name="legal_disclosure_prefix_using">Usando Tasks.org</string>
     <string name="accept">Aceitar</string>
-    <string name="email_to_task">Email para tarefa</string>
-    <string name="email_to_task_address">Seu email</string>
     <string name="tos_updated_title">Nós atualizamos nossos Termos de serviço</string>
-    <string name="banner_subscription_required_body">Pague o que quiser para desbloquear sincronização %s</string>
     <string name="p_per_list_sort">classificacao_por_lista</string>
     <string name="per_list_sort_title">Classificação por lista</string>
     <string name="per_list_sort_summary">Lembrar configurações de classificação e grupo para cada lista independentemente</string>

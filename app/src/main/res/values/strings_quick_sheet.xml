@@ -25,7 +25,6 @@
     <string name="qs_medium">Medium</string>
     <string name="qs_low">Low</string>
     <string name="qs_none">No priority</string>
-    <string name="qs_list">List</string>
     <string name="qs_save">Save task</string>
     <string name="qs_speak">Speak</string>
 </resources>

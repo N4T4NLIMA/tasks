@@ -25,7 +25,6 @@
     <string name="qs_medium">Média</string>
     <string name="qs_low">Baixa</string>
     <string name="qs_none">Sem prioridade</string>
-    <string name="qs_list">Lista</string>
     <string name="qs_save">Salvar tarefa</string>
     <string name="qs_speak">Falar</string>
 </resources>
