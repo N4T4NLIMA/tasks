@@ -52,9 +52,8 @@ class FilterProvider @Inject constructor(
     suspend fun listPickerItems(): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
         val singleAccount = accounts.size == 1
-        val signIn = signInAccount(accounts)
-        val multipleTypes = multipleTypes(accounts, signIn)
-        return signIn + accounts.flatMap { account ->
+        val multipleTypes = multipleTypes(accounts)
+        return accounts.flatMap { account ->
             caldavFilter(
                 account = account,
                 showCreate = true,
@@ -66,7 +65,7 @@ class FilterProvider @Inject constructor(
     }
 
     suspend fun drawerItems(): List<FilterListItem> =
-        getAllFilters(showCreate = true, hideUnused = true, showSignIn = true)
+        getAllFilters(showCreate = true, hideUnused = true)
 
     suspend fun allLists(): List<Filter> =
         caldavFilters(showCreate = false, forceExpand = true)
@@ -88,7 +87,7 @@ class FilterProvider @Inject constructor(
         ).allFilters()
 
     suspend fun filterPickerItems(): List<FilterListItem> =
-            getAllFilters(showCreate = false, showCreateList = true, showSignIn = true)
+            getAllFilters(showCreate = false, showCreateList = true)
 
     suspend fun drawerCustomizationItems(forceExpand: Boolean = false): List<FilterListItem> =
             getAllFilters(showBuiltIn = false, showCreate = true, forceExpand = forceExpand)
@@ -220,7 +219,6 @@ class FilterProvider @Inject constructor(
         hideUnused: Boolean = false,
         forceExpand: Boolean = false,
         showCreateList: Boolean = showCreate,
-        showSignIn: Boolean = false,
     ): List<FilterListItem> =
             if (showBuiltIn) {
                 arrayListOf(MyTasksFilter.create())
@@ -238,12 +236,10 @@ class FilterProvider @Inject constructor(
     private suspend fun caldavFilters(
         showCreate: Boolean,
         forceExpand: Boolean,
-        showSignIn: Boolean = false,
     ): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
-        val signIn = if (showSignIn) signInAccount(accounts) else emptyList()
-        val multipleTypes = multipleTypes(accounts, signIn)
-        return signIn + accounts.flatMap { account ->
+        val multipleTypes = multipleTypes(accounts)
+        return accounts.flatMap { account ->
             caldavFilter(
                 account = account,
                 showCreate = showCreate,
@@ -253,10 +249,8 @@ class FilterProvider @Inject constructor(
         }
     }
 
-    private fun multipleTypes(
-        accounts: List<CaldavAccount>,
-        signIn: List<FilterListItem>,
-    ): Boolean = accounts.distinctBy { it.composeTitle }.size + signIn.size > 1
+    private fun multipleTypes(accounts: List<CaldavAccount>): Boolean =
+        accounts.distinctBy { it.composeTitle }.size > 1
 
     private suspend fun caldavFilter(
         account: CaldavAccount,
