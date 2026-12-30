@@ -28,7 +28,6 @@ File %1$s contained %2$s.\n\n
   <string name="sort_options">Sort options</string>
   <string name="TLA_menu_search">Search</string>
   <string name="TLA_menu_settings">Settings</string>
-  <string name="app_settings">App settings</string>
   <string name="TAd_actionEditTask">Edit</string>
   <string name="customize_drawer">Customize drawer</string>
   <string name="action_call">Call</string>
@@ -151,7 +150,6 @@ File %1$s contained %2$s.\n\n
   <string name="TEA_timer_comment_stopped">stopped doing this task:</string>
   <string name="TEA_timer_comment_spent">Time spent:</string>
   <string name="voice_create_prompt">Speak to create a task</string>
-  <string name="EPr_voiceInputEnabled_title">Voice input</string>
   <string name="voice_command_added_task">Added task</string>
   <plurals name="Ntasks">
     <item quantity="one">1 task</item>
@@ -180,7 +178,6 @@ File %1$s contained %2$s.\n\n
   <string name="customize_edit_screen">Customize edit screen</string>
   <string name="customize_edit_screen_summary">Rearrange or remove fields</string>
   <string name="add_location">Add location</string>
-  <string name="remove">Remove</string>
   <string name="geofence_radius">Geofence radius</string>
   <string name="location_radius_meters">%s m</string>
   <string name="tags">Tags</string>
@@ -250,7 +247,6 @@ File %1$s contained %2$s.\n\n
   <string name="tasker_create_task">Create task</string>
   <string name="tasker_list_notification">List notification</string>
   <string name="help">Help</string>
-  <string name="help_and_feedback">Help &amp; feedback</string>
   <string name="pro_dashclock_extension">Dashclock extension</string>
   <string name="logout">Log out</string>
   <string name="delete_tasks_warning">%s will be deleted. This cannot be undone!</string>
@@ -281,7 +277,6 @@ File %1$s contained %2$s.\n\n
   <string name="whats_new">What\'s New</string>
   <string name="invalid_backup_file">Invalid backup file</string>
   <string name="caldav_selection_description">Synchronization based on open internet standards</string>
-  <string name="show_advanced_settings">Show advanced settings</string>
   <string name="preferences_advanced">Advanced</string>
   <string name="documentation">Documentation</string>
   <string name="color_wheel">Color wheel</string>
@@ -326,9 +321,6 @@ File %1$s contained %2$s.\n\n
   <string name="filter_eisenhower_box_2">Important and not urgent</string>
   <string name="filter_eisenhower_box_3">Not important and urgent</string>
   <string name="filter_eisenhower_box_4">Not important and not urgent</string>
-  <string name="banner_subscription_required_body">Pay whatever you want to unlock %s synchronization</string>
-  <string name="enjoying_tasks">Enjoying Tasks?</string>
-  <string name="support_development_subscribe">Unlock additional features and support open source software</string>
   <string name="p_per_list_sort">per_list_sort</string>
   <string name="per_list_sort_title">Per-list sorting</string>
   <string name="per_list_sort_summary">Remember sort and group settings for each list independently</string>
@@ -355,22 +347,11 @@ File %1$s contained %2$s.\n\n
   <string name="custom_filter_has_subtask">Has subtasks</string>
   <string name="custom_filter_is_subtask">Is subtask</string>
   <string name="custom_filter_has_reminder">Has reminder</string>
-  <string name="your_subscription_expired">Your subscription has expired. Subscribe now to resume service.</string>
-  <string name="price_per_month_with_currency">%s/month</string>
-  <string name="price_per_year_with_currency">%s/year</string>
   <string name="support">Support</string>
   <string name="open_source">Open source</string>
-  <string name="privacy">Privacy</string>
-  <string name="authorization_cancelled">Authorization cancelled</string>
   <string name="sign_in_with_google">Sign in with Google</string>
   <string name="authentication_required">Authentication required</string>
-  <string name="migrating_tasks">Migrating tasks</string>
-  <string name="migrate_count">Move %s to Tasks.org</string>
-  <string name="app_password">App password</string>
   <string name="copied_to_clipboard">%s copied to clipboard</string>
-  <string name="email_to_task">Email to task</string>
-  <string name="email_to_task_address">Your email address</string>
-  <string name="tasks_org_account_required">Tasks.org account required</string>
   <string name="completed">Completed</string>
   <string name="snackbar_task_completed">Task completed</string>
   <string name="snackbar_tasks_completed">%d tasks completed</string>

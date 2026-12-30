@@ -4,21 +4,15 @@
   These should not be translated 
 -->
 <resources>
-  <string name="app_package">io.github.n4t4nlima.tasks</string>
   <string name="backup_api_key">AEdPqrEAAAAI49v5bBusi_bq1bgLBB1LIsepNV0eBrFkQrBZkw</string>
   <string name="FSA_label">Tasks Shortcut</string>
   <string name="caldav">CalDAV</string>
-  <string name="etesync">EteSync</string>
   <string name="tasks_org">Tasks.org</string>
-  <string name="tasks_org_account">Tasks.org Cloud</string>
   <string name="gtasks_GPr_header">Google Tasks</string>
-  <string name="help_url_sync">https://tasks.org/sync</string>
 
-  <string name="url_caldav">https://tasks.org/caldav</string>
   <string name="url_tasker">https://tasks.org/help/tasker</string>
   <string name="url_filters">https://tasks.org/filters</string>
   <string name="url_backups">https://tasks.org/backups</string>
-  <string name="url_notifications">https://tasks.org/notifications</string>
   <string name="url_troubleshoot_intents">https://tasks.org/intents</string>
   <string name="url_google_tasks">https://tasks.org/docs/sync_google_tasks</string>
 
@@ -219,7 +213,6 @@
   <string name="p_theme">theme_style</string>
   <string name="p_theme_color">theme_color</string>
   <string name="p_theme_launcher">theme_launcher</string>
-  <string name="p_language">language</string>
 
   <string name="p_widget_filter">widget-id-</string>
   <string name="p_widget_theme">widget-theme-v2-</string>
@@ -305,22 +298,17 @@
   <string name="p_warn_google_tasks">warn_google_Tasks</string>
   <string name="p_local_list_banner_dismissed">local_list_banner_dismissed</string>
 
-  <string name="param_sku">sku</string>
   <string name="param_action">action</string>
   <string name="param_label">label</string>
   <string name="param_selection">selection</string>
   <string name="event_sync_add_account">sync_add_account</string>
-  <string name="event_initial_sync_complete">initial_sync_complete</string>
   <string name="param_task_count">task_count</string>
   <string name="param_import_count">import_count</string>
   <string name="param_skip_count">skip_count</string>
-  <string name="event_sync_unknown_access">sync_unknown_access</string>
   <string name="event_banner">banner</string>
   <string name="event_dashclock">dashclock</string>
-  <string name="param_device_model">device_model</string>
   <string name="event_add_task">add_task</string>
   <string name="event_complete_task">complete_task</string>
-  <string name="event_request_review">request_review</string>
   <string name="event_create_shortcut">create_shortcut</string>
   <string name="event_create_widget">create_widget</string>
   <string name="event_add_account">add_account</string>
@@ -328,16 +316,12 @@
   <string name="event_accept_tos">accept_tos</string>
   <string name="event_accept_tos_update">accept_tos_update</string>
   <string name="event_onboarding_complete">onboarding_complete</string>
-  <string name="event_onboarding_name_your_price">onboarding_name_your_price</string>
   <string name="event_screen_settings">screen_settings</string>
-  <string name="event_create_tag">create_tag</string>
   <string name="event_create_filter">create_filter</string>
   <string name="event_create_place">create_place</string>
   <string name="event_create_list">create_list</string>
-  <string name="event_sort_change">sort_change</string>
   <string name="event_settings_click">settings_click</string>
   <string name="event_notification">notification</string>
-  <string name="event_preference_changed">preference_changed</string>
   <string name="event_widget_click">widget_click</string>
   <string name="param_widget_id">widget_id</string>
   <string name="event_multi_select">multi_select</string>
@@ -345,8 +329,6 @@
   <string name="event_screen_welcome">screen_welcome</string>
   <string name="event_screen_add_account">screen_add_account</string>
   <string name="event_settings_navigation">settings_navigation</string>
-  <string name="event_pro_card">pro_card</string>
-  <string name="param_key">key</string>
   <string name="param_type">type</string>
   <string name="param_screen">screen</string>
   <string name="param_error">error</string>
@@ -360,5 +342,4 @@
   <string name="p_last_sync">last_sync_time</string>
   <string name="p_multiline_title">multiline_title</string>
   <string name="p_dynamic_color">dynamic_color</string>
-  <string name="remote_config_tos_version">tos_version</string>
 </resources>
