@@ -30,7 +30,6 @@ fun AddAccountPreview() {
     TasksSettingsTheme {
         AddAccountScreen(
             configuration = PlatformConfiguration(
-                supportsTasksOrg = false,
                 supportsCaldav = true,
                 supportsGoogleTasks = true,
             ),

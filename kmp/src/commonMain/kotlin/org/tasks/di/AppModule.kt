@@ -10,11 +10,8 @@ import org.tasks.TaskRequests
 import org.tasks.filters.key
 import org.tasks.preferences.forFilter
 import org.tasks.preferences.QueryPreferences
-import org.tasks.auth.SignInHandler
-import org.tasks.auth.TasksServerEnvironment
 import org.tasks.board.BoardViewModel
 import org.tasks.broadcast.RefreshEvents
-import org.tasks.compose.accounts.SignInSessionViewModel
 import org.tasks.data.NewTaskCreator
 import org.tasks.extensions.guarded
 import org.tasks.filters.Filter
@@ -129,12 +126,6 @@ val appModule: Module = module {
         )
     }
     viewModelOf(::AddAccountViewModel)
-    viewModel {
-        SignInSessionViewModel(
-            signInHandler = lazy { get<SignInHandler>() },
-            reporting = get(),
-        )
-    }
     viewModel {
         DrawerViewModel(
             filterProvider = get(),

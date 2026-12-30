@@ -30,7 +30,6 @@ class CaldavSyncErrorTest : DatabaseTest() {
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val encryption = testEncryption()
     private val reporting = mock<Reporting>()
-    private val accountData = mock<TasksAccountDataRepository>()
     private val synchronizer by lazy { synchronizer() }
 
     private fun synchronizer() = CaldavSynchronizer(
@@ -39,11 +38,10 @@ class CaldavSyncErrorTest : DatabaseTest() {
         refreshBroadcaster = mock(),
         taskDeleter = mock(),
         reporting = reporting,
-        provider = testClientProvider(preferences, encryption),
+        provider = testClientProvider(encryption),
         iCal = mock(),
         principalDao = db.principalDao(),
         vtodoCache = mock(),
-        accountDataRepository = accountData,
         tagMetadataSync = mock { on { isPrimary(any()) } doReturn false },
     )
     private lateinit var account: CaldavAccount

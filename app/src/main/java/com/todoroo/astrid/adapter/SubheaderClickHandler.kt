@@ -19,7 +19,6 @@ import org.tasks.filters.FilterProvider.Companion.REQUEST_NEW_TAGS
 import org.tasks.filters.NavigationDrawerSubheader
 import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.CALDAV
 import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.PREFERENCE
-import org.tasks.filters.NavigationDrawerSubheader.SubheaderType.TASKS
 import org.tasks.location.LocationPickerActivity
 import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.TasksPreferences
@@ -65,8 +64,7 @@ class SubheaderClickHandler @Inject constructor(
                 (activity as AppCompatActivity).lifecycleScope.launch {
                     val account = caldavDao.getAccount(subheader.id.toLong()) ?: return@launch
                     when (subheader.subheaderType) {
-                        NavigationDrawerSubheader.SubheaderType.CALDAV,
-                        NavigationDrawerSubheader.SubheaderType.TASKS ->
+                        NavigationDrawerSubheader.SubheaderType.CALDAV ->
                             activity.startActivityForResult(
                                 Intent(activity, account.listSettingsClass())
                                     .putExtra(EXTRA_CALDAV_ACCOUNT, account),

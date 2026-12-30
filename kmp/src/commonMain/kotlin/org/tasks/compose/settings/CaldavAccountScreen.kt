@@ -94,7 +94,6 @@ data class CaldavAccountState(
     val loaded: Boolean = false,
     val metadataVisible: Boolean = false,
     val metadataChecked: Boolean = false,
-    val metadataInteractable: Boolean = true,
     val metadataProbing: Boolean = false,
     val metadataSubtitle: String? = null,
     val metadataSwitchFrom: String? = null,
@@ -248,7 +247,7 @@ fun CaldavAccountScreen(
                             summary = state.metadataSubtitle,
                             checked = state.metadataChecked,
                             onCheckedChange = onMetadataToggle,
-                            enabled = state.metadataInteractable && !state.metadataProbing,
+                            enabled = !state.metadataProbing,
                             indent = false,
                         )
                     }

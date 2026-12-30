@@ -123,14 +123,12 @@ fun HomeScreen(
                                         drawerViewModel.toggleCollapsed(it.header)
                                     }
 
-                                    is DrawerItem.SignIn -> {}
                                 }
                             },
                             onAddClick = addToDrawer,
                             onErrorClick = {
                                 context.startActivity(Intent(context, MainPreferences::class.java))
                             },
-                            onSignIn = {},
                             searchButtonInset = searchButtonInset,
                             searchOnTop = true,
                         )

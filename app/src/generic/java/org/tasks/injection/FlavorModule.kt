@@ -25,7 +25,6 @@ class FlavorModule {
 
     @Provides
     fun getPlatformConfiguration() = PlatformConfiguration(
-        supportsTasksOrg = false,
         supportsCaldav = true,
         supportsGoogleTasks = true,
         supportsBackupImport = true,

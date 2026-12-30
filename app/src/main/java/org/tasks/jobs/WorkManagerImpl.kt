@@ -34,13 +34,10 @@ import org.tasks.date.DateTimeUtils.newDateTime
 import org.tasks.feed.BlogFeedMode
 import org.tasks.jobs.DriveUploader.Companion.EXTRA_PURGE
 import org.tasks.jobs.DriveUploader.Companion.EXTRA_URI
-import org.tasks.jobs.MigrateLocalWork.Companion.EXTRA_ACCOUNT
-import org.tasks.jobs.MigrateLocalWork.Companion.EXTRA_LOCAL_ACCOUNT
 import org.tasks.sync.SyncSource
 import org.tasks.jobs.WorkManager.Companion.REMOTE_CONFIG_INTERVAL_HOURS
 import org.tasks.jobs.WorkManager.Companion.TAG_BACKGROUND_SYNC
 import org.tasks.jobs.WorkManager.Companion.TAG_BACKUP
-import org.tasks.jobs.WorkManager.Companion.TAG_MIGRATE_LOCAL
 import org.tasks.jobs.WorkManager.Companion.TAG_NOTIFICATIONS
 import org.tasks.jobs.WorkManager.Companion.TAG_REFRESH
 import org.tasks.jobs.WorkManager.Companion.TAG_REMOTE_CONFIG
@@ -71,17 +68,6 @@ class WorkManagerImpl(
             OneTimeWorkRequest.Builder(UpdateCalendarWork::class.java)
                 .setInputData(UpdateCalendarWork.EXTRA_ID to task.id)
         )
-    }
-
-    @SuppressLint("EnqueueWork")
-    override fun migrateLocalTasks(localAccount: CaldavAccount, tasksAccount: CaldavAccount) {
-        val builder = OneTimeWorkRequest.Builder(MigrateLocalWork::class.java)
-                .setInputData(
-                    EXTRA_LOCAL_ACCOUNT to localAccount.uuid,
-                    EXTRA_ACCOUNT to tasksAccount.uuid,
-                )
-                .setConstraints(networkConstraints)
-        enqueue(workManager.beginUniqueWork(TAG_MIGRATE_LOCAL, APPEND_OR_REPLACE, builder.build()))
     }
 
     @SuppressLint("EnqueueWork")

@@ -10,13 +10,9 @@ import org.koin.dsl.koinApplication
 import org.tasks.PlatformConfiguration
 import org.tasks.TaskRequests
 import org.tasks.analytics.Reporting
-import org.tasks.auth.SignInHandler
-import org.tasks.auth.TasksServerEnvironment
 import org.tasks.broadcast.RefreshEvents
-import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AppPlatform
 import org.tasks.compose.chips.ChipDataProvider
-import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TagDataDao
@@ -96,8 +92,6 @@ class AppGraphTest {
             HeaderFormatter::class,
             Notifier::class,
             RefreshEvents::class,
-            SignInHandler::class,
-            TasksServerEnvironment::class,
         )
 
         private val injectedByComposables = listOf(
@@ -109,7 +103,6 @@ class AppGraphTest {
             FilterPreferenceCodec::class,
             GoogleTaskListSettingsViewModel::class,
             LogExporter::class,
-            NewListAccounts::class,
             PendingTaskSaves::class,
             PlatformConfiguration::class,
             RefreshEvents::class,
@@ -120,7 +113,6 @@ class AppGraphTest {
             SyncAdapters::class,
             TagDataDao::class,
             TaskRequests::class,
-            TasksAccountDataRepository::class,
             TasksPreferences::class,
             UpgradeState::class,
         )

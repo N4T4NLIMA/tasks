@@ -20,8 +20,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.tasks.R
 import org.tasks.analytics.Firebase
-import org.tasks.caldav.TasksAccountDataRepository
-import org.tasks.data.NewListAccounts
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
@@ -41,12 +39,13 @@ class MainActivityViewModel @Inject constructor(
     private val defaultFilterProvider: DefaultFilterProvider,
     @ApplicationContext private val applicationContext: Context,
     private val caldavDao: CaldavDao,
-    private val accountDataRepository: TasksAccountDataRepository,
     private val firebase: Firebase,
     private val tasksPreferences: TasksPreferences,
     val drawerViewModel: DrawerViewModel,
-    newListAccounts: NewListAccounts,
-) : ViewModel(), NewListAccounts by newListAccounts {
+) : ViewModel() {
+
+    suspend fun getAccount(id: Long) = caldavDao.getAccount(id)
+
 
     data class State(
         val filter: Filter,
@@ -172,5 +171,5 @@ class MainActivityViewModel @Inject constructor(
     }
 
     suspend fun accountForNewList(): CaldavAccount =
-        caldavDao.getOrCreateAccountForNewList(accountDataRepository)
+        caldavDao.getOrCreateAccountForNewList()
 }

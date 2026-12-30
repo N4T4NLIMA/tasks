@@ -42,7 +42,7 @@ fun rememberDrawerAddHandler(
                     ?.let { viewModel.setFilter(it) }
             }
         }
-    val createList = rememberNewListHandler(viewModel) { filter ->
+    val createList = rememberNewListHandler { filter ->
         filter?.let { viewModel.setFilter(it) }
     }
 
@@ -61,7 +61,6 @@ fun rememberDrawerAddHandler(
 
                 REQUEST_NEW_LIST ->
                     when (item.header.subheaderType) {
-                        NavigationDrawerSubheader.SubheaderType.TASKS,
                         NavigationDrawerSubheader.SubheaderType.CALDAV ->
                             viewModel.getAccount(item.header.id.toLong())?.let(createList)
 

@@ -3,14 +3,11 @@ package org.tasks.injection
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koin.core.annotation.KoinInternalApi
 import org.koin.core.definition.Kind
 import org.koin.dsl.koinApplication
 import org.mockito.Mockito.mock
-import org.tasks.auth.SignInHandler
-import org.tasks.auth.TasksOrgAccountSignInHandler
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.metadata.TagMetadataActivation
 import org.tasks.compose.AppPlatform
@@ -38,8 +35,7 @@ class KoinBridgeTest {
     @Test
     fun everyBridgedTypeResolvesToWhatHiltProvides() {
         forwardedMethods.forEach { method ->
-            val qualifier = HiltSignInHandler.takeIf { method.name == "signInHandler" }
-            assertSame(method.name, method.invoke(bridge), koin.get<Any>(method.returnType.kotlin, qualifier))
+            assertSame(method.name, method.invoke(bridge), koin.get<Any>(method.returnType.kotlin))
         }
     }
 
@@ -60,14 +56,6 @@ class KoinBridgeTest {
         assertSame(bridge.composeRefreshBroadcaster(), koin.get<RefreshEvents>())
         assertSame(bridge.appPlatform(), koin.get<AppPlatform>())
         assertSame(bridge.logExporter(), koin.get<LogExporter>())
-    }
-
-    @Test
-    fun tasksOrgSignInStartsFromTheExistingAccount() {
-        val withApp = koinApplication { modules(hiltForwardsModule(bridge), androidAppModule) }
-
-        assertTrue(withApp.koin.get<SignInHandler>() is TasksOrgAccountSignInHandler)
-        withApp.close()
     }
 
     @OptIn(KoinInternalApi::class)

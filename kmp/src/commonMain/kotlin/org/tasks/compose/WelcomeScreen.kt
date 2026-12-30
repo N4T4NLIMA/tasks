@@ -1,8 +1,5 @@
 package org.tasks.compose
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,20 +16,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,7 +49,6 @@ import tasks.kmp.generated.resources.returning_user_import_backup
 import tasks.kmp.generated.resources.tasks_org
 import tasks.kmp.generated.resources.terms_of_service_proper
 import org.tasks.TasksUrls
-import org.tasks.auth.TasksServerEnvironment
 
 @Composable
 fun WelcomeScreenLayout(
@@ -70,26 +59,7 @@ fun WelcomeScreenLayout(
     onContinueWithoutSync: () -> Unit,
     onImportBackup: () -> Unit = {},
     openLegalUrl: (String) -> Unit,
-    environments: List<TasksServerEnvironment.Environment> = emptyList(),
-    currentEnvironment: String = TasksServerEnvironment.ENV_PRODUCTION,
-    onSelectEnvironment: (String) -> Unit = {},
 ) {
-    var showNetButton by remember { mutableStateOf(currentEnvironment != TasksServerEnvironment.ENV_PRODUCTION) }
-    var tapCount by remember { mutableIntStateOf(0) }
-    var showEnvironmentSelector by remember { mutableStateOf(false) }
-
-    if (showEnvironmentSelector) {
-        EnvironmentSelectorDialog(
-            environments = environments,
-            currentEnvironment = currentEnvironment,
-            onSelect = { env ->
-                onSelectEnvironment(env)
-                showEnvironmentSelector = false
-            },
-            onDismiss = { showEnvironmentSelector = false },
-        )
-    }
-
     Scaffold { paddingValues ->
         Box(
             modifier = Modifier
@@ -98,17 +68,6 @@ fun WelcomeScreenLayout(
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val isCompact = maxHeight < 500.dp
-                val iconModifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        tapCount++
-                        if (tapCount >= 7) {
-                            tapCount = 0
-                            showNetButton = true
-                        }
-                    }
                 if (isCompact) {
                     Row(
                         modifier = Modifier
@@ -125,7 +84,7 @@ fun WelcomeScreenLayout(
                                 painter = painterResource(Res.drawable.ic_round_icon),
                                 contentDescription = stringResource(Res.string.tasks_org),
                                 tint = Color.Unspecified,
-                                modifier = iconModifier.size(120.dp)
+                                modifier = Modifier.size(120.dp)
                             )
                         }
                         WelcomeContent(
@@ -154,7 +113,7 @@ fun WelcomeScreenLayout(
                             painter = painterResource(Res.drawable.ic_round_icon),
                             contentDescription = stringResource(Res.string.tasks_org),
                             tint = Color.Unspecified,
-                            modifier = iconModifier.size(152.dp)
+                            modifier = Modifier.size(152.dp)
                         )
                         Spacer(modifier = Modifier.weight(1f))
                         WelcomeContent(
@@ -166,70 +125,6 @@ fun WelcomeScreenLayout(
                             onImportBackup = onImportBackup,
                             openLegalUrl = openLegalUrl,
                             modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
-            if (showNetButton) {
-                Text(
-                    text = "\u03C0",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                        .clickable { showEnvironmentSelector = true },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EnvironmentSelectorDialog(
-    environments: List<TasksServerEnvironment.Environment>,
-    currentEnvironment: String,
-    onSelect: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val dialogColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    TasksDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = dialogColor,
-            tonalElevation = 6.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                environments.forEach { env ->
-                    val selected = env.key == currentEnvironment
-                    OutlinedCard(
-                        onClick = { onSelect(env.key) },
-                        border = BorderStroke(
-                            width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                        ),
-                        colors = CardDefaults.outlinedCardColors(
-                            containerColor = dialogColor,
-                        ),
-                    ) {
-                        Text(
-                            text = env.label,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
                         )
                     }
                 }

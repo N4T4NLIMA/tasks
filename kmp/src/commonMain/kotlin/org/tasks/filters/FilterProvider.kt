@@ -36,7 +36,7 @@ import tasks.kmp.generated.resources.this_device_only
 
 private fun CaldavAccount.drawerSubtitle(multipleTypes: Boolean): StringResource? = when {
     multipleTypes && isLocalList -> Res.string.this_device_only
-    multipleTypes || isGoogleTasks || isTasksOrg -> composeTitle
+    multipleTypes || isGoogleTasks -> composeTitle
     else -> null
 }
 
@@ -281,7 +281,6 @@ class FilterProvider @Inject constructor(
                 account.error?.isNotBlank() ?: false,
                 collapsed,
                 when {
-                    account.isTasksOrg -> SubheaderType.TASKS
                     else -> SubheaderType.CALDAV
                 },
                 account.id.toString(),

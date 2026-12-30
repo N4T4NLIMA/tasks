@@ -568,9 +568,3 @@ AND cdl_account IN (SELECT cda_uuid FROM caldav_accounts WHERE cda_account_type 
         fun Long.toAppleEpoch(): Long = (this - APPLE_EPOCH) / 1000
     }
 }
-
-suspend fun CaldavDao.tasksAccount(): CaldavAccount? =
-    getAccounts().firstOrNull { it.isTasksOrg }
-
-suspend fun CaldavDao.tasksOrgAccount(): CaldavAccount? =
-    getAccounts(listOf(CaldavAccount.TYPE_TASKS)).firstOrNull()

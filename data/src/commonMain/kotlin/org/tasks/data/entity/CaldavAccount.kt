@@ -50,10 +50,6 @@ data class CaldavAccount(
     val isCaldavAccount: Boolean
         get() = accountType == TYPE_CALDAV
 
-    val isTasksOrg: Boolean
-        get() = accountType == TYPE_TASKS ||
-                (accountType == TYPE_CALDAV && url?.matches(Regex("https://(staging|caldav)\\.tasks\\.org/.*")) == true)
-
     val pushesRemoteParent: Boolean
         get() = pushesRemoteParent(accountType)
 

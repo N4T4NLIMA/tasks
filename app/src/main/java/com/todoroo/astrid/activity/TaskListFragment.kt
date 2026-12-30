@@ -106,7 +106,6 @@ import org.tasks.analytics.Firebase
 import org.tasks.xr.isXrSupported
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
-import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AlarmsDisabledBanner
 import org.tasks.compose.AppUpdatedBanner
 import org.tasks.compose.BlogBanner
@@ -216,7 +215,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     @Inject lateinit var taskListEventBus: TaskListEventBus
     @Inject lateinit var database: Database
     @Inject lateinit var theme: Theme
-    @Inject lateinit var tasksAccountDataRepository: TasksAccountDataRepository
 
     private val listViewModel: TaskListViewModel by viewModels()
     private val mainViewModel: MainActivityViewModel by activityViewModels()
@@ -931,7 +929,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             quickAddText = ""
         } else {
             Timber.e("createNewTask(): No writable list")
-            val account = caldavDao.getOrCreateAccountForNewList(tasksAccountDataRepository)
+            val account = caldavDao.getOrCreateAccountForNewList()
             listSettingsRequest.launch(
                 Intent(activity, account.listSettingsClass())
                     .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)

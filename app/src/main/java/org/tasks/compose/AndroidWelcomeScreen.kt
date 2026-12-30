@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.tasks.TasksApplication.Companion.IS_GENERIC
-import org.tasks.auth.TasksServerEnvironment
 
 @Composable
 fun WelcomeScreen(
@@ -21,9 +20,6 @@ fun WelcomeScreen(
     onContinueWithoutSync: () -> Unit,
     onImportBackup: () -> Unit,
     openLegalUrl: (String) -> Unit,
-    environments: List<TasksServerEnvironment.Environment>,
-    currentEnvironment: String,
-    onSelectEnvironment: (String) -> Unit,
 ) {
     val importUri by importViewModel.importUri.collectAsStateWithLifecycle()
 
@@ -55,8 +51,5 @@ fun WelcomeScreen(
             importBackupLauncher.launch(filePickerIntent)
         },
         openLegalUrl = openLegalUrl,
-        environments = environments,
-        currentEnvironment = currentEnvironment,
-        onSelectEnvironment = onSelectEnvironment,
     )
 }
