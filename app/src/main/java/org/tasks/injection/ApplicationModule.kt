@@ -27,29 +27,18 @@ import org.tasks.analytics.Firebase
 import org.tasks.analytics.Reporting
 import org.tasks.audio.SoundPlayer
 import org.tasks.auth.DeviceGoogleTasksSignIn
-import org.tasks.ForegroundActivity
-import org.tasks.auth.OAuthSignInHandler
-import org.tasks.auth.SchemeRedirect
-import org.tasks.auth.SignInHandler
-import org.tasks.auth.TasksOAuthClient
-import org.tasks.auth.TasksOAuthSignIn
-import org.tasks.auth.TasksServerEnvironment
-import org.tasks.auth.oauthClient
-import org.tasks.auth.tasksOAuthSignIn
+import org.tasks.auth.CannotAccessAccountSignIn
+import org.tasks.auth.PlatformSignIn
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.caldav.CaldavClientProvider
 import org.tasks.caldav.FileStorage
-import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.VtodoCache
 import org.tasks.caldav.metadata.TagMetadataEditor
 import org.tasks.caldav.metadata.TagMetadataSync
 import org.tasks.calendars.CalendarHelper
-import org.tasks.compose.accounts.Platform
 import org.tasks.compose.drawer.DrawerConfiguration
-import org.tasks.data.NewListAccounts
 import org.tasks.data.TaskSaver
-import org.tasks.data.TasksNewListAccounts
 import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.Astrid2ContentProviderDao
 import org.tasks.data.dao.CaldavDao
@@ -310,65 +299,24 @@ class ApplicationModule {
     @Provides
     fun providesCaldavClientProvider(
         encryption: KeyStoreEncryption,
-        tasksPreferences: TasksPreferences,
-        environment: TasksServerEnvironment,
         httpClientFactory: KtorClientFactory,
     ): CaldavClientProvider = CaldavClientProvider(
         encryption = encryption,
-        tasksPreferences = tasksPreferences,
-        environment = environment,
         httpClientFactory = httpClientFactory,
     )
 
     @Provides
-    @Singleton
-    fun providesSchemeRedirect(@ApplicationContext context: Context): SchemeRedirect =
-        SchemeRedirect(context)
-
-    @Provides
-    @Singleton
-    fun providesTasksOAuthClient(httpClientFactory: HttpClientFactory): TasksOAuthClient =
-        httpClientFactory.oauthClient(foreground = false)
-
-    @Provides
-    fun providesSignInHandler(
-        signIn: TasksOAuthSignIn,
+    fun providesGoogleSignIn(
         googleAccountPicker: GoogleAccountPicker,
         caldavDao: CaldavDao,
         firebase: Firebase,
-        foregroundActivity: ForegroundActivity,
-    ): SignInHandler = OAuthSignInHandler(
-        signIn = signIn,
-        oauthPlatforms = setOf(Platform.TASKS_ORG),
-        platformSignIns = mapOf(
-            Platform.GOOGLE_TASKS to DeviceGoogleTasksSignIn(
-                googleAccountPicker = googleAccountPicker,
-                caldavDao = caldavDao,
-                analytics = firebase,
-                authorizedOnAccountChosen = true,
-            ),
-        ),
-    )
-
-    @Provides
-    @Singleton
-    fun providesTasksOAuthSignIn(
-        caldavDao: CaldavDao,
-        encryption: KeyStoreEncryption,
-        environment: TasksServerEnvironment,
-        clientProvider: CaldavClientProvider,
-        redirect: SchemeRedirect,
-        httpClientFactory: HttpClientFactory,
-        firebase: Firebase,
-        accountData: TasksAccountDataRepository,
-    ): TasksOAuthSignIn = httpClientFactory.tasksOAuthSignIn(
-        caldavDao = caldavDao,
-        encryption = encryption,
-        serverEnvironment = environment,
-        clientFactory = clientProvider,
-        analytics = firebase,
-        redirect = redirect,
-        accountData = accountData,
+    ): PlatformSignIn = CannotAccessAccountSignIn(
+        DeviceGoogleTasksSignIn(
+            googleAccountPicker = googleAccountPicker,
+            caldavDao = caldavDao,
+            analytics = firebase,
+            authorizedOnAccountChosen = true,
+        )
     )
 
     @Provides
@@ -397,9 +345,6 @@ class ApplicationModule {
         appPreferences: AppPreferences,
         crashReporting: CrashReporting,
     ) = BlogFeedChecker(httpClientFactory, tasksPreferences, appPreferences, crashReporting)
-
-    @Provides
-    fun providesNewListAccounts(impl: TasksNewListAccounts): NewListAccounts = impl
 
     @Provides
     fun providesTagMetadataEditor(impl: TagMetadataSync): TagMetadataEditor = impl

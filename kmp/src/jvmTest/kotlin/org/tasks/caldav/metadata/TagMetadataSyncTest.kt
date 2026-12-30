@@ -691,13 +691,11 @@ class TagMetadataSyncTest : DatabaseTest() {
     }
 
     @Test
-    fun `new account toggle is interactable and unclaimed when no primary exists`() = runBlocking {
+    fun `new account toggle is unclaimed when no primary exists`() = runBlocking {
         val toggle = sync.newAccountToggleState()
 
         assertTrue(toggle.visible)
         assertFalse(toggle.checked)
-        assertTrue(toggle.interactable)
-        assertFalse(toggle.forcedByTasksOrg)
         assertNull(toggle.otherPrimary)
     }
 
@@ -710,20 +708,7 @@ class TagMetadataSyncTest : DatabaseTest() {
 
         assertTrue(toggle.visible)
         assertFalse(toggle.checked)
-        assertTrue(toggle.interactable)
         assertEquals("Personal", toggle.otherPrimary)
-    }
-
-    @Test
-    fun `new account toggle is locked off when a tasks org account forces the primary`() = runBlocking {
-        caldavDao.insert(CaldavAccount(accountType = CaldavAccount.TYPE_TASKS, uuid = "tasks-org"))
-
-        val toggle = sync.newAccountToggleState()
-
-        assertTrue(toggle.visible)
-        assertFalse(toggle.checked)
-        assertFalse(toggle.interactable)
-        assertTrue(toggle.forcedByTasksOrg)
     }
 
     @Test

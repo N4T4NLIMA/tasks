@@ -76,9 +76,6 @@ sealed class SettingsDestination(val titleRes: StringResource) : SettingsPane {
 data class LocalAccountSettingsPane(val accountId: Long) : SettingsPane
 
 @CommonParcelize
-data class TasksAccountSettingsPane(val uuid: String) : SettingsPane
-
-@CommonParcelize
 data class CaldavAccountSettingsPane(val accountId: Long) : SettingsPane
 
 @CommonParcelize

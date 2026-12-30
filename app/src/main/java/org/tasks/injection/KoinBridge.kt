@@ -13,22 +13,16 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.Module
-import org.koin.core.qualifier.named
-import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.tasks.PlatformConfiguration
 import org.tasks.analytics.Reporting
 import org.tasks.api.ApiQueryEngine
 import org.tasks.api.ApiWriter
-import org.tasks.auth.SignInHandler
-import org.tasks.auth.TasksOrgAccountSignInHandler
-import org.tasks.auth.TasksServerEnvironment
 import org.tasks.broadcast.ComposeRefreshBroadcaster
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.CaldavClientFactory
 import org.tasks.caldav.CaldavSynchronizer
-import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.caldav.VtodoCache
 import org.tasks.caldav.iCalendar
 import org.tasks.caldav.metadata.TagMetadataActivation
@@ -39,7 +33,6 @@ import org.tasks.compose.AppPlatform
 import org.tasks.logging.AndroidLogExporter
 import org.tasks.logging.LogExporter
 import org.tasks.compose.chips.ChipDataProvider
-import org.tasks.data.NewListAccounts
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.SubtaskTreeWriter
 import org.tasks.data.TaskMover
@@ -72,7 +65,6 @@ import org.tasks.security.Encryption
 import org.tasks.security.KeyStoreEncryption
 import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
-import org.tasks.service.TaskMigrator
 import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.tasklist.HeaderFormatter
@@ -93,11 +85,9 @@ interface HiltBridge {
     fun syncAdapters(): SyncAdapters
     fun pendingTaskSaves(): PendingTaskSaves
     fun repeatRuleToString(): RepeatRuleToString
-    fun newListAccounts(): NewListAccounts
     fun refreshBroadcaster(): RefreshBroadcaster
     @ApplicationScope fun applicationScope(): CoroutineScope
     fun vtodoCache(): VtodoCache
-    fun tasksServerEnvironment(): TasksServerEnvironment
     fun headerFormatter(): HeaderFormatter
     fun chipDataProvider(): ChipDataProvider
     fun caldavListCache(): CaldavListCache
@@ -109,12 +99,10 @@ interface HiltBridge {
     fun apiQueryEngine(): ApiQueryEngine
     fun tagMetadataSync(): TagMetadataSync
     fun tagMetadataEditor(): TagMetadataEditor
-    fun tasksAccountDataRepository(): TasksAccountDataRepository
     fun apiWriter(): ApiWriter
     fun alarmService(): AlarmService
     fun timerPlugin(): TimerPlugin
     fun taskMover(): TaskMover
-    fun taskMigrator(): TaskMigrator
     fun taskDeleter(): TaskDeleter
     fun subtaskTreeWriter(): SubtaskTreeWriter
     fun iCalendar(): iCalendar
@@ -126,7 +114,6 @@ interface HiltBridge {
     fun platformConfiguration(): PlatformConfiguration
     fun notifier(): Notifier
     fun backgroundWork(): BackgroundWork
-    fun signInHandler(): SignInHandler
     fun taskDao(): TaskDao
     fun locationDao(): LocationDao
     fun principalDao(): PrincipalDao
@@ -155,11 +142,9 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.syncAdapters() }
     factory { bridge.pendingTaskSaves() }
     factory { bridge.repeatRuleToString() }
-    factory { bridge.newListAccounts() }
     factory { bridge.refreshBroadcaster() }
     factory { bridge.applicationScope() }
     factory { bridge.vtodoCache() }
-    factory { bridge.tasksServerEnvironment() }
     factory { bridge.headerFormatter() }
     factory { bridge.chipDataProvider() }
     factory { bridge.caldavListCache() }
@@ -172,12 +157,10 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.tagMetadataSync() }
     factory<TagMetadataActivation> { bridge.tagMetadataSync() }
     factory { bridge.tagMetadataEditor() }
-    factory { bridge.tasksAccountDataRepository() }
     factory { bridge.apiWriter() }
     factory { bridge.alarmService() }
     factory { bridge.timerPlugin() }
     factory { bridge.taskMover() }
-    factory { bridge.taskMigrator() }
     factory { bridge.taskDeleter() }
     factory { bridge.subtaskTreeWriter() }
     factory { bridge.iCalendar() }
@@ -189,7 +172,6 @@ fun hiltForwardsModule(bridge: HiltBridge): Module = module {
     factory { bridge.platformConfiguration() }
     factory { bridge.notifier() }
     factory { bridge.backgroundWork() }
-    factory(HiltSignInHandler) { bridge.signInHandler() }
     factory { bridge.taskDao() }
     factory { bridge.locationDao() }
     factory { bridge.principalDao() }
@@ -223,12 +205,7 @@ fun Application.startKoinOverHilt() {
     }
 }
 
-internal val HiltSignInHandler = named("hiltSignInHandler")
-
 val androidAppModule: Module = module {
-    factory {
-        TasksOrgAccountSignInHandler(delegate = get(HiltSignInHandler), caldavDao = get())
-    } bind SignInHandler::class
     viewModel { params ->
         val invokers = get<InvokerFactory>()
         GoogleTaskListSettingsViewModel(

@@ -102,7 +102,6 @@ fun TaskEditScreen(
     viewModel: TaskEditViewModel,
     filterPickerViewModel: FilterPickerViewModel,
     onCreateList: (accountId: Long) -> Unit = {},
-    onSignIn: () -> Unit = {},
     backHandlerEnabled: Boolean = true,
     filterTint: Int = 0,
     onOpenSubtask: (taskId: Long, remoteId: String, isDraft: Boolean) -> Unit = { _, _, _ -> },
@@ -532,7 +531,6 @@ fun TaskEditScreen(
                                     onCreateList(accountId)
                                 }
                             },
-                            onSignIn = onSignIn,
                             onDismiss = {
                                 showListPicker = false
                                 filterPickerViewModel.onQueryChange("")

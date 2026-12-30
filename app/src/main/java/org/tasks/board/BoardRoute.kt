@@ -57,7 +57,6 @@ import org.tasks.compose.SaveFailureSnackbar
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.compose.edit.LocalTaskEditDependencies
 import org.tasks.compose.edit.TaskEditDependencies
-import org.tasks.data.NewListAccounts
 import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.data.SubtaskTreeRegistry
 import org.tasks.data.dao.CaldavDao
@@ -91,7 +90,6 @@ fun BoardRoute(
     onTaskOpened: () -> Unit,
     onBack: () -> Unit,
     onAddClick: (DrawerItem.Header) -> Unit,
-    onSignIn: () -> Unit,
     onErrorClick: () -> Unit,
     onNewTask: () -> Unit,
     accountForNewList: suspend () -> CaldavAccount,
@@ -102,7 +100,7 @@ fun BoardRoute(
     pendingSaves: PendingTaskSaves,
     treeRegistry: SubtaskTreeRegistry,
     caldavDao: CaldavDao,
-    newListAccounts: NewListAccounts,
+    getAccount: suspend (Long) -> CaldavAccount?,
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         pendingSaves.flushPending()
@@ -183,7 +181,6 @@ fun BoardRoute(
             onFilterChange = onFilterChange,
             onBack = onBack,
             onAddClick = onAddClick,
-            onSignIn = onSignIn,
             onErrorClick = onErrorClick,
             onSort = { showSortSheet = true },
             onNewTask = {
@@ -214,9 +211,8 @@ fun BoardRoute(
                         onOpenSubtask = editors::openSubtask,
                         onClose = { editors.close(destination) },
                         onListsChanged = drawerViewModel::updateFilters,
-                        onSignIn = onSignIn,
                         newListDialog = { accountId, onDismiss ->
-                            NewListLauncher(newListAccounts, accountId, onDismiss)
+                            NewListLauncher(getAccount, accountId, onDismiss)
                         },
                     )
                 }
@@ -234,16 +230,16 @@ fun BoardRoute(
 
 @Composable
 private fun NewListLauncher(
-    accounts: NewListAccounts,
+    getAccount: suspend (Long) -> CaldavAccount?,
     accountId: Long,
     onDismiss: (CaldavFilter?) -> Unit,
 ) {
     val currentOnDismiss by rememberUpdatedState(onDismiss)
-    val createList = rememberNewListHandler(accounts) { currentOnDismiss(it as? CaldavFilter) }
+    val createList = rememberNewListHandler { currentOnDismiss(it as? CaldavFilter) }
     var launched by rememberSaveable(accountId) { mutableStateOf(false) }
     LaunchedEffect(accountId) {
         if (launched) return@LaunchedEffect
-        val account = accounts.getAccount(accountId)
+        val account = getAccount(accountId)
         if (account == null) {
             currentOnDismiss(null)
             return@LaunchedEffect

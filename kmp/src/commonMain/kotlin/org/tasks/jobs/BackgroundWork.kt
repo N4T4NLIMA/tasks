@@ -1,6 +1,5 @@
 package org.tasks.jobs
 
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.Task
 import org.tasks.sync.SyncSource
 import org.tasks.time.DateTimeUtils2
@@ -17,5 +16,4 @@ interface BackgroundWork {
     fun updateBackgroundSync() {}
 
 
-    fun migrateLocalTasks(localAccount: CaldavAccount, tasksAccount: CaldavAccount) {}
 }

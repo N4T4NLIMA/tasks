@@ -3,7 +3,6 @@ package org.tasks.jobs
 import android.net.Uri
 import org.tasks.data.entity.Task
 import org.tasks.BuildConfig
-import org.tasks.data.entity.CaldavAccount
 import org.tasks.sync.SyncSource
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
@@ -11,7 +10,6 @@ interface WorkManager : BackgroundWork {
 
     override fun updateCalendar(task: Task)
 
-    override fun migrateLocalTasks(localAccount: CaldavAccount, tasksAccount: CaldavAccount)
 
     override suspend fun sync(source: SyncSource)
 
@@ -39,7 +37,6 @@ interface WorkManager : BackgroundWork {
         const val TAG_SYNC = "tag_sync"
         const val TAG_BACKGROUND_SYNC = "tag_background_sync"
         const val TAG_REMOTE_CONFIG = "tag_remote_config"
-        const val TAG_MIGRATE_LOCAL = "tag_migrate_local"
         const val TAG_NOTIFICATIONS = "tag_notifications"
         const val TAG_BLOG_FEED = "tag_blog_feed"
         const val BLOG_FEED_INTERVAL_HOURS = 24.toLong()

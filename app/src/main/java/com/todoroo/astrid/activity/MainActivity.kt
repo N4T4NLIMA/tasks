@@ -67,7 +67,6 @@ import org.tasks.R
 import org.tasks.TasksApplication.Companion.IS_GOOGLE_PLAY
 import org.tasks.analytics.Constants
 import org.tasks.analytics.Firebase
-import org.tasks.auth.TasksServerEnvironment
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.caldav.CaldavSignInActivity
 import org.tasks.compose.AddAccountDestination
@@ -132,7 +131,6 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var caldavDao: CaldavDao
     @Inject lateinit var workManager: WorkManager
     @Inject lateinit var tasksPreferences: TasksPreferences
-    @Inject lateinit var serverEnvironment: TasksServerEnvironment
     @Inject lateinit var configuration: PlatformConfiguration
     @Inject lateinit var boardViewModelFactory: BoardViewModelFactory
     @Inject lateinit var boardEditViewModelFactory: BoardEditViewModelFactory
@@ -227,10 +225,6 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
 
-                    val currentEnv by tasksPreferences
-                        .flow(TasksPreferences.serverEnvironment, TasksServerEnvironment.ENV_PRODUCTION)
-                        .collectAsStateWithLifecycle(TasksServerEnvironment.ENV_PRODUCTION)
-
                     val needsCloudOnboarding by viewModel.needsCloudOnboarding
                         .collectAsStateWithLifecycle(null)
                     val importViewModel: ImportTasksViewModel = hiltViewModel()
@@ -291,7 +285,6 @@ class MainActivity : AppCompatActivity() {
                                 },
                                 onBack = { navController.popBackStackIfCurrent(backStackEntry) },
                                 onAddClick = addToDrawer,
-                                onSignIn = {},
                                 onErrorClick = {
                                     startActivity(Intent(this@MainActivity, MainPreferences::class.java))
                                 },
@@ -304,7 +297,7 @@ class MainActivity : AppCompatActivity() {
                                 pendingSaves = pendingSaves,
                                 treeRegistry = subtaskTrees,
                                 caldavDao = caldavDao,
-                                newListAccounts = viewModel,
+                                getAccount = viewModel::getAccount,
                             )
                         }
                         composable<SearchDestination> { backStackEntry ->
@@ -396,13 +389,6 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 },
                                 openLegalUrl = { url -> openUri(url) },
-                                environments = serverEnvironment.environments,
-                                currentEnvironment = currentEnv,
-                                onSelectEnvironment = { env ->
-                                    lifecycleScope.launch {
-                                        serverEnvironment.setEnvironment(env)
-                                    }
-                                },
                             )
                         }
                         composable<AddAccountDestination> { backStackEntry ->

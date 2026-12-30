@@ -61,12 +61,10 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.PrincipalDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.ERROR_PURCHASE_TOKEN_IN_USE
-import org.tasks.data.entity.CaldavAccount.Companion.ERROR_UNAUTHORIZED
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_NEXTCLOUD
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_OPEN_XCHANGE
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_OWNCLOUD
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_SABREDAV
-import org.tasks.data.entity.CaldavAccount.Companion.SERVER_TASKS
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_UNKNOWN
 import org.tasks.data.entity.CaldavCalendar
 import org.tasks.data.entity.CaldavCalendar.Companion.ACCESS_OWNER
@@ -84,7 +82,6 @@ import org.tasks.data.entity.Task
 import org.tasks.http.NetworkException
 import org.tasks.http.httpStatusMessage
 import co.touchlab.kermit.Logger
-import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 
 private const val TAG = "CaldavSync"
@@ -101,27 +98,21 @@ class CaldavSynchronizer @Inject constructor(
     private val iCal: iCalendar,
     private val principalDao: PrincipalDao,
     private val vtodoCache: VtodoCache,
-    private val accountDataRepository: TasksAccountDataRepository,
     private val tagMetadataSync: TagMetadataSync,
 ) {
     suspend fun sync(account: CaldavAccount) {
         Logger.d(TAG) { "Synchronizing $account" }
         if (account.password.isNullOrBlank()) {
-            setError(account, if (account.isTasksOrg) {
-                ERROR_UNAUTHORIZED
-            } else {
-                getString(Res.string.password_required)
-            })
+            setError(account, getString(Res.string.password_required))
             return
         }
         try {
             synchronize(account)
             if (account.lastSync == 0L) {
                 val taskCount = caldavDao.getTaskCountForAccount(account.uuid!!)
-                val syncType = if (account.isTasksOrg) Constants.SYNC_TYPE_TASKS_ORG else Constants.SYNC_TYPE_CALDAV
                 reporting.logEvent(
                     INITIAL_SYNC_COMPLETE,
-                    PARAM_TYPE to syncType,
+                    PARAM_TYPE to Constants.SYNC_TYPE_CALDAV,
                     PARAM_SERVER_TYPE to account.serverTypeName,
                     PARAM_TASK_COUNT to taskCount
                 )
@@ -164,9 +155,6 @@ class CaldavSynchronizer @Inject constructor(
     private suspend fun synchronize(account: CaldavAccount) = provider.forAccount(account).use { caldavClient ->
         var serverType = account.serverType
 
-        // Check guest status for Tasks.org accounts
-        val isGuest = caldavClient is TasksClient && isGuest(caldavClient)
-
         val resources = try {
             caldavClient.calendars { headers ->
                 if (serverType == SERVER_UNKNOWN) {
@@ -197,8 +185,7 @@ class CaldavSynchronizer @Inject constructor(
             val remoteName = resource[DisplayName::class]!!.displayName
             val color = resource[CalendarColor::class]?.color ?: 0
             val rawAccess = resource.accessLevel
-            val guestOwned = isGuest && rawAccess == ACCESS_OWNER
-            val access = if (guestOwned) ACCESS_READ_ONLY else rawAccess
+            val access = rawAccess
             val icon = resource[CalendarIcon::class]?.icon?.takeIf { it.isNotBlank() }
 
             if (rawAccess == ACCESS_UNKNOWN) {
@@ -237,14 +224,8 @@ class CaldavSynchronizer @Inject constructor(
                 .principals(account, calendar)
                 .let { principalDao.deleteRemoved(calendar.id, it.map(PrincipalAccess::id)) }
             fetchChanges(account, calendar, resource, caldavClient.httpClient)
-            when {
-                guestOwned -> pushLocalChanges(
-                    account, calendar, caldavClient.httpClient, resource.href,
-                    deleteOnly = true
-                )
-                calendar.access != ACCESS_READ_ONLY -> pushLocalChanges(
-                    account, calendar, caldavClient.httpClient, resource.href
-                )
+            if (calendar.access != ACCESS_READ_ONLY) {
+                pushLocalChanges(account, calendar, caldavClient.httpClient, resource.href)
             }
         }
         if (metadataPulled != null &&
@@ -252,15 +233,6 @@ class CaldavSynchronizer @Inject constructor(
         ) {
             refreshBroadcaster.broadcastRefresh()
         }
-    }
-
-    private suspend fun isGuest(client: TasksClient): Boolean = try {
-        accountDataRepository.fetchAndCache(client)?.guest ?: false
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Logger.e(e) { "Failed to fetch account data" }
-        accountDataRepository.getAccountResponse()?.guest ?: false
     }
 
     private suspend fun isDeletedRemotely(client: CaldavClient, calendar: CaldavCalendar): Boolean {
@@ -300,7 +272,6 @@ class CaldavSynchronizer @Inject constructor(
     private fun getServerType(account: CaldavAccount, headers: Headers): Int {
         val dav = headers.getAll("DAV")?.joinToString(",")
         return when {
-            account.isTasksOrg -> SERVER_TASKS
             dav?.contains("oc-resource-sharing") == true ->
                 if (dav.contains("nextcloud-") || dav.contains("nc-"))
                     SERVER_NEXTCLOUD
@@ -418,13 +389,11 @@ class CaldavSynchronizer @Inject constructor(
         caldavCalendar: CaldavCalendar,
         httpClient: HttpClient,
         httpUrl: Url,
-        deleteOnly: Boolean = false,
     ) {
         for (task in caldavDao.getMoved(caldavCalendar.uuid!!)) {
             deleteRemoteResource(httpClient, httpUrl, caldavCalendar, task)
         }
         for (toPush in dirtyDao.getTasksToPush(caldavCalendar.uuid!!)) {
-            if (deleteOnly && !toPush.task.isDeleted) continue
             pushTask(account, caldavCalendar, toPush.task, toPush.caldavTaskId, toPush.dirtyVersion, httpClient, httpUrl)
         }
     }

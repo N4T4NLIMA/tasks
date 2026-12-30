@@ -15,8 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.tasks.R
-import org.tasks.auth.SignInHandler
-import org.tasks.compose.accounts.Platform
+import org.tasks.auth.PlatformSignIn
 import org.tasks.dialogs.DialogBuilder
 import org.tasks.gtasks.accountErrorMessage
 import javax.inject.Inject
@@ -24,7 +23,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class GtasksLoginActivity : AppCompatActivity() {
     @Inject lateinit var dialogBuilder: DialogBuilder
-    @Inject lateinit var signInHandler: SignInHandler
+    @Inject lateinit var googleSignIn: PlatformSignIn
 
     private var progressDialog: ProgressDialog? = null
 
@@ -32,13 +31,10 @@ class GtasksLoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
             try {
-                signInHandler.signIn(
-                    platform = Platform.GOOGLE_TASKS,
-                    onAuthorized = {
-                        progressDialog = dialogBuilder.newProgressDialog(R.string.gtasks_GLA_authenticating)
-                            .apply { show() }
-                    },
-                )
+                googleSignIn.signIn(loginHint = null) {
+                    progressDialog = dialogBuilder.newProgressDialog(R.string.gtasks_GLA_authenticating)
+                        .apply { show() }
+                }
                 setResult(RESULT_OK)
             } catch (e: CancellationException) {
                 throw e

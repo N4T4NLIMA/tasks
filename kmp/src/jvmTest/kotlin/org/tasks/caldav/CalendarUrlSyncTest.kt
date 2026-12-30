@@ -38,7 +38,7 @@ class CalendarUrlSyncTest : DatabaseTest() {
     private val taskDao = db.taskDao()
     private val preferences = TasksPreferences(InMemoryDataStore())
     private val encryption = testEncryption()
-    private val provider = testClientProvider(preferences, encryption)
+    private val provider = testClientProvider(encryption)
     private val reporting = mock<Reporting>()
     private val iCal = mock<iCalendar>()
     private val synchronizer = CaldavSynchronizer(
@@ -59,7 +59,6 @@ class CalendarUrlSyncTest : DatabaseTest() {
         iCal = iCal,
         principalDao = db.principalDao(),
         vtodoCache = mock(),
-        accountDataRepository = mock(),
         tagMetadataSync = mock { onBlocking { isPrimary(any()) } doReturn false },
     )
     private lateinit var account: CaldavAccount

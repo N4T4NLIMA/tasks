@@ -36,7 +36,6 @@ fun BoardPane(
     editor: (@Composable (TaskEditDestination) -> Unit)?,
     modifier: Modifier = Modifier,
     onAddClick: (DrawerItem.Header) -> Unit = {},
-    onSignIn: () -> Unit = {},
     onErrorClick: () -> Unit = {},
     onNewTask: (() -> Unit)? = null,
     onSort: (() -> Unit)? = null,
@@ -83,7 +82,6 @@ fun BoardPane(
                             closePanel()
                         }
                         is DrawerItem.Header -> onToggleCollapsed(item.header)
-                        is DrawerItem.SignIn -> {}
                     }
                 },
                 onAddClick = { header ->
@@ -92,7 +90,6 @@ fun BoardPane(
                     onAddClick(header)
                 },
                 onErrorClick = onErrorClick,
-                onSignIn = onSignIn,
                 listState = drawerListState,
             )
         },

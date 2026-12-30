@@ -24,7 +24,6 @@ import org.tasks.data.dao.TaskDao
 import org.tasks.filters.Filter
 import org.tasks.filters.FilterProvider
 import org.tasks.filters.NavigationDrawerSubheader
-import org.tasks.filters.SignInPrompt
 import org.tasks.preferences.TasksPreferences
 
 private const val TAG = "DrawerViewModel"
@@ -126,7 +125,6 @@ open class DrawerViewModel(
             hasChildren = childCount > 0,
             header = this,
         )
-        is SignInPrompt -> DrawerItem.SignIn
         else -> throw IllegalArgumentException()
     }
 }

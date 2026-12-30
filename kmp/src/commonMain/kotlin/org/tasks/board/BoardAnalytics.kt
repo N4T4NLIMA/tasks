@@ -25,7 +25,6 @@ fun Analytics.boardFullSpace(enter: Boolean) =
 
 internal fun Filter.boardType(): String = when (this) {
     is CaldavFilter -> when {
-        account.isTasksOrg -> "tasks_org"
         else -> when (account.accountType) {
             CaldavAccount.TYPE_CALDAV -> "caldav"
             CaldavAccount.TYPE_LOCAL -> "local"

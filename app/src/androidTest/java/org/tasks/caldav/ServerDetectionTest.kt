@@ -9,27 +9,11 @@ import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_NEXTCLOUD
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_OPEN_XCHANGE
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_SABREDAV
-import org.tasks.data.entity.CaldavAccount.Companion.SERVER_TASKS
 import org.tasks.data.entity.CaldavAccount.Companion.SERVER_UNKNOWN
 import org.tasks.data.entity.CaldavAccount.Companion.TYPE_CALDAV
-import org.tasks.data.entity.CaldavAccount.Companion.TYPE_TASKS
-import okhttp3.mockwebserver.MockResponse
 
 @HiltAndroidTest
 class ServerDetectionTest : CaldavTest() {
-
-    @Test
-    fun detectTasksServer() = runBlocking {
-        setup(
-            "DAV" to SABREDAV_COMPLIANCE,
-            "x-sabre-version" to "4.1.3",
-            accountType = TYPE_TASKS
-        )
-
-        sync()
-
-        assertEquals(SERVER_TASKS, loadAccount().serverType)
-    }
 
     @Test
     fun detectNextcloudServer() = runBlocking {
@@ -87,17 +71,7 @@ class ServerDetectionTest : CaldavTest() {
             it.copy(id = caldavDao.insert(it))
         }
         this.headers.putAll(headers)
-        if (accountType == TYPE_TASKS) {
-            server.enqueue(
-                MockResponse()
-                    .setResponseCode(200)
-                    .setHeader("Content-Type", "application/json")
-                    .setBody("""{"guest": false}""")
-            )
-            enqueue(NO_CALENDARS, NO_CALENDARS)
-        } else {
-            enqueue(NO_CALENDARS)
-        }
+        enqueue(NO_CALENDARS)
     }
 
     companion object {

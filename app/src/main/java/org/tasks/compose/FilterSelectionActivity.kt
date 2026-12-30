@@ -29,7 +29,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import org.tasks.data.NewListAccounts
+import org.tasks.data.dao.CaldavDao
 import org.tasks.compose.home.rememberNewListHandler
 import org.tasks.compose.pickers.SearchableFilterPicker
 import org.tasks.dialogs.FilterPickerHiltViewModel
@@ -44,7 +44,7 @@ import javax.inject.Inject
 class FilterSelectionActivity : AppCompatActivity() {
 
     @Inject lateinit var theme: Theme
-    @Inject lateinit var newListAccounts: NewListAccounts
+    @Inject lateinit var caldavDao: CaldavDao
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +66,7 @@ class FilterSelectionActivity : AppCompatActivity() {
                         this@FilterSelectionActivity.recreate()
                     }
                 }
-                val createList = rememberNewListHandler(newListAccounts) { filter ->
+                val createList = rememberNewListHandler { filter ->
                     filter ?: return@rememberNewListHandler
                     if (widgetId != -1) {
                         viewModel.updateWidget(widgetId, filter)
@@ -104,10 +104,9 @@ class FilterSelectionActivity : AppCompatActivity() {
                         onAddClick = { header ->
                             scope.launch {
                                 val accountId = header.id.toLongOrNull() ?: return@launch
-                                newListAccounts.getAccount(accountId)?.let(createList)
+                                caldavDao.getAccount(accountId)?.let(createList)
                             }
                         },
-                        onSignIn = {},
                         onClick = { filter ->
                             when (filter) {
                                 is NavigationDrawerSubheader -> {

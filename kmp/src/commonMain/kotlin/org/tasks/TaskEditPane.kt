@@ -18,7 +18,6 @@ fun TaskEditPane(
     onClose: () -> Unit,
     onListsChanged: () -> Unit,
     newListDialog: @Composable (accountId: Long, onDismiss: (CaldavFilter?) -> Unit) -> Unit,
-    onSignIn: () -> Unit = {},
     backHandlerEnabled: Boolean = true,
     filterTint: Int = 0,
     celebrations: Int = 0,
@@ -33,7 +32,6 @@ fun TaskEditPane(
             newListAccountId = accountId
             newListOpenedAt = celebrations
         },
-        onSignIn = onSignIn,
         backHandlerEnabled = backHandlerEnabled,
         filterTint = filterTint,
         onOpenSubtask = onOpenSubtask,

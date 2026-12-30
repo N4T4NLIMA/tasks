@@ -126,11 +126,10 @@ class ResetSyncTest : DatabaseTest() {
             refreshBroadcaster = mock(),
             taskDeleter = taskDeleter,
             reporting = mock(),
-            provider = testClientProvider(preferences, encryption),
+            provider = testClientProvider(encryption),
             iCal = iCal,
             principalDao = db.principalDao(),
             vtodoCache = vtodoCache,
-            accountDataRepository = mock(),
             tagMetadataSync = mock { onBlocking { isPrimary(any()) } doReturn false },
         )
     }

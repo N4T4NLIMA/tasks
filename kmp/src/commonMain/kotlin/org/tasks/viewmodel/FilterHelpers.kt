@@ -24,8 +24,7 @@ suspend fun toggleCollapsed(
     when (subheader.subheaderType) {
         NavigationDrawerSubheader.SubheaderType.PREFERENCE ->
             tasksPreferences.set(booleanPreferencesKey(subheader.id), collapsed)
-        NavigationDrawerSubheader.SubheaderType.CALDAV,
-        NavigationDrawerSubheader.SubheaderType.TASKS ->
+        NavigationDrawerSubheader.SubheaderType.CALDAV ->
             caldavDao.setCollapsed(subheader.id, collapsed)
     }
 }
