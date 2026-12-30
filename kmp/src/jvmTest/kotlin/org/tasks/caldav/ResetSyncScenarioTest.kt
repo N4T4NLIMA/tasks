@@ -406,7 +406,7 @@ class ResetSyncScenarioTest : DatabaseTest() {
         reset()
         dav.failMultiget = 2
 
-        synchronizer.sync(account(), hasPro = true)
+        synchronizer.sync(account())
 
         assertFalse(account().error.isNullOrBlank())
         assertTrue(dav.writes().isEmpty())
@@ -550,7 +550,7 @@ class ResetSyncScenarioTest : DatabaseTest() {
         reset()
         dav.deleteStatus = 500
 
-        synchronizer.sync(account(), hasPro = true)
+        synchronizer.sync(account())
 
         assertNotNull(dav.ics(LIST, "gone.ics"))
         assertTrue(taskDao.fetch(id)!!.isDeleted)
@@ -571,7 +571,7 @@ class ResetSyncScenarioTest : DatabaseTest() {
         reset()
         dav.putStatus = 415
 
-        synchronizer.sync(account(), hasPro = true)
+        synchronizer.sync(account())
 
         assertFalse(account().error.isNullOrBlank())
         assertEquals("Edited", taskDao.fetch(taskId("rich"))!!.title)
@@ -708,7 +708,7 @@ class ResetSyncScenarioTest : DatabaseTest() {
     private suspend fun reset() = Upgrade_15_14_1(caldavDao).run()
 
     private suspend fun sync() {
-        synchronizer.sync(account(), hasPro = true)
+        synchronizer.sync(account())
         val error = account().error
         assertTrue(error, error.isNullOrBlank())
     }

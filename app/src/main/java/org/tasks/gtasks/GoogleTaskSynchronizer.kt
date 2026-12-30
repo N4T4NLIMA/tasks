@@ -68,5 +68,5 @@ class AndroidGoogleTaskSynchronizer @Inject constructor(
         api = { account -> GtasksInvoker(credentials.adapter(account)) },
     )
 
-    suspend fun sync(account: CaldavAccount) = synchronizer.sync(account, hasPro = true)
+    suspend fun sync(account: CaldavAccount) = synchronizer.sync(account)
 }

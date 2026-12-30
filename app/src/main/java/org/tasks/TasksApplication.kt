@@ -37,7 +37,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.tasks.analytics.Firebase
-import org.tasks.billing.Inventory
 import org.tasks.caldav.CaldavClient
 import org.tasks.data.dao.DirtyDao
 import org.tasks.injection.startKoinOverHilt
@@ -65,7 +64,6 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var preferences: Preferences
     @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var buildSetup: BuildSetup
-    @Inject lateinit var inventory: Inventory
     @Inject lateinit var foregroundActivity: ForegroundActivity
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
     @Inject lateinit var upgrader: Lazy<Upgrader>
@@ -91,7 +89,7 @@ class TasksApplication : Application(), Configuration.Provider {
         }
         upgrade()
         createMiscellaneousNotificationChannel()
-        ThemeBase.getThemeBase(preferences, inventory, null).setDefaultNightMode()
+        ThemeBase.getThemeBase(preferences, null).setDefaultNightMode()
         localBroadcastManager.registerRefreshReceiver(RefreshBroadcastReceiver())
         backgroundWork()
         ProcessLifecycleOwner.get().lifecycle.addObserver(
@@ -184,7 +182,6 @@ class TasksApplication : Application(), Configuration.Provider {
         withContext(Dispatchers.Main) {
             firebase.registerPrefChangeListener()
         }
-        inventory.updateTasksAccount()
         NotificationSchedulerWork.enqueueWork(context)
         workManager.get().apply {
             scheduleBackup()

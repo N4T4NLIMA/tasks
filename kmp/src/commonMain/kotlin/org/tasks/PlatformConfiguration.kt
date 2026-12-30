@@ -8,7 +8,6 @@ data class PlatformConfiguration(
     val supportsTasksOrg: Boolean = true,
     val supportsCaldav: Boolean = false,
     val supportsGoogleTasks: Boolean = false,
-    val googleTasksRequiresPro: Boolean = false,
 
     // Platform features
     val supportsBackupImport: Boolean = false,

@@ -47,10 +47,8 @@ fun buildPickerColors(isDark: Boolean): List<PickerColor> =
 
 @Composable
 fun ColorPicker(
-    hasPro: Boolean,
     colors: List<PickerColor>,
     onSelected: (PickerColor) -> Unit,
-    onSubscribe: () -> Unit = {},
     onColorWheelSelected: () -> Unit = {},
     showColorWheel: Boolean = true,
 ) {
@@ -64,17 +62,14 @@ fun ColorPicker(
         if (showColorWheel) {
             item {
                 ColorWheelCircle(
-                    onClick = if (hasPro) onColorWheelSelected else onSubscribe,
-                    hasPro = hasPro,
+                    onClick = onColorWheelSelected,
                 )
             }
         }
         items(colors) { color ->
-            val locked = !(hasPro || color.isFree)
             ColorCircle(
                 color = color,
-                locked = locked,
-                onClick = { if (locked) onSubscribe() else onSelected(color) }
+                onClick = { onSelected(color) }
             )
         }
     }
@@ -83,7 +78,6 @@ fun ColorPicker(
 @Composable
 private fun ColorCircle(
     color: PickerColor,
-    locked: Boolean,
     onClick: () -> Unit
 ) {
     Box(
@@ -100,16 +94,12 @@ private fun ColorCircle(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (locked) {
-            LockIcon(tint = Color(color.colorOnPrimary))
-        }
     }
 }
 
 @Composable
 private fun ColorWheelCircle(
     onClick: () -> Unit,
-    hasPro: Boolean,
 ) {
     Box(
         modifier = Modifier
@@ -137,9 +127,6 @@ private fun ColorWheelCircle(
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (!hasPro) {
-            LockIcon(tint = Color.Black)
-        }
     }
 }
 

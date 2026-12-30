@@ -182,7 +182,7 @@ class ResetSyncTest : DatabaseTest() {
     }
 
     private fun sync() = runBlocking {
-        synchronizer.sync(account, hasPro = true)
+        synchronizer.sync(account)
         val error = caldavDao.getAccountByUuid(account.uuid!!)!!.error
         assertFalse(error, !error.isNullOrBlank())
     }

@@ -3,7 +3,6 @@ package org.tasks.viewmodel
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
-import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.NO_COUNT
 import org.tasks.data.count
@@ -31,23 +30,21 @@ suspend fun toggleCollapsed(
     }
 }
 
-fun Filter.resolveIcon(purchaseState: PurchaseState): String? =
-    getIcon(purchaseState)
+fun Filter.resolveIcon(): String? =
+    getIcon()
 
-fun resolveColor(tint: Int, isDark: Boolean, purchaseState: PurchaseState): Int? {
+fun resolveColor(tint: Int, isDark: Boolean): Int? {
     if (tint == 0) return null
-    if (!ColorProvider.isFreeColor(tint) && !purchaseState.purchasedThemes()) return null
     return ColorProvider.getColor(tint, isDark, adjust = true)
 }
 
 internal suspend fun Filter.toDrawerItem(
-    purchaseState: PurchaseState,
     taskDao: TaskDao,
     selectedFilter: Filter? = null,
 ) = DrawerItem.Filter(
     title = title,
-    icon = resolveIcon(purchaseState),
-    color = if (purchaseState.purchasedThemes() || ColorProvider.isFreeColor(tint)) tint else 0,
+    icon = resolveIcon(),
+    color = tint,
     adjustColor = tint != 0,
     count = count.takeIf { it != NO_COUNT } ?: try {
         taskDao.count(this)

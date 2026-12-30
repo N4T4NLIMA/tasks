@@ -2,7 +2,6 @@ package org.tasks.viewmodel
 
 import co.touchlab.kermit.Logger
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.data.entity.CaldavCalendar
@@ -17,18 +16,16 @@ open class GoogleTaskListSettingsViewModel(
     taskDeleter: TaskDeleter,
     reporting: Reporting,
     private val invokerFactory: suspend (CaldavAccount) -> GoogleTaskListClient,
-    purchaseState: PurchaseState,
     isDark: Boolean,
     account: CaldavAccount,
     calendar: CaldavCalendar,
     hasColorWheel: Boolean = false,
     stateManager: ListSettingsStateManager =
-        ListSettingsStateManager(isDark, purchaseState, account, calendar, hasColorWheel),
+        ListSettingsStateManager(isDark, account, calendar, hasColorWheel),
 ) : ListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,
     reporting = reporting,
-    purchaseState = purchaseState,
     isDark = isDark,
     account = account,
     calendar = calendar,

@@ -17,123 +17,46 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.PlatformConfiguration
-import org.tasks.compose.LegalDisclosure
-import org.tasks.compose.TasksAlertDialog
 import org.tasks.compose.settings.CardPosition
-import org.tasks.compose.settings.SectionHeader
 import org.tasks.compose.settings.SettingsCardGap
 import org.tasks.compose.settings.SettingsContentPadding
 import org.tasks.compose.settings.SettingsItemCard
 import org.tasks.compose.settings.SettingsRowPadding
-import org.tasks.compose.settings.SettingsSectionGap
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.accept
 import tasks.kmp.generated.resources.add_account
 import tasks.kmp.generated.resources.back
 import tasks.kmp.generated.resources.caldav
 import tasks.kmp.generated.resources.caldav_selection_description
-import tasks.kmp.generated.resources.cancel
-import tasks.kmp.generated.resources.cost_free
 import tasks.kmp.generated.resources.google_tasks_selection_description
 import tasks.kmp.generated.resources.gtasks_GPr_header
 import tasks.kmp.generated.resources.ic_google
-import tasks.kmp.generated.resources.ic_round_icon
 import tasks.kmp.generated.resources.ic_webdav_logo
-import tasks.kmp.generated.resources.legal_disclosure_prefix_using
-import tasks.kmp.generated.resources.name_your_price
-import tasks.kmp.generated.resources.name_your_price_blurb
-import tasks.kmp.generated.resources.ok
-import tasks.kmp.generated.resources.tasks_org_account
-import tasks.kmp.generated.resources.tasks_org_description
-import tasks.kmp.generated.resources.terms_of_service_proper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddAccountScreen(
     configuration: PlatformConfiguration,
-    hasTasksAccount: Boolean,
-    hasPro: Boolean,
-    needsConsent: Boolean,
     onBack: () -> Unit,
     signIn: (Platform) -> Unit,
-    openLegalUrl: (String) -> Unit,
-    onConsent: suspend () -> Unit = {},
-    onNameYourPriceInfo: () -> Unit = {},
 ) {
-    val scope = rememberCoroutineScope()
-    var showNameYourPriceInfo by remember { mutableStateOf(false) }
-    var showTasksOrgConsent by remember { mutableStateOf(false) }
-
-    if (showNameYourPriceInfo) {
-        TasksAlertDialog(
-            onDismissRequest = { showNameYourPriceInfo = false },
-            title = { Text(stringResource(Res.string.name_your_price)) },
-            text = { Text(stringResource(Res.string.name_your_price_blurb)) },
-            confirmButton = {
-                TextButton(onClick = { showNameYourPriceInfo = false }) {
-                    Text(stringResource(Res.string.ok))
-                }
-            },
-        )
-    }
-
-    if (showTasksOrgConsent) {
-        TasksAlertDialog(
-            onDismissRequest = { showTasksOrgConsent = false },
-            title = { Text(stringResource(Res.string.terms_of_service_proper)) },
-            text = {
-                LegalDisclosure(
-                    prefixText = stringResource(Res.string.legal_disclosure_prefix_using),
-                    openLegalUrl = openLegalUrl,
-                    textAlign = TextAlign.Start,
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { showTasksOrgConsent = false }) {
-                    Text(stringResource(Res.string.cancel))
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    showTasksOrgConsent = false
-                    scope.launch {
-                        onConsent()
-                        signIn(Platform.TASKS_ORG)
-                    }
-                }) {
-                    Text(stringResource(Res.string.accept))
-                }
-            },
-        )
-    }
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -169,92 +92,32 @@ fun AddAccountScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = SettingsContentPadding),
             ) {
-                if (configuration.supportsTasksOrg && !hasTasksAccount) {
-                    Spacer(modifier = Modifier.height(SettingsSectionGap))
-                    SettingsItemCard {
-                        AccountTypeRow(
-                            title = stringResource(Res.string.tasks_org_account),
-                            icon = Res.drawable.ic_round_icon,
-                            description = stringResource(Res.string.tasks_org_description),
-                            onClick = {
-                                if (needsConsent) {
-                                    showTasksOrgConsent = true
-                                } else {
-                                    signIn(Platform.TASKS_ORG)
-                                }
-                            },
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(SettingsSectionGap))
-                }
-
-                val supportedAccounts = listOf(
+                val accounts = listOf(
                     Platform.GOOGLE_TASKS,
                     Platform.CALDAV,
                 ).filter(configuration::supports)
-                val (proAccounts, freeAccounts) = supportedAccounts.partition {
-                    it.requiresPro(configuration)
-                }
-                if (freeAccounts.isNotEmpty()) {
-                    if (!hasPro) {
-                        SectionHeader(stringResource(Res.string.cost_free))
-                    }
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-                    ) {
-                        freeAccounts.forEachIndexed { index, platform ->
-                            SettingsItemCard(
-                                position = CardPosition.forIndex(index, freeAccounts.size),
-                            ) {
-                                when (platform) {
-                                    Platform.GOOGLE_TASKS -> AccountTypeRow(
-                                        title = stringResource(Res.string.gtasks_GPr_header),
-                                        icon = Res.drawable.ic_google,
-                                        description = stringResource(Res.string.google_tasks_selection_description),
-                                        onClick = { signIn(Platform.GOOGLE_TASKS) },
-                                    )
-                                    else -> {}
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (proAccounts.isNotEmpty()) {
-                    if (!hasPro) {
-                        SectionHeader(
-                            title = stringResource(Res.string.name_your_price),
-                            onClick = {
-                                onNameYourPriceInfo()
-                                showNameYourPriceInfo = true
-                            },
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.height(SettingsContentPadding))
-                    }
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-                    ) {
-                        proAccounts.forEachIndexed { index, platform ->
-                            SettingsItemCard(
-                                position = CardPosition.forIndex(index, proAccounts.size),
-                            ) {
-                                when (platform) {
-                                    Platform.GOOGLE_TASKS -> AccountTypeRow(
-                                        title = stringResource(Res.string.gtasks_GPr_header),
-                                        icon = Res.drawable.ic_google,
-                                        description = stringResource(Res.string.google_tasks_selection_description),
-                                        onClick = { signIn(Platform.GOOGLE_TASKS) },
-                                    )
-                                    Platform.CALDAV -> AccountTypeRow(
-                                        title = stringResource(Res.string.caldav),
-                                        icon = Res.drawable.ic_webdav_logo,
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .8f),
-                                        description = stringResource(Res.string.caldav_selection_description),
-                                        onClick = { signIn(Platform.CALDAV) },
-                                    )
-                                    else -> {}
-                                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+                ) {
+                    accounts.forEachIndexed { index, platform ->
+                        SettingsItemCard(
+                            position = CardPosition.forIndex(index, accounts.size),
+                        ) {
+                            when (platform) {
+                                Platform.GOOGLE_TASKS -> AccountTypeRow(
+                                    title = stringResource(Res.string.gtasks_GPr_header),
+                                    icon = Res.drawable.ic_google,
+                                    description = stringResource(Res.string.google_tasks_selection_description),
+                                    onClick = { signIn(Platform.GOOGLE_TASKS) },
+                                )
+                                Platform.CALDAV -> AccountTypeRow(
+                                    title = stringResource(Res.string.caldav),
+                                    icon = Res.drawable.ic_webdav_logo,
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .8f),
+                                    description = stringResource(Res.string.caldav_selection_description),
+                                    onClick = { signIn(Platform.CALDAV) },
+                                )
+                                else -> {}
                             }
                         }
                     }

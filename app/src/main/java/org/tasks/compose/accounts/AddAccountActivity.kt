@@ -10,15 +10,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.todoroo.astrid.gtasks.auth.GtasksLoginActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.caldav.CaldavSignInActivity
-import org.tasks.extensions.Context.openUri
-import org.tasks.preferences.TasksPreferences
 import org.tasks.themes.TasksSettingsTheme
 import org.tasks.themes.Theme
 import javax.inject.Inject
@@ -27,7 +23,6 @@ import javax.inject.Inject
 class AddAccountActivity : ComponentActivity() {
     @Inject lateinit var theme: Theme
     @Inject lateinit var firebase: Firebase
-    @Inject lateinit var tasksPreferences: TasksPreferences
     @Inject lateinit var configuration: PlatformConfiguration
 
     private val viewModel: AddAccountViewModel by viewModels()
@@ -57,10 +52,6 @@ class AddAccountActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val currentTosVersion = firebase.getTosVersion()
-            val acceptedTosVersion by tasksPreferences
-                .flow(TasksPreferences.acceptedTosVersion, 0)
-                .collectAsStateWithLifecycle(0)
             LaunchedEffect(Unit) {
                 viewModel.accountAdded.collect {
                     setResult(Activity.RESULT_OK)
@@ -73,9 +64,6 @@ class AddAccountActivity : ComponentActivity() {
             ) {
                 AddAccountScreenWrapper(
                     configuration = configuration,
-                    hasTasksAccount = viewModel.hasTasksAccount,
-                    hasPro = viewModel.hasPro,
-                    needsConsent = acceptedTosVersion < currentTosVersion,
                     onBack = { finish() },
                     signIn = { platform ->
                         firebase.logEvent(
@@ -84,13 +72,6 @@ class AddAccountActivity : ComponentActivity() {
                             R.string.param_selection to platform
                         )
                         doSignIn(platform)
-                    },
-                    openLegalUrl = { openUri(it) },
-                    onConsent = {
-                        tasksPreferences.set(TasksPreferences.acceptedTosVersion, currentTosVersion)
-                    },
-                    onNameYourPriceInfo = {
-                        firebase.logEvent(R.string.event_onboarding_name_your_price)
                     },
                 )
             }

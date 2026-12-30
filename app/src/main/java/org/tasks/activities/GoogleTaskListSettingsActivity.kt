@@ -75,7 +75,6 @@ class GoogleTaskListSettingsActivity : AppCompatActivity() {
                         viewModel.closeColorPicker()
                         showColorWheel = true
                     },
-                    onSubscribe = {},
                     onAddShortcut = remember { addShortcutCallback(viewModel.state::value, primaryColor, defaultFilterProvider, firebase, shortcutManager) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = onSaved) } },
                     onAddWidget = remember { addWidgetCallback(viewModel.state::value, defaultFilterProvider, firebase) { onSaved -> viewModel.save(onDismiss = { viewModel.state.value.calendar?.let(onSaved) }, onComplete = onSaved) } },
                 )

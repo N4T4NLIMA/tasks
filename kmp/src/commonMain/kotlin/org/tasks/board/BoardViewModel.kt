@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.throttleLatest
 import org.tasks.data.TaskContainer
@@ -129,7 +128,6 @@ class BoardViewModel(
     private val googleTaskDao: GoogleTaskDao,
     private val queryPreferences: QueryPreferences,
     private val refreshBroadcaster: RefreshBroadcaster,
-    private val purchaseState: PurchaseState,
     private val reporting: Reporting,
     private val formatHeaders: suspend (values: Set<Long>, groupMode: Int) -> Map<Long, String>,
     refreshFlow: Flow<Unit> = emptyFlow(),
@@ -194,7 +192,7 @@ class BoardViewModel(
     private val _state = MutableStateFlow(
         State(
             title = filter.title,
-            tint = filter.tint.takeIf { ColorProvider.isFreeColor(it) || purchaseState.purchasedThemes() } ?: 0,
+            tint = filter.tint,
             key = filter.key(),
         )
     )
@@ -227,8 +225,7 @@ class BoardViewModel(
         val colors = calendars.associate { it.uuid to it.color }
         val groupMode = preferences.groupMode
             .takeIf { it != SortHelper.GROUP_NONE && filter.showsSortGroups(preferences) }
-        val hasPro = purchaseState.purchasedThemes()
-        val byPriority = !hasPro || filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
+        val byPriority = filter is CaldavFilter || groupMode == SortHelper.SORT_LIST
         class Group(val column: BoardColumn, val root: BoardCard, val rootIndent: Int) {
             val subtasks = mutableListOf<BoardCard>()
         }
@@ -309,7 +306,7 @@ class BoardViewModel(
                     headers = headers,
                     headerColors = if (groupMode == SortHelper.SORT_LIST) {
                         calendars
-                            .filter { it.color != 0 && (hasPro || ColorProvider.isFreeColor(it.color)) }
+                            .filter { it.color != 0 }
                             .associate { it.id to it.color }
                     } else {
                         emptyMap()

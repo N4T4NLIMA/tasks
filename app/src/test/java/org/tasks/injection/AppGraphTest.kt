@@ -12,7 +12,6 @@ import org.tasks.TaskRequests
 import org.tasks.analytics.Reporting
 import org.tasks.auth.SignInHandler
 import org.tasks.auth.TasksServerEnvironment
-import org.tasks.billing.PurchaseState
 import org.tasks.broadcast.RefreshEvents
 import org.tasks.caldav.TasksAccountDataRepository
 import org.tasks.compose.AppPlatform
@@ -113,7 +112,6 @@ class AppGraphTest {
             NewListAccounts::class,
             PendingTaskSaves::class,
             PlatformConfiguration::class,
-            PurchaseState::class,
             RefreshEvents::class,
             RepeatRuleToString::class,
             Reporting::class,

@@ -12,7 +12,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import org.tasks.PlatformConfiguration
 import org.tasks.R
-import org.tasks.billing.Inventory
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.injection.ApplicationScope
@@ -27,7 +26,6 @@ import javax.inject.Inject
 class LookAndFeelHiltViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: Preferences,
-    private val inventory: Inventory,
     private val locale: Locale,
     platformConfiguration: PlatformConfiguration,
     refreshBroadcaster: RefreshBroadcaster,
@@ -55,9 +53,8 @@ class LookAndFeelHiltViewModel @Inject constructor(
     override val dynamicColorAvailable: Boolean get() = DynamicColors.isDynamicColorAvailable()
 
     override val dynamicColorEnabled: Boolean
-        get() = dynamicColorAvailable && inventory.hasPro && settings.dynamicColor
+        get() = dynamicColorAvailable && settings.dynamicColor
 
-    override val dynamicColorProOnly: Boolean get() = dynamicColorAvailable && !inventory.hasPro
 
     override val localeName: String get() = locale.getDisplayName(locale)
 
@@ -79,9 +76,6 @@ class LookAndFeelHiltViewModel @Inject constructor(
     }
 
     fun updateDynamicColor(enabled: Boolean) {
-        if (!inventory.hasPro) {
-            return
-        }
         setDynamicColor(enabled)
     }
 

@@ -11,7 +11,6 @@ import org.tasks.PlatformConfiguration
 import org.tasks.TasksBuildConfig
 import org.tasks.analytics.AnalyticsEvents
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.feed.BlogFeedMode
 import org.tasks.preferences.TasksPreferences
 
@@ -19,7 +18,6 @@ open class HelpAndFeedbackViewModel(
     private val reporting: Reporting,
     private val tasksPreferences: TasksPreferences,
     private val platformConfiguration: PlatformConfiguration,
-    purchaseState: PurchaseState,
     collectStatistics: Boolean = runBlocking { tasksPreferences.get(TasksPreferences.collectStatistics, true) },
 ) : ViewModel() {
 
@@ -27,7 +25,7 @@ open class HelpAndFeedbackViewModel(
 
 
     val showTermsOfService: Boolean =
-        !platformConfiguration.isLibre || purchaseState.hasTasksAccount
+        !platformConfiguration.isLibre
 
     val showSendLogs: Boolean = platformConfiguration.supportsLogExport
 

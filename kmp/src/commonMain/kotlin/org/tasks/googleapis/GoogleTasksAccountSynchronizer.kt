@@ -17,7 +17,6 @@ import org.tasks.service.TaskCompleter
 import org.tasks.service.TaskDeleter
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cannot_access_account
-import tasks.kmp.generated.resources.subscription_required
 
 class GoogleTasksAccountSynchronizer(
     private val caldavDao: CaldavDao,
@@ -55,9 +54,8 @@ class GoogleTasksAccountSynchronizer(
         createTask = createTask,
     )
 
-    suspend fun sync(account: CaldavAccount, hasPro: Boolean) {
+    suspend fun sync(account: CaldavAccount) {
         val error = when {
-            !hasPro -> getString(Res.string.subscription_required)
             !credentials.canAccess(account) -> getString(Res.string.cannot_access_account)
             else -> null
         }

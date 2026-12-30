@@ -1,7 +1,6 @@
 package org.tasks.filters
 
 import jakarta.inject.Inject
-import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerItem
 import org.tasks.data.dao.SearchDao
 import org.tasks.data.dao.TaskDao
@@ -13,7 +12,6 @@ class FilterSearch @Inject constructor(
     private val filterProvider: FilterProvider,
     private val searchDao: SearchDao,
     private val taskDao: TaskDao,
-    private val purchaseState: PurchaseState,
 ) {
     suspend fun search(query: String): List<DrawerItem.Filter> {
         val terms = SearchTerms.parse(query).all
@@ -26,7 +24,7 @@ class FilterSearch @Inject constructor(
             .map { filter -> filter to matches.count { (term, ids) -> filter.matches(term, ids) } }
             .filter { (_, count) -> count > 0 }
             .sortedByDescending { (_, count) -> count }
-            .map { (filter, _) -> filter.toDrawerItem(purchaseState, taskDao) }
+            .map { (filter, _) -> filter.toDrawerItem(taskDao) }
     }
 
     private fun Filter.matches(query: String, matches: SearchDao.Matches): Boolean = when (this) {

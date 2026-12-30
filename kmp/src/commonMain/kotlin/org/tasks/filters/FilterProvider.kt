@@ -2,7 +2,6 @@ package org.tasks.filters
 
 import jakarta.inject.Inject
 import org.jetbrains.compose.resources.StringResource
-import org.tasks.billing.PurchaseState
 import org.tasks.compose.drawer.DrawerConfiguration
 import org.tasks.data.LocationFilters
 import org.tasks.data.NO_ORDER
@@ -49,7 +48,6 @@ class FilterProvider @Inject constructor(
     private val locationDao: LocationDao,
     private val taskDao: TaskDao,
     private val tasksPreferences: TasksPreferences,
-    private val purchaseState: PurchaseState,
 ) {
     suspend fun listPickerItems(): List<FilterListItem> {
         val accounts = caldavDao.getAccounts()
@@ -87,7 +85,6 @@ class FilterProvider @Inject constructor(
             locationDao = locationDao,
             taskDao = taskDao,
             tasksPreferences = tasksPreferences,
-            purchaseState = purchaseState,
         ).allFilters()
 
     suspend fun filterPickerItems(): List<FilterListItem> =
@@ -255,13 +252,6 @@ class FilterProvider @Inject constructor(
             )
         }
     }
-
-    private fun signInAccount(accounts: List<CaldavAccount>): List<FilterListItem> =
-            if (purchaseState.hasTasksSubscription && accounts.none { it.isTasksOrg }) {
-                listOf(SignInPrompt)
-            } else {
-                emptyList()
-            }
 
     private fun multipleTypes(
         accounts: List<CaldavAccount>,

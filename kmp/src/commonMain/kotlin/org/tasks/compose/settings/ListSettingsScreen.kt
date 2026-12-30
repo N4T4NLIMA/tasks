@@ -110,7 +110,6 @@ data class ListSettingsState(
     val showIconPicker: Boolean = false,
     val showColorPicker: Boolean = false,
     val pickerColors: List<PickerColor> = emptyList(),
-    val hasPro: Boolean = false,
     val hasColorWheel: Boolean = false,
     val showDiscardDialog: Boolean = false,
 ) {
@@ -150,13 +149,11 @@ fun ListSettingsScreen(
     onNavigateBack: () -> Unit,
     onSelectColor: (PickerColor?) -> Unit,
     onColorWheelSelected: () -> Unit,
-    onSubscribe: (String) -> Unit,
     onAddShortcut: (() -> Unit)? = null,
     onAddWidget: (() -> Unit)? = null,
     headerContent: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
-    LaunchedEffect(Unit) { viewModel.refreshPro() }
 
     ListSettingsScreen(
         state = state,
@@ -180,7 +177,6 @@ fun ListSettingsScreen(
         onOpenIconPicker = viewModel::openIconPicker,
         onCloseIconPicker = viewModel::closeIconPicker,
         onSelectIcon = viewModel::selectIcon,
-        onSubscribe = onSubscribe,
         onAddShortcut = onAddShortcut,
         onAddWidget = onAddWidget,
         headerContent = headerContent,
@@ -209,7 +205,6 @@ fun ListSettingsScreen(
     onOpenIconPicker: () -> Unit,
     onCloseIconPicker: () -> Unit,
     onSelectIcon: (String) -> Unit,
-    onSubscribe: (String) -> Unit,
     onAddShortcut: (() -> Unit)? = null,
     onAddWidget: (() -> Unit)? = null,
     headerContent: @Composable () -> Unit = {},
@@ -393,11 +388,9 @@ fun ListSettingsScreen(
     // Color picker dialog
     if (state.showColorPicker) {
         ColorPickerDialog(
-            hasPro = state.hasPro,
             colors = state.pickerColors,
             onDismiss = onCloseColorPicker,
             onColorSelected = onSelectColor,
-            onSubscribe = { onSubscribe("list_colors") },
             onColorWheelSelected = onColorWheelSelected,
             showColorWheel = state.hasColorWheel,
         )
@@ -420,8 +413,6 @@ fun ListSettingsScreen(
                 onQueryChange = iconPickerViewModel::onQueryChange,
                 onSelected = { onSelectIcon(it.name) },
                 toggleCollapsed = iconPickerViewModel::setCollapsed,
-                hasPro = state.hasPro,
-                subscribe = { onSubscribe("icons") },
             )
         }
     }

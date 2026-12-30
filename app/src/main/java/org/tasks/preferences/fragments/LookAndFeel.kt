@@ -105,7 +105,6 @@ class LookAndFeel : Fragment() {
                 themeName = baseThemeName(viewModel.themeIndex),
                 dynamicColorAvailable = viewModel.dynamicColorAvailable,
                 dynamicColorEnabled = viewModel.dynamicColorEnabled,
-                dynamicColorProOnly = viewModel.dynamicColorProOnly,
                 themeColor = viewModel.themeColor,
                 launcherColor = viewModel.launcherColor,
                 markdownEnabled = viewModel.settings.markdown,

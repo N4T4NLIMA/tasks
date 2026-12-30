@@ -96,7 +96,6 @@ val appModule: Module = module {
             tagDataDao = get(),
             refreshBroadcaster = get(),
             reporting = get(),
-            purchaseState = get(),
             tagMetadataSync = get(),
             syncAdapters = get(),
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
@@ -112,7 +111,6 @@ val appModule: Module = module {
             taskDeleter = get(),
             syncAdapters = get(),
             reporting = get(),
-            purchaseState = get(),
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
             isDark = params.get(),
             account = params.get(),
@@ -134,7 +132,6 @@ val appModule: Module = module {
     viewModel {
         SignInSessionViewModel(
             signInHandler = lazy { get<SignInHandler>() },
-            purchaseState = get(),
             reporting = get(),
         )
     }
@@ -144,7 +141,6 @@ val appModule: Module = module {
             taskDao = get(),
             caldavDao = get(),
             tasksPreferences = get(),
-            purchaseState = get(),
             refreshFlow = get<RefreshEvents>().refreshes,
         )
     }
@@ -153,7 +149,6 @@ val appModule: Module = module {
             filterProvider = get(),
             caldavDao = get(),
             tasksPreferences = get(),
-            purchaseState = get(),
             refreshBroadcaster = get(),
             listsOnly = params.get(),
             refreshFlow = get<RefreshEvents>().refreshes,
@@ -170,7 +165,6 @@ val appModule: Module = module {
             googleTaskDao = get(),
             queryPreferences = get<QueryPreferences>().forFilter(get(), boardFilter.key()),
             refreshBroadcaster = get(),
-            purchaseState = get(),
             reporting = get(),
             formatHeaders = get<HeaderFormatter>()::headerStrings,
             refreshFlow = get<RefreshEvents>().refreshes,
@@ -262,15 +256,12 @@ val appModule: Module = module {
             reporting = get(),
             tasksPreferences = get(),
             platformConfiguration = get(),
-            purchaseState = get(),
         )
     }
     viewModel {
         LocalAccountViewModel(
             caldavDao = get(),
             taskDeleter = get(),
-            backgroundWork = get(),
-            purchaseState = get(),
         )
     }
     viewModel { params ->
@@ -279,7 +270,6 @@ val appModule: Module = module {
             taskDeleter = get(),
             reporting = get(),
             appPreferences = get(),
-            purchaseState = get(),
             hasColorWheel = get<PlatformConfiguration>().supportsColorWheel,
             isDark = params.get(),
             account = params.get(),

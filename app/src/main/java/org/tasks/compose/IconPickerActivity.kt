@@ -56,8 +56,6 @@ class IconPickerActivity : AppCompatActivity() {
                         toggleCollapsed = { category, collapsed ->
                             viewModel.setCollapsed(category, collapsed)
                         },
-                        hasPro = true,
-                        subscribe = {},
                     )
                 }
             }

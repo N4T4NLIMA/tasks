@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.tasks.R
 import org.tasks.analytics.Reporting
-import org.tasks.billing.PurchaseState
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_ACCOUNT
 import org.tasks.caldav.BaseCaldavCalendarSettingsActivity.Companion.EXTRA_CALDAV_CALENDAR
 import org.tasks.data.dao.CaldavDao
@@ -23,14 +22,12 @@ class GoogleTaskListSettingsHiltViewModel @Inject constructor(
     caldavDao: CaldavDao,
     taskDeleter: TaskDeleter,
     reporting: Reporting,
-    purchaseState: PurchaseState,
     invokerFactory: InvokerFactory,
     @ApplicationContext context: Context,
 ) : GoogleTaskListSettingsViewModel(
     caldavDao = caldavDao,
     taskDeleter = taskDeleter,
     reporting = reporting,
-    purchaseState = purchaseState,
     invokerFactory = { account ->
         invokerFactory.getGtasksInvoker(account.username!!)
     },
