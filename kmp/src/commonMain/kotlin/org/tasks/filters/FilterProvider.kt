@@ -229,7 +229,7 @@ class FilterProvider @Inject constructor(
                     .plus(addFilters(showCreate, showBuiltIn, forceExpand))
                     .plus(addTags(showCreate, hideUnused, forceExpand))
                     .plus(addPlaces(showCreate, hideUnused, forceExpand))
-                    .plus(caldavFilters(showCreateList, forceExpand, showSignIn))
+                    .plus(caldavFilters(showCreateList, forceExpand))
                     .toList()
                     .plusAllIf(TasksBuildConfig.DEBUG) { getDebugFilters() }
 
