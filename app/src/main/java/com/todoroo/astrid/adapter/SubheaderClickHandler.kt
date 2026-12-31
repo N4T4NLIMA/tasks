@@ -30,8 +30,8 @@ class SubheaderClickHandler @Inject constructor(
     private val tasksPreferences: TasksPreferences,
     private val caldavDao: CaldavDao,
     private val refreshBroadcaster: RefreshBroadcaster,
-): SubheaderViewHolder.ClickHandler {
-    override fun onClick(subheader: NavigationDrawerSubheader) {
+) {
+    fun onClick(subheader: NavigationDrawerSubheader) {
         (activity as AppCompatActivity).lifecycleScope.launch {
             val collapsed = !subheader.isCollapsed
             when (subheader.subheaderType) {
@@ -42,7 +42,7 @@ class SubheaderClickHandler @Inject constructor(
         }
     }
 
-    override fun onAdd(subheader: NavigationDrawerSubheader) {
+    fun onAdd(subheader: NavigationDrawerSubheader) {
         when (subheader.addIntentRc) {
             FilterProvider.REQUEST_NEW_FILTER ->
                 NewFilterDialog.newFilterDialog().show(
@@ -79,7 +79,7 @@ class SubheaderClickHandler @Inject constructor(
 
     }
 
-    override fun showError() =
+    fun showError() =
         activity.startActivity(Intent(activity, MainPreferences::class.java))
 
     companion object {
