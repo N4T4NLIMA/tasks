@@ -23,14 +23,12 @@ class ColorProvider @Inject constructor(
 
     fun getThemeColor(@ColorInt color: Int, adjust: Boolean = true) =
         ThemeColor(
-            context,
             color,
             KmpColorProvider.getColor(color, isDark, adjust),
         )
 
     fun getChipColor(@ColorInt color: Int, adjust: Boolean = true) =
         ThemeColor(
-            context,
             color,
             KmpColorProvider.getColor(color, isDark, adjust, ColorTone.LIGHT_CHIP, ColorTone.DARK_CHIP),
         )

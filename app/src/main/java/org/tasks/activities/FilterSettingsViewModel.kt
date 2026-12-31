@@ -124,7 +124,7 @@ class FilterSettingsViewModel @Inject constructor(
             if (instance.type == CriterionInstance.TYPE_UNIVERSE || instance.criterion.sql == null) {
                 sql.append(activeAndVisible()).append(' ')
             } else {
-                var subSql: String = instance.criterion.sql.replace(
+                var subSql: String = instance.criterion.sql!!.replace(
                     "?",
                     UnaryCriterion.sanitize(instance.valueFromCriterion!!)
                 )

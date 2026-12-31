@@ -32,53 +32,36 @@ class CriterionInstance {
         max = other.max
     }
 
-    // $NON-NLS-1$
     val titleFromCriterion: String
         get() {
-            when (criterion) {
-                is MultipleSelectCriterion -> {
-                    if (selectedIndex >= 0 && (criterion as MultipleSelectCriterion).entryTitles != null && selectedIndex < (criterion as MultipleSelectCriterion).entryTitles.size) {
-                        val title = (criterion as MultipleSelectCriterion).entryTitles[selectedIndex]
-                        return criterion.text.replace("?", title)
-                    }
-                    return criterion.text
-                }
-
-                is TextInputCriterion -> {
-                    return if (selectedText == null) {
-                        criterion.text
-                    } else criterion.text.replace("?", selectedText!!)
-                }
-
-                is BooleanCriterion -> {
-                    return criterion.name
-                }
-                // $NON-NLS-1$
+            return when (val criterion = criterion) {
+                is MultipleSelectCriterion ->
+                    criterion.entryTitles?.getOrNull(selectedIndex)
+                        ?.let { criterion.text.replace("?", it) }
+                        ?: criterion.text
+                is TextInputCriterion ->
+                    selectedText?.let { criterion.text.replace("?", it) } ?: criterion.text
+                is BooleanCriterion -> criterion.name
                 else -> throw UnsupportedOperationException("Unknown criterion type")
             }
         }
 
-    // $NON-NLS-1$
     val valueFromCriterion: String?
         get() {
             if (type == TYPE_UNIVERSE) {
                 return null
             }
-            when (criterion) {
+            return when (val criterion = criterion) {
                 is MultipleSelectCriterion -> {
-                    return if (selectedIndex >= 0 && (criterion as MultipleSelectCriterion).entryValues != null && selectedIndex < (criterion as MultipleSelectCriterion).entryValues.size) {
-                        (criterion as MultipleSelectCriterion).entryValues[selectedIndex]
-                    } else criterion.text
+                    val values = criterion.entryValues
+                    if (values != null && selectedIndex in values.indices) {
+                        values[selectedIndex]
+                    } else {
+                        criterion.text
+                    }
                 }
-
-                is TextInputCriterion -> {
-                    return selectedText
-                }
-
-                is BooleanCriterion -> {
-                    return criterion.name
-                }
-                // $NON-NLS-1$
+                is TextInputCriterion -> selectedText
+                is BooleanCriterion -> criterion.name
                 else -> throw UnsupportedOperationException("Unknown criterion type")
             }
         }

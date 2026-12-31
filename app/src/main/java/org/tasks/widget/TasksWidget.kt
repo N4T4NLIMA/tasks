@@ -155,7 +155,7 @@ class TasksWidget : AppWidgetProvider() {
         filter: Filter,
         id: Int,
     ) {
-        val color = ThemeColor(context, widgetPreferences.color)
+        val color = ThemeColor(widgetPreferences.color)
         setBackgroundColor(
             viewId = R.id.widget_header,
             color = color.primaryColor,

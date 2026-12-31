@@ -17,7 +17,7 @@ import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
 import org.tasks.themes.ThemeColor
-import org.tasks.themes.ThemeColor.getLauncherColor
+import org.tasks.themes.ThemeColor.Companion.getLauncherColor
 import org.tasks.viewmodel.LookAndFeelViewModel
 import java.util.Locale
 import javax.inject.Inject
