@@ -177,7 +177,7 @@ object TitleParser {
             val m = pattern.matcher(inputText)
             if (m.find()) {
                 val toParse = stripParens(m.group(0))
-                cal = AstridChronic.parse(toParse).beginCalendar
+                cal = AstridChronic.parse(toParse)?.beginCalendar
                 inputText = removeIfParenthetical(m, inputText)
                 // then put it into task
             }
