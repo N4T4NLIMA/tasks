@@ -34,7 +34,7 @@ class ActivityModule {
             val typedValue = TypedValue()
             context.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)
             val dynamicColor = typedValue.data
-            ThemeColor(context, dynamicColor)
+            ThemeColor(dynamicColor)
         } else {
             colorProvider.getThemeColor(preferences.defaultThemeColor, true)
         }

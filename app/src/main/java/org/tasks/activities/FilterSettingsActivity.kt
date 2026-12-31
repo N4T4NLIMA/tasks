@@ -240,7 +240,7 @@ class FilterSettingsActivity : BaseListSettingsActivity() {
             /** dialog to select new criterion category **/
             newCriterionTypes.value?.let  { list ->
                 SelectFromList(
-                    names = list.map(CustomFilterCriterion::getName),
+                    names = list.map { it.name },
                     onCancel = { newCriterionTypes.value = null },
                     onSelected = { which ->
                         val instance = CriterionInstance()
@@ -260,7 +260,7 @@ class FilterSettingsActivity : BaseListSettingsActivity() {
                 when (instance.criterion) {
                     is MultipleSelectCriterion -> {
                         val multiSelectCriterion = instance.criterion as MultipleSelectCriterion
-                        val list = multiSelectCriterion.entryTitles.toList()
+                        val list = multiSelectCriterion.entryTitles.orEmpty().map { it.orEmpty() }
                         SelectFromList(
                             names = list,
                             title = instance.criterion.name,
@@ -314,7 +314,7 @@ class FilterSettingsActivity : BaseListSettingsActivity() {
                     if (instance.type == CriterionInstance.TYPE_UNIVERSE || instance.criterion.sql == null) {
                         sql.append(activeAndVisible())
                     } else {
-                        val subSql = instance.criterion.sql
+                        val subSql = instance.criterion.sql!!
                             .replace("?", UnaryCriterion.sanitize(value!!))
                             .trim()
                         sql.append(Task.ID).append(" IN (").append(subSql).append(")")

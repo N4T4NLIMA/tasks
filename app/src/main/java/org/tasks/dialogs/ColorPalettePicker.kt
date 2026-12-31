@@ -74,7 +74,7 @@ class ColorPalettePicker : DialogFragment() {
         colors = when (palette) {
             Palette.COLORS -> colorProvider.getThemeColors()
             Palette.LAUNCHERS -> ThemeColor.LAUNCHER_COLORS.map { color ->
-                ThemeColor(context, requireContext().getColor(color))
+                ThemeColor(requireContext().getColor(color))
             }
             Palette.WIDGET -> colorProvider.getWidgetColors()
         }

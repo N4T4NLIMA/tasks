@@ -234,7 +234,7 @@ class FilterCriteriaProvider @Inject constructor(
                     PermaSql.VALUE_EOD_NEXT_WEEK,
                     PermaSql.VALUE_EOD_NEXT_MONTH,
                     PermaSql.VALUE_NOW)
-            val values: MutableMap<String?, Any> = HashMap()
+            val values: MutableMap<String, Any> = HashMap()
             values[Task.DUE_DATE.name] = "?"
             return MultipleSelectCriterion(
                     IDENTIFIER_DUEDATE,
@@ -271,7 +271,7 @@ class FilterCriteriaProvider @Inject constructor(
                     PermaSql.VALUE_EOD_NEXT_WEEK,
                     PermaSql.VALUE_EOD_NEXT_MONTH,
                     PermaSql.VALUE_NOW)
-            val values: MutableMap<String?, Any> = HashMap()
+            val values: MutableMap<String, Any> = HashMap()
             values[Task.HIDE_UNTIL.name] = "?"
             return MultipleSelectCriterion(
                     IDENTIFIER_STARTDATE,
@@ -298,7 +298,7 @@ class FilterCriteriaProvider @Inject constructor(
                     Task.Priority.LOW.toString(),
                     Task.Priority.NONE.toString())
             val entries = arrayOf("!!!", "!!", "!", "o")
-            val values: MutableMap<String?, Any> = HashMap()
+            val values: MutableMap<String, Any> = HashMap()
             values[Task.IMPORTANCE.name] = "?"
             return MultipleSelectCriterion(
                     IDENTIFIER_IMPORTANCE,
