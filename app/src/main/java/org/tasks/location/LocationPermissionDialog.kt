@@ -20,7 +20,7 @@ import org.tasks.databinding.DialogLocationPermissionsBinding
 import org.tasks.dialogs.DialogBuilder
 import org.tasks.preferences.FragmentPermissionRequestor
 import org.tasks.preferences.PermissionChecker
-import org.tasks.preferences.PermissionRequestor.REQUEST_BACKGROUND_LOCATION
+import org.tasks.preferences.PermissionRequestor.Companion.REQUEST_BACKGROUND_LOCATION
 import timber.log.Timber
 import javax.inject.Inject
 

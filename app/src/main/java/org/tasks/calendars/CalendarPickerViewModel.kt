@@ -26,7 +26,7 @@ class CalendarPickerViewModel @Inject constructor(
 
     fun loadCalendars() {
         viewModelScope.launch(Dispatchers.IO) {
-            _viewState.update { it.copy(calendars = calendarProvider.calendars) }
+            _viewState.update { it.copy(calendars = calendarProvider.getCalendars()) }
         }
     }
 
