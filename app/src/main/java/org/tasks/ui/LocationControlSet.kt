@@ -28,7 +28,7 @@ import org.tasks.extensions.Context.openUri
 import org.tasks.location.LocationPermissionDialog.Companion.newLocationPermissionDialog
 import org.tasks.location.LocationPickerActivity
 import org.tasks.preferences.PermissionChecker
-import org.tasks.preferences.PermissionChecker.backgroundPermissions
+import org.tasks.preferences.PermissionChecker.Companion.backgroundPermissions
 import org.tasks.preferences.Preferences
 import javax.inject.Inject
 
