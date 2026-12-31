@@ -15,6 +15,9 @@ class DialogBuilder @Inject constructor(private val activity: Activity) {
         newDialog().setTitle(title, *formatArgs)
 
     @Suppress("DEPRECATION")
+    fun newProgressDialog(): ProgressDialog = ProgressDialog(activity)
+
+    @Suppress("DEPRECATION")
     fun newProgressDialog(messageId: Int): ProgressDialog =
         ProgressDialog(activity).apply {
             isIndeterminate = true

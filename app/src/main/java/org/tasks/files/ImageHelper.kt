@@ -25,7 +25,10 @@ object ImageHelper {
         return inSampleSize
     }
 
-    fun sampleBitmap(context: Context, uri: Uri, reqWidth: Int, reqHeight: Int): Bitmap? {
+    fun sampleBitmap(context: Context, uri: Uri?, reqWidth: Int, reqHeight: Int): Bitmap? {
+        if (uri == null) {
+            return null
+        }
         val contentResolver = context.contentResolver
         return try {
             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
