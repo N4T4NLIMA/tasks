@@ -5,21 +5,19 @@
  */
 package com.todoroo.astrid.timers
 
-import android.app.Activity
 import android.text.format.DateUtils
-import android.view.View
-import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.todoroo.astrid.ui.TimeDurationControlSet
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.compose.edit.TimerRow
 import org.tasks.data.entity.Task
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.kmp.formatTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -33,40 +31,13 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class TimerControlSet : TaskEditControlFragment() {
-    @Inject lateinit var activity: Activity
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var timerPlugin: TimerPlugin
     
-    private lateinit var estimated: TimeDurationControlSet
-    private lateinit var elapsed: TimeDurationControlSet
-    private var dialog: AlertDialog? = null
-    private lateinit var dialogView: View
-
-    private fun onRowClick() {
-        if (dialog == null) {
-            dialog = buildDialog()
-        }
-        dialog!!.show()
-    }
-
-    private fun buildDialog(): AlertDialog {
-        return dialogBuilder
-                .newDialog()
-                .setView(dialogView)
-                .setPositiveButton(R.string.ok) { _, _ ->
-                    viewModel.estimatedSeconds.value = estimated.timeDurationInSeconds
-                    viewModel.elapsedSeconds.value = elapsed.timeDurationInSeconds
-                }
-                .setOnCancelListener {}
-                .create()
-    }
-
     private fun timerClicked() {
         lifecycleScope.launch {
             if (timerActive()) {
                 val task = stopTimer()
                 viewModel.elapsedSeconds.value = task.elapsedSeconds
-                elapsed.setTimeDuration(task.elapsedSeconds)
                 viewModel.timerStarted.value = 0
             } else {
                 val task = startTimer()
@@ -77,20 +48,28 @@ class TimerControlSet : TaskEditControlFragment() {
 
     @Composable
     override fun Content() {
-        LaunchedEffect(Unit) {
-            dialogView = activity.layoutInflater.inflate(R.layout.control_set_timers_dialog, null)
-            estimated = TimeDurationControlSet(activity, dialogView, R.id.estimatedDuration)
-            elapsed = TimeDurationControlSet(activity, dialogView, R.id.elapsedDuration)
-            estimated.setTimeDuration(viewModel.estimatedSeconds.value)
-            elapsed.setTimeDuration(viewModel.elapsedSeconds.value)
-        }
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val estimatedSeconds = viewModel.estimatedSeconds.collectAsStateWithLifecycle().value
+        val elapsedSeconds = viewModel.elapsedSeconds.collectAsStateWithLifecycle().value
         TimerRow(
             started = viewModel.timerStarted.collectAsStateWithLifecycle().value,
-            estimated = viewModel.estimatedSeconds.collectAsStateWithLifecycle().value,
-            elapsed = viewModel.elapsedSeconds.collectAsStateWithLifecycle().value,
+            estimated = estimatedSeconds,
+            elapsed = elapsedSeconds,
             timerClicked = this@TimerControlSet::timerClicked,
-            onClick = this@TimerControlSet::onRowClick,
+            onClick = { showDialog = true },
         )
+        if (showDialog) {
+            TimerDialog(
+                initialEstimated = estimatedSeconds,
+                initialElapsed = elapsedSeconds,
+                onConfirm = { estimated, elapsed ->
+                    viewModel.estimatedSeconds.value = estimated
+                    viewModel.elapsedSeconds.value = elapsed
+                    showDialog = false
+                },
+                onDismiss = { showDialog = false },
+            )
+        }
     }
 
     private fun timerActive() = viewModel.timerStarted.value > 0
