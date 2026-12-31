@@ -74,7 +74,7 @@ class ShortcutConfigActivity : ThemedInjectingAppCompatActivity(), ColorPaletteP
     private var shortcutName by mutableStateOf("")
     private val viewModel: ShortcutConfigViewModel by viewModels()
     private val listPickerResult = registerForFilterPickerResult {
-        if (selectedFilter != null && selectedFilter!!.title == getShortcutName()) {
+        if (selectedFilter != null && selectedFilter!!.title == trimmedName()) {
             shortcutName = ""
         }
         selectedFilter = it
@@ -194,7 +194,7 @@ class ShortcutConfigActivity : ThemedInjectingAppCompatActivity(), ColorPaletteP
     }
 
     private fun updateName() {
-        if (getShortcutName().isEmpty()) {
+        if (trimmedName().isEmpty()) {
             shortcutName = selectedFilter?.title.orEmpty()
         }
     }
@@ -202,7 +202,7 @@ class ShortcutConfigActivity : ThemedInjectingAppCompatActivity(), ColorPaletteP
     private val themeIndex: Int
         get() = if (selectedTheme >= 0 && selectedTheme < ThemeColor.LAUNCHER_COLORS.size) selectedTheme else 7
 
-    private fun getShortcutName(): String = shortcutName.trim { it <= ' ' }
+    private fun trimmedName(): String = shortcutName.trim { it <= ' ' }
 
     private fun save() {
         if (isFinishing) {
@@ -212,7 +212,7 @@ class ShortcutConfigActivity : ThemedInjectingAppCompatActivity(), ColorPaletteP
         val filterId = defaultFilterProvider.getFilterPreferenceValue(selectedFilter!!)
         val shortcut = ShortcutInfoCompat.Builder(this, UUIDHelper.newUUID())
             .setShortLabel(
-                getShortcutName().takeIf { it.isNotBlank() } ?: getString(R.string.app_name)
+                trimmedName().takeIf { it.isNotBlank() } ?: getString(R.string.app_name)
             )
             .setIntent(TaskIntents.getTaskListByIdIntent(this, filterId))
             .setIcon(IconCompat.createWithResource(this, ThemeColor.ICONS[themeIndex]))
