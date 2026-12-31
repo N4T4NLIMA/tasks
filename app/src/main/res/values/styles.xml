@@ -73,15 +73,6 @@
     <item name="android:tint">@color/black_100</item>
   </style>
 
-  <style name="TagSettingsRow" parent="Widget.Design.TextInputLayout">
-    <item name="android:textSize">18sp</item>
-    <item name="android:clickable">true</item>
-    <item name="android:focusable">true</item>
-    <item name="android:padding">@dimen/keyline_first</item>
-    <item name="android:layout_width">match_parent</item>
-    <item name="android:layout_height">wrap_content</item>
-  </style>
-
   <style name="TagSettingsEditText">
     <item name="android:maxLines">1</item>
     <item name="android:inputType">textNoSuggestions</item>

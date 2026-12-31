@@ -1,18 +1,33 @@
 package org.tasks.dialogs
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import org.tasks.themes.Theme
 import android.app.Dialog
 import android.os.Bundle
 import android.os.Parcelable
-import android.view.LayoutInflater
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.resources.getString
-import org.tasks.databinding.DialogIconPickerBinding
-import org.tasks.dialogs.ColorPickerAdapter.Palette
+import org.tasks.dialogs.ColorPalettePicker.Palette
 import org.tasks.dialogs.ColorWheelPicker.Companion.newColorWheel
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.ThemeColor
@@ -49,6 +64,12 @@ class ColorPalettePicker : DialogFragment() {
         }
     }
 
+    enum class Palette {
+        COLORS,
+        LAUNCHERS,
+        WIDGET
+    }
+
     interface Pickable : Parcelable {
         val pickerColor: Int
         val isFree: Boolean
@@ -60,6 +81,7 @@ class ColorPalettePicker : DialogFragment() {
 
     @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var colorProvider: ColorProvider
+    @Inject lateinit var theme: Theme
 
     private lateinit var colors: List<Pickable>
     private lateinit var palette: Palette
@@ -69,7 +91,6 @@ class ColorPalettePicker : DialogFragment() {
         get() = requireArguments().getString(EXTRA_REQUEST_KEY)!!
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogIconPickerBinding.inflate(LayoutInflater.from(context))
         palette = requireArguments().getSerializable(EXTRA_PALETTE) as Palette
         colors = when (palette) {
             Palette.COLORS -> colorProvider.getThemeColors()
@@ -79,19 +100,10 @@ class ColorPalettePicker : DialogFragment() {
             Palette.WIDGET -> colorProvider.getWidgetColors()
         }
 
-        val iconPickerAdapter = ColorPickerAdapter(
-            requireActivity(),
-            this::onSelected,
-        )
-        with(binding.icons) {
-            layoutManager = IconLayoutManager(context)
-            adapter = iconPickerAdapter
-        }
-        iconPickerAdapter.submitList(colors)
         val builder =
             dialogBuilder
                 .newDialog()
-                .setView(binding.root)
+                .setContent { DialogTheme(theme) { ColorGrid() } }
         if (palette == Palette.COLORS || palette == Palette.WIDGET) {
             builder.setNeutralButton(R.string.color_wheel) { _, _ ->
                 val selected = arguments?.getInt(EXTRA_SELECTED) ?: 0
@@ -100,7 +112,31 @@ class ColorPalettePicker : DialogFragment() {
             }
         }
         builder.setNegativeButton(R.string.cancel, null)
-        return builder.show()
+        return builder.create()
+    }
+
+    @Composable
+    private fun ColorGrid() {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 48.dp),
+            contentPadding = PaddingValues(16.dp),
+        ) {
+            itemsIndexed(colors) { index, color ->
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clickable { onSelected(index) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .background(Color(color.pickerColor), CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                    )
+                }
+            }
+        }
     }
 
     override fun onAttach(activity: Activity) {
