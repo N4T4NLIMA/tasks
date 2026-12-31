@@ -7,12 +7,12 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.Toolbar
 import dagger.hilt.android.AndroidEntryPoint
-import net.dinglisch.android.tasker.TaskerPlugin
 import org.tasks.R
 import org.tasks.databinding.ActivityTaskerCreateBinding
 import org.tasks.extensions.Context.openUri
 import org.tasks.extensions.hideKeyboard
 import org.tasks.injection.ThemedInjectingAppCompatActivity
+import org.tasks.locale.TaskerHost
 import org.tasks.locale.bundle.TaskCreationBundle
 import com.twofortyfouram.locale.api.Intent as LocaleIntent
 
@@ -107,10 +107,10 @@ class TaskerCreateTaskActivity : ThemedInjectingAppCompatActivity(), Toolbar.OnM
             priority = binding.priority.trimmed()
             description = binding.description.trimmed()
         }.build()
-        if (TaskerPlugin.Setting.hostSupportsOnFireVariableReplacement(this)) {
-            TaskerPlugin.Setting.setVariableReplaceKeys(
+        if (TaskerHost.supportsVariableReplacement(this)) {
+            TaskerHost.setVariableReplaceKeys(
                 bundle,
-                arrayOf(
+                listOf(
                     TaskCreationBundle.EXTRA_TITLE,
                     TaskCreationBundle.EXTRA_DUE_DATE,
                     TaskCreationBundle.EXTRA_DUE_TIME,

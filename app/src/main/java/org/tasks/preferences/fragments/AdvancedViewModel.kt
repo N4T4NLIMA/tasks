@@ -1,5 +1,6 @@
 package org.tasks.preferences.fragments
 
+import me.leolin.shortcutbadger.ShortcutBadger
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -24,7 +25,6 @@ import org.tasks.filters.Filter
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
-import org.tasks.receivers.ShortcutBadger
 import javax.inject.Inject
 
 @HiltViewModel

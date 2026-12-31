@@ -1,5 +1,6 @@
 package org.tasks.receivers
 
+import me.leolin.shortcutbadger.ShortcutBadger
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.ExistingWorkPolicy
