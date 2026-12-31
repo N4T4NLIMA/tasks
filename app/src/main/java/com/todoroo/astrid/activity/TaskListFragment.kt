@@ -8,15 +8,9 @@ package com.todoroo.astrid.activity
 import android.Manifest
 import org.tasks.time.startOfDay
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
-import org.tasks.compose.quickadd.QuickAddStore
-import org.tasks.compose.quickadd.QuickAddSheet
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.Composable
-import org.tasks.filters.TodayFilter
-import org.tasks.compose.home.NavDestination
-import org.tasks.compose.home.FloatingNavBar
 import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.content.BroadcastReceiver
@@ -35,7 +29,6 @@ import android.view.ViewGroup.LAYOUT_DIRECTION_LTR
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources.getDrawable
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
 import androidx.compose.animation.core.Animatable
@@ -52,7 +45,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.core.app.ShareCompat
 import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -86,26 +78,16 @@ import com.todoroo.astrid.utility.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import org.tasks.preferences.MainPreferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.tasks.LocalBroadcastManager
 import org.tasks.R
-import org.tasks.board.boardOpened
-import org.tasks.board.isBoardSupported
 import org.tasks.ShortcutManager
 import org.tasks.TasksUrls
-import org.tasks.activities.FilterSettingsActivity
-import org.tasks.activities.PlaceSettingsActivity
-import org.tasks.activities.TagSettingsActivity
 import org.tasks.analytics.Firebase
-import org.tasks.xr.isXrSupported
-import org.tasks.analytics.AnalyticsEvents
-import org.tasks.caldav.BaseCaldavCalendarSettingsActivity
 import org.tasks.compose.AlarmsDisabledBanner
 import org.tasks.compose.AppUpdatedBanner
 import org.tasks.compose.BlogBanner
@@ -119,34 +101,20 @@ import org.tasks.data.dao.CaldavDao
 import org.tasks.data.dao.TagDataDao
 import org.tasks.data.dao.TaskDao
 import org.tasks.data.db.Database
-import org.tasks.data.db.SuspendDbUtils.chunkedMap
 import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
-import org.tasks.data.getOrCreateAccountForNewList
-import org.tasks.data.listSettingsClass
 import org.tasks.data.open
-import org.tasks.data.sql.QueryTemplate
 import org.tasks.databinding.FragmentTaskListBinding
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
 import org.tasks.dialogs.DialogBuilder
-import org.tasks.dialogs.PriorityPicker.Companion.newPriorityPicker
 import org.tasks.dialogs.SortSettingsActivity
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.extensions.Context.openAppNotificationSettings
 import org.tasks.extensions.Context.openReminderSettings
 import org.tasks.extensions.Context.openUri
-import org.tasks.extensions.Context.toast
-import org.tasks.extensions.Fragment.safeStartActivityForResult
-import org.tasks.extensions.hideKeyboard
 import org.tasks.filters.AstridOrderingFilter
-import org.tasks.filters.CaldavFilter
-import org.tasks.filters.CustomFilter
 import org.tasks.filters.Filter
-import org.tasks.filters.FilterImpl
 import org.tasks.filters.MyTasksFilter
-import org.tasks.filters.PlaceFilter
-import org.tasks.filters.TagFilter
-import org.tasks.filters.key
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
@@ -174,9 +142,6 @@ import org.tasks.ui.TaskListEvent
 import org.tasks.ui.TaskListEventBus
 import org.tasks.ui.TaskListViewModel
 import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.board
-import tasks.kmp.generated.resources.collapse_subtasks
-import tasks.kmp.generated.resources.expand_subtasks
 import tasks.kmp.generated.resources.action_open
 import timber.log.Timber
 import java.util.Locale
@@ -216,38 +181,38 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     @Inject lateinit var database: Database
     @Inject lateinit var theme: Theme
 
-    private val listViewModel: TaskListViewModel by viewModels()
-    private val mainViewModel: MainActivityViewModel by activityViewModels()
-    private lateinit var taskAdapter: TaskAdapter
+    internal val listViewModel: TaskListViewModel by viewModels()
+    internal val mainViewModel: MainActivityViewModel by activityViewModels()
+    internal lateinit var taskAdapter: TaskAdapter
     private var recyclerAdapter: DragAndDropRecyclerAdapter? = null
     private var dirtyTaskIds: Set<Long> = emptySet()
     private var reportedFullyDrawn = false
     private val bannerAdapter = BannerAdapter()
-    private lateinit var filter: Filter
+    internal lateinit var filter: Filter
     private var mode: ActionMode? = null
     lateinit var themeColor: ThemeColor
-    private var onClickMenu: () -> Unit = {}
-    private lateinit var binding: FragmentTaskListBinding
+    internal var onClickMenu: () -> Unit = {}
+    internal lateinit var binding: FragmentTaskListBinding
     private var windowInsets: PaddingValues? = null
     private var recyclerViewState: Parcelable? = null
-    private var hasWritableList = true
-    private var hasOverdue by mutableStateOf(false)
-    private var hideBottomBar by mutableStateOf(false)
+    internal var hasWritableList = true
+    internal var hasOverdue by mutableStateOf(false)
+    internal var hideBottomBar by mutableStateOf(false)
     /** Texto inicial da adição rápida; nulo quando ela está fechada. */
-    private var quickAddText by mutableStateOf<String?>(null)
-    private val listPickerLauncher = registerForListPickerResult {
+    internal var quickAddText by mutableStateOf<String?>(null)
+    internal val listPickerLauncher = registerForListPickerResult {
         val selected = taskAdapter.getSelected()
         lifecycleScope.launch {
             taskMover.move(selected, it)
         }
         finishActionMode()
     }
-    private val settingsRequest =
+    internal val settingsRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             (activity as? MainActivity)?.restartActivity()
         }
 
-    private val sortRequest =
+    internal val sortRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 result.data?.let { data ->
@@ -262,7 +227,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
             }
         }
 
-    private val listSettingsRequest =
+    internal val listSettingsRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val data = result.data ?: return@registerForActivityResult
@@ -642,245 +607,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         taskAdapter.setDataSource(adapter)
     }
 
-    private fun setupToolbarMenu() {
-        val toolbar = binding.toolbar
-        toolbar.setOnMenuItemClickListener(this)
-        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_more_vert_24px)
-        val menu = toolbar.menu
-        menu.clear()
-        toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)
-        when (filter) {
-            is CaldavFilter -> R.menu.menu_caldav_list_fragment
-            is CustomFilter -> R.menu.menu_custom_filter
-            is TagFilter -> R.menu.menu_tag_view_fragment
-            is PlaceFilter -> R.menu.menu_location_list_fragment
-            else -> null
-        }?.let {
-            toolbar.inflateMenu(it)
-        }
-        if (filter is PlaceFilter) {
-            toolbar.inflateMenu(R.menu.menu_location_actions)
-        }
-        toolbar.inflateMenu(R.menu.menu_task_list_fragment_bottom)
-        val sortMenu = menu.findItem(R.id.menu_sort)
-        if (!filter.supportsSorting()) {
-            sortMenu.isEnabled = false
-            sortMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        }
-        val collapse = menu.findItem(R.id.menu_collapse_subtasks)
-        val expand = menu.findItem(R.id.menu_expand_subtasks)
-        if (!filter.supportsSubtasks() || taskAdapter.supportsAstridSorting()) {
-            collapse.isVisible = false
-            expand.isVisible = false
-        } else {
-            lifecycleScope.launch {
-                collapse.title = getString(Res.string.collapse_subtasks)
-                expand.title = getString(Res.string.expand_subtasks)
-            }
-        }
-        menu.findItem(R.id.menu_clear_completed).isVisible = filter.isWritable
-        menu.findItem(R.id.menu_reschedule_overdue).isVisible = filter.isWritable
-        if (isBoardSupported(requireContext())) {
-            val board = menu.findItem(R.id.menu_board).setVisible(true)
-            lifecycleScope.launch { board.title = getString(Res.string.board) }
-        }
-    }
-
-    override fun onMenuItemClick(item: MenuItem): Boolean {
-        Timber.d("onMenuItemClick($item)")
-        return when (item.itemId) {
-            R.id.menu_board -> {
-                firebase.boardOpened(filter, AnalyticsEvents.SOURCE_MENU, xr = isXrSupported(requireContext()))
-                lifecycleScope.launch {
-                    parentFragmentManager.fragments
-                        .filterIsInstance<TaskEditFragment>()
-                        .firstOrNull()
-                        ?.save(remove = false)
-                    mainViewModel.setTask(null)
-                    mainViewModel.openBoard()
-                }
-                true
-            }
-            R.id.menu_settings -> {
-                settingsRequest.launch(Intent(requireContext(), MainPreferences::class.java))
-                true
-            }
-            R.id.menu_reschedule_overdue -> {
-                rescheduleOverdue()
-                true
-            }
-            R.id.menu_sort -> {
-                sortRequest.launch(
-                    SortSettingsActivity.getIntent(
-                        requireActivity(),
-                        filter.supportsManualSort(),
-                        filter is AstridOrderingFilter && preferences.isAstridSortEnabled,
-                        filterKey = filter.key(),
-                        completedAndHiddenEnabled =
-                            taskAdapter.supportsHiddenTasks() && filter.supportsHiddenTasks(),
-                    )
-                )
-                true
-            }
-            R.id.menu_clear_completed -> {
-                lifecycleScope.launch {
-                    val tasks = withContext(Dispatchers.Default) {
-                        listViewModel.getTasksToClear()
-                    }
-                    val countString = requireContext().resources.getQuantityString(R.plurals.Ntasks, tasks.size, tasks.size)
-                    if (tasks.isEmpty()) {
-                        context?.toast(R.string.delete_multiple_tasks_confirmation, countString)
-                    } else {
-                        dialogBuilder
-                            .newDialog(R.string.clear_completed_tasks_confirmation)
-                            .setMessage(R.string.delete_tasks_warning, countString)
-                            .setPositiveButton(R.string.ok) { _, _ ->
-                                lifecycleScope.launch {
-                                    listViewModel.markDeleted(tasks)
-                                    context?.toast(
-                                        R.string.delete_multiple_tasks_confirmation,
-                                        countString
-                                    )
-                                }
-                            }
-                            .setNegativeButton(R.string.cancel, null)
-                            .show()
-                    }
-                }
-                true
-            }
-            R.id.menu_filter_settings -> {
-                listSettingsRequest.launch(
-                    Intent(activity, FilterSettingsActivity::class.java)
-                        .putExtra(FilterSettingsActivity.TOKEN_FILTER, filter)
-                )
-                true
-            }
-            R.id.menu_caldav_list_fragment -> {
-                val filter = filter as? CaldavFilter ?: return false
-                listSettingsRequest.launch(
-                    Intent(activity, filter.account.listSettingsClass())
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, filter.account)
-                        .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_CALENDAR, filter.calendar)
-                )
-                true
-            }
-            R.id.menu_location_settings -> {
-                val place = (filter as PlaceFilter).place
-                listSettingsRequest.launch(
-                    Intent(activity, PlaceSettingsActivity::class.java)
-                            .putExtra(PlaceSettingsActivity.EXTRA_PLACE, place as Parcelable)
-                )
-                true
-            }
-            R.id.menu_tag_settings -> {
-                listSettingsRequest.launch(
-                    Intent(activity, TagSettingsActivity::class.java)
-                            .putExtra(TagSettingsActivity.EXTRA_TAG_DATA, (filter as TagFilter).tagData)
-                )
-                true
-            }
-            R.id.menu_expand_subtasks -> {
-                lifecycleScope.launch {
-                    withContext(Dispatchers.Default) {
-                        taskSaver.setCollapsed(listViewModel.queryPreferences(filter), filter, false)
-                    }
-                }
-                true
-            }
-            R.id.menu_collapse_subtasks -> {
-                lifecycleScope.launch {
-                    withContext(Dispatchers.Default) {
-                        taskSaver.setCollapsed(listViewModel.queryPreferences(filter), filter, true)
-                    }
-                }
-                true
-            }
-            R.id.menu_open_map -> {
-                (filter as PlaceFilter).place.open(context)
-                true
-            }
-            R.id.menu_share -> {
-                lifecycleScope.launch {
-                    val tasks = withContext(Dispatchers.Default) {
-                        taskDao.fetchTasks(listViewModel.queryPreferences(filter), filter)
-                    }
-                    send(tasks)
-                }
-                true
-            }
-            else -> onOptionsItemSelected(item)
-        }
-    }
-
-    private fun setupBottomBar() {
-        binding.bottomBar.setContent {
-            TasksTheme(
-                theme = theme.themeBase.index,
-                primary = themeColor.primaryColor,
-            ) {
-                // com o teclado aberto a barra some, para não subir junto com ele
-                if (!hideBottomBar) FloatingNavBar(
-                    hasOverdue = hasOverdue,
-                    selected = when (filter) {
-                        is MyTasksFilter -> NavDestination.TASKS
-                        is TodayFilter -> NavDestination.TODAY
-                        else -> null
-                    },
-                    showAdd = filter.isWritable,
-                    onTasks = {
-                        lifecycleScope.launch { mainViewModel.setFilter(MyTasksFilter.create()) }
-                    },
-                    onToday = {
-                        lifecycleScope.launch { mainViewModel.setFilter(TodayFilter.create()) }
-                    },
-                    onSearch = { openSearch() },
-                    onBrowse = {
-                        activity?.hideKeyboard()
-                        onClickMenu()
-                    },
-                    onAdd = { createNewTask() },
-                    onVoice = if (device.voiceInputAvailable()) {
-                        { startVoiceInput() }
-                    } else {
-                        null
-                    },
-                )
-                QuickAddHost()
-            }
-        }
-    }
-
-    @Composable
-    private fun QuickAddHost() {
-        val initial = quickAddText ?: return
-        val store = remember { QuickAddStore(taskCreator, caldavDao, tagDataDao) }
-        QuickAddSheet(
-            initialText = initial,
-            store = store,
-            voiceAvailable = device.voiceInputAvailable(),
-            currentListName = (filter as? CaldavFilter)?.title,
-            onDismiss = { quickAddText = null },
-            onSave = { draft ->
-                quickAddText = null
-                lifecycleScope.launch {
-                    shortcutManager.reportShortcutUsed(ShortcutManager.SHORTCUT_NEW_TASK)
-                    val task = store.save(draft, filter)
-                    firebase.addTask("fab")
-                    taskAdapter.onTaskCreated(task.uuid)
-                    loadTaskListContent()
-                }
-            },
-            onOpenEditor = { draft ->
-                quickAddText = null
-                lifecycleScope.launch {
-                    onTaskListItemClicked(store.unsaved(draft, filter))
-                    firebase.addTask("fab")
-                }
-            },
-        )
-    }
-
     /** Abre o seletor de data do app para todas as tarefas atrasadas desta lista. */
     fun rescheduleOverdue() {
         lifecycleScope.launch {
@@ -899,43 +625,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    private fun openSearch() {
-        lifecycleScope.launch {
-            parentFragmentManager.fragments
-                .filterIsInstance<TaskEditFragment>()
-                .firstOrNull()
-                ?.save(remove = false)
-            mainViewModel.setTask(null)
-            mainViewModel.openSearch()
-        }
-    }
-
-    private fun startVoiceInput() {
-        safeStartActivityForResult(
-            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(
-                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                )
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_create_prompt))
-            },
-            VOICE_RECOGNITION_REQUEST_CODE
-        )
-    }
-
-    private fun createNewTask() = lifecycleScope.launch {
-        if (hasWritableList) {
-            quickAddText = ""
-        } else {
-            Timber.e("createNewTask(): No writable list")
-            val account = caldavDao.getOrCreateAccountForNewList()
-            listSettingsRequest.launch(
-                Intent(activity, account.listSettingsClass())
-                    .putExtra(BaseCaldavCalendarSettingsActivity.EXTRA_CALDAV_ACCOUNT, account)
-            )
-        }
-    }
+    override fun onMenuItemClick(item: MenuItem) = onToolbarMenuItem(item)
 
     private fun setupRefresh(layout: SwipeRefreshLayout) {
         layout.setOnRefreshListener(this)
@@ -957,11 +647,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    private fun makeSnackbar(@StringRes res: Int, vararg args: Any?): Snackbar? {
+    internal fun makeSnackbar(@StringRes res: Int, vararg args: Any?): Snackbar? {
         return makeSnackbar(getString(res, *args))
     }
 
-    private fun makeSnackbar(text: String): Snackbar? = activity?.let {
+    internal fun makeSnackbar(text: String): Snackbar? = activity?.let {
         Snackbar.make(binding.taskListCoordinator, text, 4000)
                 .setAnchorView(R.id.bottom_bar)
                 .setBackgroundTint(it.getColor(R.color.dialog_background))
@@ -991,14 +681,14 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         return requireArguments().getParcelable(EXTRA_FILTER)!!
     }
 
-    private fun onTaskCreated(tasks: List<Task>) {
+    internal fun onTaskCreated(tasks: List<Task>) {
         for (task in tasks) {
             onTaskCreated(task.uuid)
         }
         loadTaskListContent()
     }
 
-    private fun onTaskCreated(uuid: String) {
+    internal fun onTaskCreated(uuid: String) {
         lifecycleScope.launch {
             taskAdapter.onTaskCreated(uuid)
         }
@@ -1031,7 +721,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    private fun onTaskListItemClicked(task: Task?) = lifecycleScope.launch {
+    internal fun onTaskListItemClicked(task: Task?) = lifecycleScope.launch {
         mainViewModel.setTask(task)
     }
 
@@ -1049,144 +739,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         return false
     }
 
-    override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-        val selected = taskAdapter.getSelected()
-        return when (item.itemId) {
-            R.id.edit_tags -> {
-                logMultiSelect("edit_tags", selected.size)
-                lifecycleScope.launch {
-                    val tags = tagDataDao.getTagSelections(selected)
-                    val intent = Intent(context, TagPickerActivity::class.java)
-                    intent.putExtra(TagPickerActivity.EXTRA_TASKS, selected)
-                    intent.putParcelableArrayListExtra(
-                            TagPickerActivity.EXTRA_PARTIALLY_SELECTED,
-                            ArrayList(tagDataDao.getByUuid(tags.first!!)))
-                    intent.putParcelableArrayListExtra(
-                            TagPickerActivity.EXTRA_SELECTED, ArrayList(tagDataDao.getByUuid(tags.second!!)))
-                    startActivityForResult(intent, REQUEST_TAG_TASKS)
-                }
-                true
-            }
-            R.id.edit_priority -> {
-                logMultiSelect("edit_priority", selected.size)
-                lifecycleScope.launch {
-                    taskDao
-                        .fetch(selected)
-                        .filterNot { it.readOnly }
-                        .takeIf { it.isNotEmpty() }
-                        ?.let {
-                            newPriorityPicker(it)
-                                .show(parentFragmentManager, FRAG_TAG_PRIORITY_PICKER)
-                        }
-                }
-                true
-            }
-            R.id.move_tasks -> {
-                logMultiSelect("move", selected.size)
-                lifecycleScope.launch {
-                    val singleFilter = taskMover.getSingleFilter(selected)
-                    listPickerLauncher.launch(
-                        context = requireActivity(),
-                        selectedFilter = singleFilter,
-                        listsOnly = true,
-                    )
-                }
-                true
-            }
-            R.id.reschedule -> {
-                logMultiSelect("reschedule", selected.size)
-                lifecycleScope.launch {
-                    taskDao
-                            .fetch(selected)
-                            .filterNot { it.readOnly }
-                            .takeIf { it.isNotEmpty() }
-                            ?.let {
-                                newDateTimePicker(
-                                        preferences.getBoolean(R.string.p_auto_dismiss_datetime_list_screen, false),
-                                        *it.toTypedArray())
-                                        .show(parentFragmentManager, FRAG_TAG_DATE_TIME_PICKER)
-                            }
-                }
-                finishActionMode()
-                true
-            }
-            R.id.menu_select_all -> {
-                logMultiSelect("select_all", selected.size)
-                lifecycleScope.launch {
-                    val ids = withContext(Dispatchers.Default) {
-                        taskDao.fetchTasks(listViewModel.queryPreferences(filter), filter)
-                            .map(TaskContainer::id)
-                    }
-                    setSelected(ids)
-                }
-                true
-            }
-            R.id.menu_share -> {
-                logMultiSelect("share", selected.size)
-                lifecycleScope.launch {
-                    val tasks = withContext(Dispatchers.Default) {
-                        val queryPreferences = listViewModel.queryPreferences(filter)
-                        selected
-                            .chunkedMap {
-                                taskDao.fetchTasks(
-                                    queryPreferences,
-                                    FilterImpl(
-                                        sql = QueryTemplate()
-                                            .where(Task.ID.`in`(it))
-                                            .toString()
-                                    )
-                                )
-                            }
-                    }
-                    send(tasks)
-                }
-                true
-            }
-            R.id.delete -> {
-                logMultiSelect("delete", selected.size)
-                dialogBuilder
-                        .newDialog(R.string.delete_selected_tasks)
-                        .setPositiveButton(
-                                R.string.ok) { _, _ -> deleteSelectedItems(selected) }
-                        .setNegativeButton(R.string.cancel, null)
-                        .show()
-                true
-            }
-            R.id.copy_tasks -> {
-                logMultiSelect("copy", selected.size)
-                dialogBuilder
-                        .newDialog(R.string.copy_selected_tasks)
-                        .setPositiveButton(
-                                R.string.ok) { _, _ -> copySelectedItems(selected) }
-                        .setNegativeButton(R.string.cancel, null)
-                        .show()
-                true
-            }
-            else -> false
-        }
-    }
-
-    private fun logMultiSelect(type: String, count: Int) {
-        firebase.logEvent(
-            R.string.event_multi_select,
-            R.string.param_type to type,
-            R.string.param_count to count,
-        )
-    }
-
-    private fun send(tasks: List<TaskContainer>) {
-        val output = tasks.joinToString("\n") { t -> Task
-            "${(if (t.isCompleted) "☑" else "☐").padStart(1 + t.indent * 3, ' ')} ${t.title}"
-        }
-        val intent = ShareCompat
-            .IntentBuilder(requireContext())
-            .setType("text/plain")
-            .setSubject(filter.title)
-            .setText(output)
-            .createChooserIntent()
-        startActivity(intent)
-        finishActionMode()
-    }
+    override fun onActionItemClicked(mode: ActionMode, item: MenuItem) = onMultiSelectItem(item)
 
     override fun onDestroyView() {
         finishActionMode()
@@ -1233,36 +786,10 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    private fun deleteSelectedItems(tasks: List<Long>) = lifecycleScope.launch {
-        finishActionMode()
-
-        val result = withContext(NonCancellable) {
-            listViewModel.markDeleted(tasks)
-        }
-        result.forEach {
-            timerPlugin.stopTimer(it)
-            taskAdapter.onTaskDeleted(it)
-        }
-        loadTaskListContent()
-        if (tasks.contains(mainViewModel.state.value.task?.id)) {
-            mainViewModel.setTask(null)
-        }
-        makeSnackbar(R.string.delete_multiple_tasks_confirmation, result.size.toString())?.show()
-    }
-
-    private fun setSelected(tasks: List<Long>) {
+    internal fun setSelected(tasks: List<Long>) {
         taskAdapter.setSelected(tasks)
         updateModeTitle()
         recyclerAdapter?.notifyDataSetChanged()
-    }
-
-    private fun copySelectedItems(tasks: List<Long>) = lifecycleScope.launch {
-        val duplicates = withContext(NonCancellable) {
-            taskDuplicator.duplicate(tasks)
-        }
-        onTaskCreated(duplicates)
-        setSelected(duplicates.map(Task::id))
-        makeSnackbar(R.string.copy_multiple_tasks_confirmation, duplicates.size.toString())?.show()
     }
 
     override fun onCompletedTask(task: TaskContainer, newState: Boolean) {
@@ -1338,11 +865,11 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         const val ACTION_DELETED = "action_deleted"
         private const val EXTRA_SELECTED_TASK_IDS = "extra_selected_task_ids"
         private const val EXTRA_RECYCLER_STATE = "extra_recycler_state"
-        private const val VOICE_RECOGNITION_REQUEST_CODE = 1234
+        internal const val VOICE_RECOGNITION_REQUEST_CODE = 1234
         private const val EXTRA_QUICK_ADD = "extra_quick_add"
         const val EXTRA_FILTER = "extra_filter"
-        private const val FRAG_TAG_DATE_TIME_PICKER = "frag_tag_date_time_picker"
-        private const val FRAG_TAG_PRIORITY_PICKER = "frag_tag_priority_picker"
-        private const val REQUEST_TAG_TASKS = 10106
+        internal const val FRAG_TAG_DATE_TIME_PICKER = "frag_tag_date_time_picker"
+        internal const val FRAG_TAG_PRIORITY_PICKER = "frag_tag_priority_picker"
+        internal const val REQUEST_TAG_TASKS = 10106
     }
 }
