@@ -8,21 +8,35 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import com.todoroo.andlib.utility.AndroidUtilities.atLeastR
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import org.tasks.BuildConfig
 import org.tasks.PermissionUtil.verifyPermissions
 import org.tasks.R
-import org.tasks.databinding.DialogLocationPermissionsBinding
 import org.tasks.dialogs.DialogBuilder
+import org.tasks.dialogs.DialogSwitchRow
+import org.tasks.dialogs.DialogTheme
 import org.tasks.preferences.FragmentPermissionRequestor
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.PermissionRequestor.Companion.REQUEST_BACKGROUND_LOCATION
+import org.tasks.themes.Theme
 import timber.log.Timber
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class LocationPermissionDialog : DialogFragment() {
@@ -31,48 +45,59 @@ class LocationPermissionDialog : DialogFragment() {
     @Inject lateinit var permissionChecker: PermissionChecker
     @Inject lateinit var permissionRequestor: FragmentPermissionRequestor
 
-    lateinit var binding: DialogLocationPermissionsBinding
+    @Inject lateinit var theme: Theme
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        binding = DialogLocationPermissionsBinding.inflate(layoutInflater)
+    private var hasForeground by mutableStateOf(false)
+    private var hasBackground by mutableStateOf(false)
 
-        if (atLeastR()) {
-            binding.foregroundLocation.visibility = View.VISIBLE
-        }
-
-        binding.foregroundLocation.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                permissionRequestor.requestForegroundLocation()
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        dialogBuilder.newDialog(R.string.missing_permissions)
+            .setContent { DialogTheme(theme) { Content() } }
+            .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.cancel() }
+            .setNeutralButton(R.string.TLA_menu_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    data = Uri.parse("package:${BuildConfig.APPLICATION_ID}")
+                })
             }
-        }
+            .create()
 
-        binding.backgroundLocation.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                permissionRequestor.requestBackgroundLocation()
+    @Composable
+    private fun Content() {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.background_location_permission_required),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            // before Android 11 both permissions are requested together
+            if (atLeastR()) {
+                DialogSwitchRow(
+                    label = stringResource(R.string.foreground_location),
+                    checked = hasForeground,
+                    onCheckedChange = {
+                        if (it) permissionRequestor.requestForegroundLocation()
+                    },
+                )
             }
+            DialogSwitchRow(
+                label = stringResource(R.string.background_location),
+                checked = hasBackground,
+                enabled = !atLeastR() || hasForeground,
+                onCheckedChange = {
+                    if (it) permissionRequestor.requestBackgroundLocation()
+                },
+            )
         }
-
-        return dialogBuilder.newDialog(R.string.missing_permissions)
-                .setView(binding.root)
-                .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.cancel() }
-                .setNeutralButton(R.string.TLA_menu_settings) { _, _ ->
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        addCategory(Intent.CATEGORY_DEFAULT)
-                        data = Uri.parse("package:${BuildConfig.APPLICATION_ID}")
-                    })
-                }
-                .show()
     }
 
     override fun onResume() {
         super.onResume()
-
-        if (atLeastR()) {
-            binding.foregroundLocation.isChecked = permissionChecker.canAccessForegroundLocation()
-            binding.foregroundLocation.isClickable = !binding.foregroundLocation.isChecked
-            binding.backgroundLocation.isEnabled = binding.foregroundLocation.isChecked
-        }
-        binding.backgroundLocation.isChecked = permissionChecker.canAccessBackgroundLocation()
+        hasForeground = permissionChecker.canAccessForegroundLocation()
+        hasBackground = permissionChecker.canAccessBackgroundLocation()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

@@ -2,26 +2,26 @@ package org.tasks.dialogs
 
 import android.app.Dialog
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.tasks.data.dao.TaskDao
-import org.tasks.data.TaskSaver
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.compose.edit.Priority
+import org.tasks.data.TaskSaver
+import org.tasks.data.dao.TaskDao
 import org.tasks.data.entity.Task
-import org.tasks.databinding.DialogPriorityPickerBinding
 import org.tasks.injection.ApplicationScope
-import javax.inject.Inject
+import org.tasks.themes.Theme
 
 @AndroidEntryPoint
 class PriorityPicker : DialogFragment() {
 
+    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
     @Inject lateinit var taskDao: TaskDao
     @Inject lateinit var taskSaver: TaskSaver
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
@@ -43,26 +43,20 @@ class PriorityPicker : DialogFragment() {
 
     private val priorityPickerViewModel: PriorityPickerViewModel by viewModels()
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return requireActivity().let { fragmentActivity ->
-            val inflater = fragmentActivity.layoutInflater
-            val binding = DialogPriorityPickerBinding.inflate(inflater, null, false)
-            binding.priorityRow.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            binding.priorityRow.setContent { Priority(selected = priorityPickerViewModel.priority.collectAsStateWithLifecycle().value,
-                onClick = { priorityPickerViewModel.setPriority( it ) }) }
-            val builder = AlertDialog.Builder(fragmentActivity)
-                .setTitle(R.string.change_priority)
-                .setView(binding.root)
-
-            builder.setNegativeButton(R.string.cancel) { _, _ ->
-
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        dialogBuilder
+            .newDialog(R.string.change_priority)
+            .setContent {
+                DialogTheme(theme) {
+                    Priority(
+                        selected = priorityPickerViewModel.priority.collectAsStateWithLifecycle().value,
+                        onClick = { priorityPickerViewModel.setPriority(it) },
+                    )
+                }
             }
-            builder.setPositiveButton(R.string.ok) { _, _ ->
-                changePriority()
-            }
-            builder.create()
-        }
-    }
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.ok) { _, _ -> changePriority() }
+            .create()
 
     private fun changePriority() {
         val ids = taskIds.toList()
