@@ -49,17 +49,19 @@ class TimerControlSet : TaskEditControlFragment() {
     @Composable
     override fun Content() {
         var showDialog by rememberSaveable { mutableStateOf(false) }
+        val estimatedSeconds = viewModel.estimatedSeconds.collectAsStateWithLifecycle().value
+        val elapsedSeconds = viewModel.elapsedSeconds.collectAsStateWithLifecycle().value
         TimerRow(
             started = viewModel.timerStarted.collectAsStateWithLifecycle().value,
-            estimated = viewModel.estimatedSeconds.collectAsStateWithLifecycle().value,
-            elapsed = viewModel.elapsedSeconds.collectAsStateWithLifecycle().value,
+            estimated = estimatedSeconds,
+            elapsed = elapsedSeconds,
             timerClicked = this@TimerControlSet::timerClicked,
             onClick = { showDialog = true },
         )
         if (showDialog) {
             TimerDialog(
-                initialEstimated = viewModel.estimatedSeconds.value,
-                initialElapsed = viewModel.elapsedSeconds.value,
+                initialEstimated = estimatedSeconds,
+                initialElapsed = elapsedSeconds,
                 onConfirm = { estimated, elapsed ->
                     viewModel.estimatedSeconds.value = estimated
                     viewModel.elapsedSeconds.value = elapsed
