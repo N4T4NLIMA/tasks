@@ -327,7 +327,7 @@ class LocationPickerActivity : AppCompatActivity(), Toolbar.OnMenuItemClickListe
 
     private fun handleError(error: Event<String>) {
         val message = error.ifUnhandled
-        if (!isNullOrEmpty(message)) {
+        if (!message.isNullOrEmpty()) {
             toast(message)
         }
     }
