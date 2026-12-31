@@ -5,26 +5,52 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.KeyEvent
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.fragment.compose.content
+import coil.compose.AsyncImage
+import org.tasks.themes.TasksTheme
+import org.tasks.themes.Theme
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
-import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
-import org.tasks.Strings.isNullOrEmpty
 import org.tasks.activities.CameraActivity
-import org.tasks.databinding.FragmentCommentBarBinding
 import org.tasks.dialogs.DialogBuilder
-import org.tasks.extensions.Context.hideKeyboard
-import org.tasks.files.ImageHelper
 import org.tasks.preferences.Device
 import org.tasks.preferences.Preferences
 import org.tasks.ui.TaskEditViewModel
@@ -37,106 +63,131 @@ class CommentBarFragment : Fragment() {
     @Inject lateinit var device: Device
     @Inject lateinit var preferences: Preferences
 
-    private lateinit var commentButton: View
-    private lateinit var commentField: EditText
-    private lateinit var pictureButton: ImageView
-    private lateinit var commentBar: LinearLayout
-    private var pendingCommentPicture: Uri? = null
+    @Inject lateinit var theme: Theme
+
+    private var comment by mutableStateOf("")
+    private var picture by mutableStateOf<Uri?>(null)
     lateinit var viewModel: TaskEditViewModel
 
     override fun onCreateView(
-            inflater: LayoutInflater,
-            container: ViewGroup?,
-            savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
     ): View {
         viewModel = ViewModelProvider(requireParentFragment())[TaskEditViewModel::class.java]
-        val view = bind(container)
-        createView(savedInstanceState)
-        return view
-    }
-
-    private fun createView(savedInstanceState: Bundle?) {
         if (savedInstanceState != null) {
-            val uri = savedInstanceState.getString(EXTRA_PICTURE)
-            if (uri != null) {
-                pendingCommentPicture = Uri.parse(uri)
-                setPictureButtonToPendingPicture()
-            }
-            commentField.setText(savedInstanceState.getString(EXTRA_TEXT))
+            picture = savedInstanceState.getString(EXTRA_PICTURE)?.let(Uri::parse)
+            comment = savedInstanceState.getString(EXTRA_TEXT).orEmpty()
         }
-        commentField.setHorizontallyScrolling(false)
-        commentField.maxLines = Int.MAX_VALUE
-        if (
-            preferences.getBoolean(R.string.p_show_task_edit_comments, false) &&
+        val visible = preferences.getBoolean(R.string.p_show_task_edit_comments, false) &&
             !viewModel.viewState.value.isReadOnly
-        ) {
-            commentBar.visibility = View.VISIBLE
+        return content {
+            if (visible) {
+                TasksTheme(
+                    theme = theme.themeBase.index,
+                    primary = theme.themeColor.primaryColor,
+                ) {
+                    CommentBar()
+                }
+            }
         }
-        resetPictureButton()
     }
 
-    private fun bind(parent: ViewGroup?) =
-        FragmentCommentBarBinding.inflate(layoutInflater, parent, false).let {
-            commentButton = it.commentButton.apply {
-                setOnClickListener { addClicked() }
+    @Composable
+    private fun CommentBar() {
+        val focusRequester = remember { FocusRequester() }
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        val send = {
+            addComment()
+            keyboard?.hide()
+            focusManager.clearFocus()
+        }
+        LaunchedEffect(picture) {
+            if (picture != null) {
+                focusRequester.requestFocus()
             }
-            commentField = it.commentField.apply {
-                addTextChangedListener(
-                    onTextChanged = { text, _, _, _ -> onTextChanged(text?.toString()) }
+        }
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { onClickPicture() }) {
+                    if (picture == null) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_outline_photo_camera_24px),
+                            contentDescription = stringResource(R.string.take_a_picture),
+                        )
+                    } else {
+                        AsyncImage(
+                            model = picture,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+                TextField(
+                    value = comment,
+                    onValueChange = { comment = it },
+                    placeholder = { Text(stringResource(R.string.TVA_add_comment)) },
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (comment.isNotEmpty() || picture != null) {
+                                send()
+                            } else {
+                                keyboard?.hide()
+                            }
+                        },
+                    ),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focusRequester),
                 )
-                setOnEditorActionListener { _, _, event -> onEditorAction(event) }
-            }
-            pictureButton = it.picture.apply {
-                setOnClickListener { onClickPicture() }
-            }
-            commentBar = it.updatesFooter
-            it.root
-        }
-
-    private fun onTextChanged(s: String?) {
-        commentButton.visibility = if (pendingCommentPicture == null && isNullOrEmpty(s.toString())) View.GONE else View.VISIBLE
-    }
-
-    private fun onEditorAction(key: KeyEvent?): Boolean {
-        val actionId = key?.action ?: 0
-        if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_NULL) {
-            if (commentField.text.isNotEmpty() || pendingCommentPicture != null) {
-                addComment()
-                return true
+                if (comment.isNotEmpty() || picture != null) {
+                    IconButton(onClick = send) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_outline_add_24px),
+                            contentDescription = stringResource(R.string.TVA_add_comment),
+                        )
+                    }
+                }
             }
         }
-        return false
-    }
-
-    private fun addClicked() {
-        addComment()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(EXTRA_TEXT, commentField.text.toString())
-        if (pendingCommentPicture != null) {
-            outState.putString(EXTRA_PICTURE, pendingCommentPicture.toString())
-        }
+        outState.putString(EXTRA_TEXT, comment)
+        picture?.let { outState.putString(EXTRA_PICTURE, it.toString()) }
     }
 
     private fun onClickPicture() {
-        if (pendingCommentPicture == null) {
+        if (picture == null) {
             showPictureLauncher(null)
         } else {
-            showPictureLauncher {
-                pendingCommentPicture = null
-                resetPictureButton()
-            }
+            showPictureLauncher { picture = null }
         }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_CODE_CAMERA) {
             if (resultCode == Activity.RESULT_OK) {
-                pendingCommentPicture = data!!.data
-                setPictureButtonToPendingPicture()
-                commentField.requestFocus()
+                picture = data!!.data
             }
         } else {
             super.onActivityResult(requestCode, resultCode, data)
@@ -144,34 +195,11 @@ class CommentBarFragment : Fragment() {
     }
 
     private fun addComment() {
-        addComment(commentField.text.toString())
-        activity.hideKeyboard(commentField)
-    }
-
-    private fun setPictureButtonToPendingPicture() {
-        val bitmap = ImageHelper.sampleBitmap(
-                activity,
-                pendingCommentPicture,
-                pictureButton.layoutParams.width,
-                pictureButton.layoutParams.height)
-        pictureButton.setImageBitmap(bitmap)
-        commentButton.visibility = View.VISIBLE
-    }
-
-    private fun addComment(message: String) {
-        val picture = pendingCommentPicture
-        commentField.setText("")
-        pendingCommentPicture = null
-        resetPictureButton()
-        viewModel.addComment(if (isNullOrEmpty(message)) " " else message, picture)
-    }
-
-    private fun resetPictureButton() {
-        val typedValue = TypedValue()
-        activity.theme.resolveAttribute(com.google.android.material.R.attr.colorOnPrimary, typedValue, true)
-        val drawable = activity.getDrawable(R.drawable.ic_outline_photo_camera_24px)!!.mutate()
-        drawable.setTint(typedValue.data)
-        pictureButton.setImageDrawable(drawable)
+        val message = comment
+        val attachment = picture
+        comment = ""
+        picture = null
+        viewModel.addComment(message.ifEmpty { " " }, attachment)
     }
 
     private fun showPictureLauncher(clearImageOption: (() -> Unit)?) {

@@ -15,7 +15,7 @@ import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
 import org.tasks.dialogs.ColorPalettePicker.Companion.newColorPalette
-import org.tasks.dialogs.ColorPickerAdapter.Palette
+import org.tasks.dialogs.ColorPalettePicker.Palette
 import org.tasks.dialogs.ColorWheelPicker
 import org.tasks.dialogs.SortSettingsActivity
 import org.tasks.dialogs.ThemePickerDialog

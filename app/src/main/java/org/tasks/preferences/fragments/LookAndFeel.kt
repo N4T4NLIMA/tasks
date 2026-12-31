@@ -27,7 +27,6 @@ import org.tasks.compose.settings.LookAndFeelScreen
 import org.tasks.compose.settings.baseThemeName
 import org.tasks.dialogs.ColorPalettePicker
 import org.tasks.dialogs.ColorPalettePicker.Companion.newColorPalette
-import org.tasks.dialogs.ColorPickerAdapter
 import org.tasks.dialogs.ColorWheelPicker
 import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
@@ -135,14 +134,14 @@ class LookAndFeel : Fragment() {
                     newColorPalette(
                         REQUEST_KEY_COLOR,
                         theme.themeColor.pickerColor,
-                        ColorPickerAdapter.Palette.COLORS,
+                        ColorPalettePicker.Palette.COLORS,
                     ).show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
                 },
                 onLauncher = {
                     newColorPalette(
                         REQUEST_KEY_LAUNCHER,
                         viewModel.launcherColor,
-                        ColorPickerAdapter.Palette.LAUNCHERS,
+                        ColorPalettePicker.Palette.LAUNCHERS,
                     ).show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
                 },
                 onMarkdown = { enabled ->
