@@ -3,15 +3,23 @@ package org.tasks.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.widget.ArrayAdapter
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import com.todoroo.andlib.utility.AndroidUtilities.preS
 import dagger.hilt.android.AndroidEntryPoint
-import org.tasks.R
-import org.tasks.themes.ThemeBase
 import javax.inject.Inject
+import org.tasks.R
+import org.tasks.compose.pickers.RadioRow
+import org.tasks.themes.Theme
 
 @AndroidEntryPoint
 class ThemePickerDialog : DialogFragment() {
@@ -35,33 +43,39 @@ class ThemePickerDialog : DialogFragment() {
     }
 
     @Inject lateinit var dialogBuilder: DialogBuilder
-    @Inject lateinit var themeBase: ThemeBase
+    @Inject lateinit var theme: Theme
 
-    var adapter: ArrayAdapter<String>? = null
-    var dialog: AlertDialog? = null
-    var selected = -1
-    var widget = false
+    private var selected by mutableStateOf(-1)
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         selected = savedInstanceState?.getInt(EXTRA_SELECTED) ?: requireArguments().getInt(EXTRA_SELECTED)
-        widget = arguments?.getBoolean(EXTRA_WIDGET) ?: false
+        val widget = arguments?.getBoolean(EXTRA_WIDGET) ?: false
         val themes = resources
             .getStringArray(if (widget) R.array.widget_themes else R.array.base_theme_names)
             .let { if (widget && preS()) it.dropLast(1).toTypedArray() else it }
 
-        adapter = ArrayAdapter(requireActivity(), R.layout.simple_list_item_single_choice, themes)
-
-        dialog = dialogBuilder.newDialog()
-                .setTitle(R.string.theme)
-                .setSingleChoiceItems(adapter, requireArguments().getInt(EXTRA_SELECTED)) { _, which ->
-                    selected = which
-                    deliverResult()
+        return dialogBuilder
+            .newDialog()
+            .setTitle(R.string.theme)
+            .setContent {
+                DialogTheme(theme) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        themes.forEachIndexed { index, name ->
+                            RadioRow(
+                                selected = index == selected,
+                                onClick = {
+                                    selected = index
+                                    deliverResult()
+                                },
+                            ) {
+                                Text(text = name, style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
+                    }
                 }
-                .setPositiveButton(R.string.ok) { _, _ ->
-                    deliverResult()
-                }
-                .show()
-        return dialog as Dialog
+            }
+            .setPositiveButton(R.string.ok) { _, _ -> deliverResult() }
+            .create()
     }
 
     override fun onCancel(dialog: DialogInterface) {

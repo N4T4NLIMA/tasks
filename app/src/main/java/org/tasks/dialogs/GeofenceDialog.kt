@@ -2,33 +2,38 @@
 
 package org.tasks.dialogs
 
-import android.app.Activity
 import android.app.Activity.RESULT_OK
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
-import android.view.LayoutInflater
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
-import com.google.android.material.switchmaterial.SwitchMaterial
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import org.tasks.R
 import org.tasks.data.Location
 import org.tasks.data.displayName
 import org.tasks.data.entity.Geofence
-import org.tasks.databinding.LocationDetailsBinding
 import org.tasks.preferences.PermissionChecker
-import javax.inject.Inject
+import org.tasks.themes.Theme
 
 @AndroidEntryPoint
 class GeofenceDialog : DialogFragment() {
     @Inject lateinit var dialogBuilder: DialogBuilder
-    @Inject lateinit var themedContext: Activity
+    @Inject lateinit var theme: Theme
     @Inject lateinit var permissionChecker: PermissionChecker
 
-    private lateinit var arrivalView: SwitchMaterial
-    private lateinit var departureView: SwitchMaterial
+    private var arrival by mutableStateOf(false)
+    private var departure by mutableStateOf(false)
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val original = requireArguments().getParcelable<Location>(EXTRA_ORIGINAL)!!
@@ -38,14 +43,26 @@ class GeofenceDialog : DialogFragment() {
             } else {
                 savedInstanceState.getParcelable<Geofence>(EXTRA_GEOFENCE)!!
             }
-        val binding = LocationDetailsBinding.inflate(LayoutInflater.from(themedContext))
-        arrivalView = binding.locationArrival
-        departureView = binding.locationDeparture
-        arrivalView.isChecked = geofence.isArrival
-        departureView.isChecked = geofence.isDeparture
+        arrival = geofence.isArrival
+        departure = geofence.isDeparture
         return dialogBuilder
             .newDialog(original.displayName)
-            .setView(binding.root)
+            .setContent {
+                DialogTheme(theme) {
+                    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                        DialogSwitchRow(
+                            label = stringResource(R.string.location_remind_arrival),
+                            checked = arrival,
+                            onCheckedChange = { arrival = it },
+                        )
+                        DialogSwitchRow(
+                            label = stringResource(R.string.location_remind_departure),
+                            checked = departure,
+                            onCheckedChange = { departure = it },
+                        )
+                    }
+                }
+            }
             .setNegativeButton(R.string.cancel, null)
             .setOnCancelListener { sendResult() }
             .setPositiveButton(R.string.ok) { _, _ -> sendResult() }
@@ -67,8 +84,8 @@ class GeofenceDialog : DialogFragment() {
     }
 
     private fun toGeofence() = Geofence(
-        isArrival = arrivalView.isChecked,
-        isDeparture = departureView.isChecked,
+        isArrival = arrival,
+        isDeparture = departure,
     )
 
     private fun sendResult() {
