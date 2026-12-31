@@ -8,11 +8,7 @@ package com.todoroo.andlib.utility
 import android.os.Build
 import android.os.Build.VERSION_CODES
 import android.os.Looper
-import android.text.InputType
 import android.util.DisplayMetrics
-import android.view.MotionEvent
-import android.view.View
-import android.widget.TextView
 import org.tasks.BuildConfig
 
 /**
@@ -22,18 +18,6 @@ import org.tasks.BuildConfig
  */
 object AndroidUtilities {
     // --- utility methods
-    /** Suppress virtual keyboard until user's first tap  */
-    @JvmStatic
-    fun suppressVirtualKeyboard(editor: TextView) {
-        val inputType = editor.inputType
-        editor.inputType = InputType.TYPE_NULL
-        editor.setOnTouchListener { v: View?, event: MotionEvent? ->
-            editor.inputType = inputType
-            editor.setOnTouchListener(null)
-            false
-        }
-    }
-
     fun convertDpToPixels(displayMetrics: DisplayMetrics, dp: Int): Int {
         // developer.android.com/guide/practices/screens_support.html#dips-pels
         return (dp * displayMetrics.density + 0.5f).toInt()
