@@ -38,7 +38,7 @@ import org.tasks.themes.Theme
 import org.tasks.themes.ThemeBase
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.url_translations
-import org.tasks.themes.ThemeBase.EXTRA_THEME_OVERRIDE
+import org.tasks.themes.ThemeBase.Companion.EXTRA_THEME_OVERRIDE
 import javax.inject.Inject
 
 @AndroidEntryPoint
