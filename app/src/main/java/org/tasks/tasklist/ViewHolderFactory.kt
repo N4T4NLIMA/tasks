@@ -3,13 +3,14 @@ package org.tasks.tasklist
 import android.app.Activity
 import android.content.Context
 import android.util.DisplayMetrics
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
-import com.todoroo.andlib.utility.AndroidUtilities
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.max
+import org.tasks.themes.ColorProvider
 import dagger.hilt.android.qualifiers.ActivityContext
 import org.tasks.R
-import org.tasks.databinding.TaskAdapterRowBinding
 import org.tasks.dialogs.Linkify
 import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.markdown.MarkdownProvider
@@ -17,7 +18,6 @@ import org.tasks.preferences.Preferences
 import org.tasks.preferences.ResourceResolver
 import org.tasks.tasklist.TaskViewHolder.ViewHolderCallbacks
 import org.tasks.themes.Theme
-import org.tasks.ui.CheckBoxProvider
 import org.tasks.ui.ChipProvider
 import javax.inject.Inject
 
@@ -25,17 +25,26 @@ class ViewHolderFactory @Inject constructor(
     @param:ActivityContext private val context: Context,
     private val preferences: Preferences,
     private val chipProvider: ChipProvider,
-    private val checkBoxProvider: CheckBoxProvider,
+    private val colorProvider: ColorProvider,
     private val linkify: Linkify,
     private val theme: Theme,
 ) {
-    private val textColorOverdue: Int = context.getColor(R.color.overdue)
-    private val fontSize: Int = preferences.fontSize
     private val metrics: DisplayMetrics = context.resources.displayMetrics
-    private val background: Int = ResourceResolver.getResourceId(context, androidx.appcompat.R.attr.selectableItemBackground)
-    private val selectedColor: Int = ResourceResolver.getData(context, androidx.appcompat.R.attr.colorControlHighlight)
-    private val rowPaddingDp = preferences.getInt(R.string.p_rowPadding, 16)
-    private val rowPaddingPx: Int = AndroidUtilities.convertDpToPixels(metrics, rowPaddingDp)
+    private val style = preferences.fontSize.let { fontSize ->
+        TaskRowStyle(
+            titleSize = fontSize.sp,
+            detailSize = max(10, fontSize - 3).sp,
+            rowPadding = preferences.getInt(R.string.p_rowPadding, 16).dp,
+            fullTitle = preferences.getBoolean(R.string.p_fullTaskTitle, false),
+            fullDescription = preferences.getBoolean(R.string.p_show_full_description, false),
+            showDescription = preferences.getBoolean(R.string.p_show_description, true),
+            background = Color(ResourceResolver.getData(context, android.R.attr.colorBackground)),
+            selectedColor = Color(
+                ResourceResolver.getData(context, androidx.appcompat.R.attr.colorControlHighlight)
+            ),
+            overdueColor = Color(context.getColor(R.color.overdue)),
+        )
+    }
     private val markdown =
         MarkdownProvider(context, preferences).markdown(R.string.p_linkify_task_list)
 
@@ -53,21 +62,16 @@ class ViewHolderFactory @Inject constructor(
                     onReschedule,
             )
 
-    fun newViewHolder(parent: ViewGroup?, callbacks: ViewHolderCallbacks) =
+    fun newViewHolder(callbacks: ViewHolderCallbacks) =
             TaskViewHolder(
                 context as Activity,
-                TaskAdapterRowBinding.inflate(LayoutInflater.from(context), parent, false),
+                ComposeView(context),
                 preferences,
-                fontSize,
                 chipProvider,
-                checkBoxProvider,
-                textColorOverdue,
+                colorProvider,
+                style,
                 callbacks,
                 metrics,
-                background,
-                selectedColor,
-                rowPaddingDp,
-                rowPaddingPx,
                 linkify,
                 markdown,
                 theme = theme,

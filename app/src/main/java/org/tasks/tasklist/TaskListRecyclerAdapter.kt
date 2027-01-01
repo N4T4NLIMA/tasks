@@ -26,7 +26,7 @@ abstract class TaskListRecyclerAdapter internal constructor(
     var dirtyColor: Int = 0
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder
-            = viewHolderFactory.newViewHolder(parent, taskList)
+            = viewHolderFactory.newViewHolder(taskList)
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val filter = taskList.getFilter()
