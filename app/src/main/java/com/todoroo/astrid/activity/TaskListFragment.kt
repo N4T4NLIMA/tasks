@@ -11,29 +11,20 @@ import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
-import android.util.TypedValue
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewGroup.LAYOUT_DIRECTION_LTR
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.view.ActionMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.remember
@@ -42,12 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -58,8 +44,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
-import com.google.android.material.color.MaterialColors
-import com.google.android.material.snackbar.Snackbar
 import com.todoroo.andlib.utility.AndroidUtilities
 import com.todoroo.astrid.adapter.TaskAdapter
 import com.todoroo.astrid.adapter.TaskAdapterProvider
@@ -96,7 +80,6 @@ import org.tasks.data.db.Database
 import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
 import org.tasks.data.open
-import org.tasks.databinding.FragmentTaskListBinding
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
 import org.tasks.dialogs.DialogBuilder
 import org.tasks.dialogs.SortSettingsActivity
@@ -111,7 +94,6 @@ import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.TasksBuildConfig
 import org.tasks.preferences.Device
 import org.tasks.preferences.Preferences
-import org.tasks.preferences.ResourceResolver.getData
 import org.tasks.resources.getString
 import org.tasks.scheduling.NotificationSchedulerWork
 import org.tasks.service.TaskCompleter
@@ -122,7 +104,6 @@ import org.tasks.tasklist.CompletionMessages
 import org.tasks.tasklist.TasksResults
 import org.tasks.themes.ColorProvider
 import org.tasks.themes.TasksTheme
-import org.tasks.board.isBoardSupported
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeColor
 import org.tasks.ui.Banner
@@ -137,17 +118,20 @@ import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
-import org.tasks.tasklist.UiItem
 import org.tasks.tasklist.TaskRows
 import org.tasks.tasklist.TaskRowCallbacks
 import org.tasks.tasklist.TaskListState
-import org.tasks.tasklist.TaskListContent
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 @AndroidEntryPoint
 class TaskListFragment : Fragment(),
-        ActionMode.Callback,
         TaskRowCallbacks {
     private val repeatConfirmationReceiver = RepeatConfirmationReceiver()
 
@@ -182,13 +166,15 @@ class TaskListFragment : Fragment(),
     private var listState: TaskListState? = null
     private var reportedFullyDrawn = false
     internal lateinit var filter: Filter
-    private var mode: ActionMode? = null
+    private var selecting by mutableStateOf(false)
+    internal var selectedCount by mutableIntStateOf(0)
+        private set
+    internal val snackbarHost = SnackbarHostState()
     lateinit var themeColor: ThemeColor
     internal var onClickMenu: () -> Unit = {}
-    internal lateinit var binding: FragmentTaskListBinding
-    private var windowInsets: PaddingValues? = null
-    private var topInset by mutableStateOf(0.dp)
-    private var subtitle by mutableStateOf<String?>(null)
+    internal var insets by mutableStateOf(PaddingValues())
+        private set
+    internal var subtitle by mutableStateOf<String?>(null)
     internal var hasWritableList = true
     internal var hasOverdue by mutableStateOf(false)
     internal var hideBottomBar by mutableStateOf(false)
@@ -241,13 +227,15 @@ class TaskListFragment : Fragment(),
             onTaskCreated(event.uuid)
         is TaskListEvent.CalendarEventCreated -> {
             val open = getString(Res.string.action_open)
-            makeSnackbar(R.string.calendar_event_created, event.title)
-                ?.setAction(open) { context?.openUri(event.uri) }
-                ?.show()
+            showSnackbar(
+                text = getString(R.string.calendar_event_created, event.title),
+                action = open,
+                onAction = { context?.openUri(event.uri) },
+            )
         }
     }
 
-    private fun onRefresh() {
+    internal fun onRefresh() {
         listState?.refreshing = true
         syncAdapters.sync(SyncSource.USER_INITIATED)
         // sem conta para sincronizar nada muda no estado, então o indicador é encerrado aqui
@@ -311,41 +299,13 @@ class TaskListFragment : Fragment(),
         onClickMenu = onClick
     }
 
-    @SuppressLint("PrivateResource")
     fun applyInsets(windowInsets: PaddingValues) {
-        if (this::binding.isInitialized) {
-            applyInsetsInternal(windowInsets)
-        } else {
-            this.windowInsets = windowInsets
-        }
-    }
-
-    private fun applyInsetsInternal(windowInsets: PaddingValues) {
-        val density = resources.displayMetrics.density
-        val viewLayoutDir = view?.layoutDirection ?: resources.configuration.layoutDirection
-        val composeLayoutDirection =
-            if (viewLayoutDir == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
-        val bottomInset = (windowInsets.calculateBottomPadding().value * density).toInt()
-        val (startInset, endInset) =
-            (windowInsets.calculateStartPadding(composeLayoutDirection).value * density).toInt().let {
-            if (viewLayoutDir == LAYOUT_DIRECTION_LTR) it to 0 else 0 to it
-        }
-        topInset = windowInsets.calculateTopPadding()
-        binding.taskListCoordinator.updatePadding(
-            left = startInset,
-            right = endInset,
-        )
-        binding.bottomBar.updatePadding(bottom = bottomInset)
-        val scrimLayoutParams = binding.systemBarScrim.layoutParams
-        scrimLayoutParams.height = bottomInset
-        binding.systemBarScrim.layoutParams = scrimLayoutParams
+        insets = windowInsets
     }
 
     @OptIn(ExperimentalPermissionsApi::class)
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = FragmentTaskListBinding.inflate(inflater, container, false)
-        windowInsets?.let { applyInsetsInternal(it) }
         filter = getFilter()
         themeColor = if (filter.tint != 0) colorProvider.getThemeColor(filter.tint, true) else defaultThemeColor
         (filter as? AstridOrderingFilter)?.filterOverride = null
@@ -401,54 +361,15 @@ class TaskListFragment : Fragment(),
                 }
             }
         }
-        setupTopBar()
-        val typedValue = TypedValue()
-        requireContext().theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true)
-        val scrimColor = typedValue.data
-        binding.systemBarScrim.setBackgroundColor((scrimColor and 0x00FFFFFF) or 0xCC000000.toInt()) // 80% opacity
-        setupBottomBar()
-        setupList(list)
-        ViewCompat.requestApplyInsets(binding.topBar)
-        return binding.root
-    }
-
-    private fun setupList(list: TaskListState) {
-        val dirtyColor = themeColor.primaryColor
-        binding.taskList.setContent {
-            TasksTheme(
-                theme = theme.themeBase.index,
-                primary = theme.themeColor.primaryColor,
-            ) {
-                TaskListContent(
-                    state = list,
-                    onRefresh = ::onRefresh,
-                    banner = { TaskListBanner() },
-                    header = { section ->
-                        taskRows.Header(
-                            section = section,
-                            filter = filter,
-                            groupMode = list.groupMode,
-                            onToggle = { listViewModel.toggleCollapsed(it) },
-                            onReschedule = ::rescheduleOverdue,
-                        )
-                    },
-                    task = { row ->
-                        taskRows.Task(
-                            state = list,
-                            task = (row.item as UiItem.Task).task,
-                            filter = filter,
-                            dirtyColor = dirtyColor,
-                            callbacks = this@TaskListFragment,
-                        )
-                    },
-                )
-            }
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent { TaskListScreen(list) }
         }
     }
 
     @OptIn(ExperimentalPermissionsApi::class)
     @Composable
-    private fun TaskListBanner() {
+    internal fun TaskListBanner() {
         val context = LocalContext.current
         val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
         val state = listViewModel.state.collectAsStateWithLifecycle().value
@@ -566,27 +487,6 @@ class TaskListFragment : Fragment(),
         }
     }
 
-    private fun setupTopBar() {
-        val showBoard = isBoardSupported(requireContext())
-        val showSubtaskActions =
-            filter.supportsSubtasks() && !taskAdapter.supportsAstridSorting()
-        binding.topBar.setContent {
-            TasksTheme(
-                theme = theme.themeBase.index,
-                primary = theme.themeColor.primaryColor,
-            ) {
-                TaskListTopBar(
-                    filter = filter,
-                    subtitle = subtitle,
-                    showBoard = showBoard,
-                    showSubtaskActions = showSubtaskActions,
-                    topInset = topInset,
-                    onAction = ::onToolbarAction,
-                )
-            }
-        }
-    }
-
     private fun reportFullyDrawn() {
         if (!reportedFullyDrawn) {
             reportedFullyDrawn = true
@@ -620,24 +520,18 @@ class TaskListFragment : Fragment(),
         listState?.invalidate()
     }
 
-    internal fun makeSnackbar(@StringRes res: Int, vararg args: Any?): Snackbar? {
-        return makeSnackbar(getString(res, *args))
-    }
-
-    internal fun makeSnackbar(text: String): Snackbar? = activity?.let {
-        Snackbar.make(binding.taskListCoordinator, text, 4000)
-                .setAnchorView(R.id.bottom_bar)
-                .setBackgroundTint(it.getColor(R.color.dialog_background))
-                .setTextColor(MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnSurface, 0))
-                .setActionTextColor(themeColor.primaryColor)
-            .apply {
-                val offset = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP,
-                    16f,
-                    context.resources.displayMetrics
-                )
-                view.translationY = -offset
+    internal fun showSnackbar(text: String, action: String? = null, onAction: () -> Unit = {}) {
+        lifecycleScope.launch {
+            snackbarHost.currentSnackbarData?.dismiss()
+            val result = snackbarHost.showSnackbar(
+                message = text,
+                actionLabel = action,
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onAction()
             }
+        }
     }
 
     override fun onPause() {
@@ -697,33 +591,9 @@ class TaskListFragment : Fragment(),
         mainViewModel.setTask(task)
     }
 
-    override fun onCreateActionMode(actionMode: ActionMode, menu: Menu): Boolean {
-        val inflater = actionMode.menuInflater
-        inflater.inflate(R.menu.menu_multi_select, menu)
-        if (filter.isReadOnly) {
-            listOf(R.id.edit_tags, R.id.move_tasks, R.id.reschedule, R.id.copy_tasks, R.id.delete)
-                .forEach { menu.findItem(it).isVisible = false }
-        }
-        return true
-    }
-
-    override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-        return false
-    }
-
-    override fun onActionItemClicked(mode: ActionMode, item: MenuItem) = onMultiSelectItem(item)
-
     override fun onDestroyView() {
         finishActionMode()
         super.onDestroyView()
-    }
-
-    override fun onDestroyActionMode(mode: ActionMode) {
-        this.mode = null
-        if (taskAdapter.numSelected > 0) {
-            taskAdapter.clearSelections()
-            listState?.invalidate()
-        }
     }
 
     private fun showDateTimePicker(task: TaskContainer) {
@@ -737,24 +607,26 @@ class TaskListFragment : Fragment(),
     }
 
     val isActionModeActive: Boolean
-        get() = mode != null
+        get() = selecting
 
     fun startActionMode() {
-        if (mode == null) {
-            mode = (activity as AppCompatActivity).startSupportActionMode(this)
+        if (!selecting) {
+            selecting = true
             updateModeTitle()
         }
     }
 
     fun finishActionMode() {
-        mode?.finish()
+        if (!selecting) return
+        selecting = false
+        if (taskAdapter.numSelected > 0) {
+            taskAdapter.clearSelections()
+            listState?.invalidate()
+        }
     }
 
-    fun updateModeTitle() {
-        if (mode != null) {
-            val count = max(1, taskAdapter.numSelected)
-            mode!!.title = count.toString()
-        }
+    private fun updateModeTitle() {
+        selectedCount = max(1, taskAdapter.numSelected)
     }
 
     internal fun setSelected(tasks: List<Long>) {
@@ -838,9 +710,11 @@ class TaskListFragment : Fragment(),
         override fun onReceive(context: Context, intent: Intent) {
             lifecycleScope.launch {
                 val message = completionMessages.create(requireContext(), intent) ?: return@launch
-                makeSnackbar(message.text)
-                    ?.setAction(R.string.DLG_undo) { lifecycleScope.launch { message.undo() } }
-                    ?.show()
+                showSnackbar(
+                    text = message.text,
+                    action = getString(R.string.DLG_undo),
+                    onAction = { lifecycleScope.launch { message.undo() } },
+                )
             }
         }
     }

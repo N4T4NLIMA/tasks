@@ -12,11 +12,7 @@
     <item name="android:colorBackground">@color/content_background</item>
     <item name="background">@color/window_background</item>
     <item name="colorSurface">@color/content_background</item>
-    <item name="windowActionModeOverlay">true</item>
-    <item name="actionModeStyle">@style/ActionModeStyle</item>
     <item name="actionBarTheme">@style/ActionModeTheme</item>
-    <item name="actionModeCloseButtonStyle">@style/ActionModeCloseButton</item>
-    <item name="actionModeCloseDrawable">@drawable/ic_outline_arrow_back_24px</item>
     <item name="android:spinnerItemStyle">@style/SpinnerNoPadding</item>
     <item name="dialogTheme">@style/TasksDialog</item>
     <item name="android:dialogTheme">@style/TasksDialog</item>

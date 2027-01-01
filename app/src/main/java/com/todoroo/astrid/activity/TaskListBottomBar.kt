@@ -28,46 +28,54 @@ import org.tasks.resources.getString
 import org.tasks.themes.TasksTheme
 import timber.log.Timber
 
-internal fun TaskListFragment.setupBottomBar() {
-    binding.bottomBar.setContent {
-        TasksTheme(
-            theme = theme.themeBase.index,
-            primary = themeColor.primaryColor,
-        ) {
-            // com o teclado aberto a barra some, para não subir junto com ele
-            if (!hideBottomBar) FloatingNavBar(
-                hasOverdue = hasOverdue,
-                selected = when (filter) {
-                    is MyTasksFilter -> NavDestination.TASKS
-                    is TodayFilter -> NavDestination.TODAY
-                    else -> null
-                },
-                showAdd = filter.isWritable,
-                onTasks = {
-                    lifecycleScope.launch { mainViewModel.setFilter(MyTasksFilter.create()) }
-                },
-                onToday = {
-                    lifecycleScope.launch { mainViewModel.setFilter(TodayFilter.create()) }
-                },
-                onSearch = { openSearch() },
-                onBrowse = {
-                    activity?.hideKeyboard()
-                    onClickMenu()
-                },
-                onAdd = { createNewTask() },
-                onVoice = if (device.voiceInputAvailable()) {
-                    { startVoiceInput() }
-                } else {
-                    null
-                },
-            )
-            QuickAddHost()
-        }
+@Composable
+internal fun TaskListFragment.BottomBar() {
+    TasksTheme(
+        theme = theme.themeBase.index,
+        primary = themeColor.primaryColor,
+    ) {
+        // com o teclado aberto a barra some, para não subir junto com ele
+        if (!hideBottomBar) FloatingNavBar(
+            hasOverdue = hasOverdue,
+            selected = when (filter) {
+                is MyTasksFilter -> NavDestination.TASKS
+                is TodayFilter -> NavDestination.TODAY
+                else -> null
+            },
+            showAdd = filter.isWritable,
+            onTasks = {
+                lifecycleScope.launch { mainViewModel.setFilter(MyTasksFilter.create()) }
+            },
+            onToday = {
+                lifecycleScope.launch { mainViewModel.setFilter(TodayFilter.create()) }
+            },
+            onSearch = { openSearch() },
+            onBrowse = {
+                activity?.hideKeyboard()
+                onClickMenu()
+            },
+            onAdd = { createNewTask() },
+            onVoice = if (device.voiceInputAvailable()) {
+                { startVoiceInput() }
+            } else {
+                null
+            },
+        )
     }
 }
 
 @Composable
-internal fun TaskListFragment.QuickAddHost() {
+internal fun TaskListFragment.QuickAdd() {
+    TasksTheme(
+        theme = theme.themeBase.index,
+        primary = themeColor.primaryColor,
+    ) {
+        QuickAddHost()
+    }
+}
+
+@Composable
+private fun TaskListFragment.QuickAddHost() {
     val initial = quickAddText ?: return
     val store = remember { QuickAddStore(taskCreator, caldavDao, tagDataDao) }
     QuickAddSheet(
