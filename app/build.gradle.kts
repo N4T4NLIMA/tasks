@@ -79,6 +79,10 @@ android {
     @Suppress("LocalVariableName")
     buildTypes {
         debug {
+            // chave fixa, quando informada, para o APK atualizar sem desinstalar
+            if (project.hasProperty("tasksStoreFile")) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             val tasks_mapbox_key_debug: String? by project
             val tasks_google_key_debug: String? by project
             resValue("string", "mapbox_key", tasks_mapbox_key_debug ?: "")
