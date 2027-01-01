@@ -212,7 +212,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.preference)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.timber)
@@ -228,7 +227,6 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.colorpicker)
     implementation(libs.osmdroid)
-    implementation(libs.androidx.recyclerview)
 
     implementation(platform(libs.androidx.compose))
     implementation("androidx.compose.ui:ui")

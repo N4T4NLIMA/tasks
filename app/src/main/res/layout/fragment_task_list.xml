@@ -26,37 +26,11 @@
         app:layout_scrollFlags="scroll|enterAlways" />
   </com.google.android.material.appbar.AppBarLayout>
 
-  <LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
-
-    <LinearLayout
+  <androidx.compose.ui.platform.ComposeView
+      android:id="@+id/task_list"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:orientation="horizontal">
-
-      <FrameLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="100">
-
-        <include
-            android:id="@+id/body_standard"
-            layout="@layout/task_list_body_standard" />
-
-        <include
-            android:id="@+id/body_empty"
-            layout="@layout/task_list_body_empty" />
-
-      </FrameLayout>
-
-      <View style="@style/vertical_divider"/>
-
-    </LinearLayout>
-
-  </LinearLayout>
+      app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
 
   <View
       android:id="@+id/systemBarScrim"

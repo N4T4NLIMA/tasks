@@ -17,7 +17,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Parcelable
 import android.speech.RecognizerIntent
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -56,12 +55,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
@@ -74,7 +67,6 @@ import com.todoroo.astrid.service.TaskCreator
 import com.todoroo.astrid.service.TaskDuplicator
 import org.tasks.data.TaskMover
 import com.todoroo.astrid.timers.TimerPlugin
-import com.todoroo.astrid.utility.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -127,14 +119,8 @@ import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.tags.TagPickerActivity
 import org.tasks.tasklist.CompletionMessages
-import org.tasks.tasklist.BannerAdapter
-import org.tasks.tasklist.DragAndDropRecyclerAdapter
-import org.tasks.tasklist.SectionedDataSource
-import org.tasks.tasklist.TaskViewHolder
 import org.tasks.tasklist.TasksResults
-import org.tasks.tasklist.ViewHolderFactory
 import org.tasks.themes.ColorProvider
-import org.tasks.tasklist.EmptyTaskList
 import org.tasks.themes.TasksTheme
 import org.tasks.board.isBoardSupported
 import org.tasks.themes.Theme
@@ -151,11 +137,18 @@ import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.tasks.tasklist.UiItem
+import org.tasks.tasklist.TaskRows
+import org.tasks.tasklist.TaskRowCallbacks
+import org.tasks.tasklist.TaskListState
+import org.tasks.tasklist.TaskListContent
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyListState
 
 @AndroidEntryPoint
-class TaskListFragment : Fragment(), OnRefreshListener,
+class TaskListFragment : Fragment(),
         ActionMode.Callback,
-        TaskViewHolder.ViewHolderCallbacks {
+        TaskRowCallbacks {
     private val repeatConfirmationReceiver = RepeatConfirmationReceiver()
 
     @Inject lateinit var syncAdapters: SyncAdapters
@@ -163,7 +156,7 @@ class TaskListFragment : Fragment(), OnRefreshListener,
     @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var taskCreator: TaskCreator
     @Inject lateinit var timerPlugin: TimerPlugin
-    @Inject lateinit var viewHolderFactory: ViewHolderFactory
+    @Inject lateinit var taskRows: TaskRows
     @Inject lateinit var localBroadcastManager: LocalBroadcastManager
     @Inject lateinit var device: Device
     @Inject lateinit var taskMover: TaskMover
@@ -186,10 +179,8 @@ class TaskListFragment : Fragment(), OnRefreshListener,
     internal val listViewModel: TaskListViewModel by viewModels()
     internal val mainViewModel: MainActivityViewModel by activityViewModels()
     internal lateinit var taskAdapter: TaskAdapter
-    private var recyclerAdapter: DragAndDropRecyclerAdapter? = null
-    private var dirtyTaskIds: Set<Long> = emptySet()
+    private var listState: TaskListState? = null
     private var reportedFullyDrawn = false
-    private val bannerAdapter = BannerAdapter()
     internal lateinit var filter: Filter
     private var mode: ActionMode? = null
     lateinit var themeColor: ThemeColor
@@ -198,7 +189,6 @@ class TaskListFragment : Fragment(), OnRefreshListener,
     private var windowInsets: PaddingValues? = null
     private var topInset by mutableStateOf(0.dp)
     private var subtitle by mutableStateOf<String?>(null)
-    private var recyclerViewState: Parcelable? = null
     internal var hasWritableList = true
     internal var hasOverdue by mutableStateOf(false)
     internal var hideBottomBar by mutableStateOf(false)
@@ -257,14 +247,13 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         }
     }
 
-    override fun onRefresh() {
+    private fun onRefresh() {
+        listState?.refreshing = true
         syncAdapters.sync(SyncSource.USER_INITIATED)
         // sem conta para sincronizar nada muda no estado, então o indicador é encerrado aqui
         viewLifecycleOwner.lifecycleScope.launch {
             delay(3_000)
-            val ongoing = listViewModel.state.value.syncOngoing
-            binding.bodyStandard.swipeLayout.isRefreshing = ongoing
-            binding.bodyEmpty.swipeLayoutEmpty.isRefreshing = ongoing
+            listState?.refreshing = listViewModel.state.value.syncOngoing
         }
     }
 
@@ -276,7 +265,6 @@ class TaskListFragment : Fragment(), OnRefreshListener,
                 taskAdapter.setSelected(longArray.toList())
                 startActionMode()
             }
-            recyclerViewState = savedInstanceState.getParcelable(EXTRA_RECYCLER_STATE)
             quickAddText = savedInstanceState.getString(EXTRA_QUICK_ADD)
         }
     }
@@ -288,9 +276,10 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         }
         val selectedTaskIds: List<Long> = taskAdapter.getSelected()
         outState.putLongArray(EXTRA_SELECTED_TASK_IDS, selectedTaskIds.toLongArray())
-        val state = recyclerViewState
-            ?: binding.bodyStandard.recyclerView.layoutManager?.onSaveInstanceState()
-        outState.putParcelable(EXTRA_RECYCLER_STATE, state)
+        listState?.listState?.let {
+            outState.putInt(EXTRA_SCROLL_INDEX, it.firstVisibleItemIndex)
+            outState.putInt(EXTRA_SCROLL_OFFSET, it.firstVisibleItemScrollOffset)
+        }
         outState.putString(EXTRA_QUICK_ADD, quickAddText)
     }
 
@@ -358,90 +347,58 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         binding = FragmentTaskListBinding.inflate(inflater, container, false)
         windowInsets?.let { applyInsetsInternal(it) }
         filter = getFilter()
-        val swipeRefreshLayout: SwipeRefreshLayout
-        val emptyRefreshLayout: SwipeRefreshLayout
-        val recyclerView: RecyclerView
-        with (binding) {
-            swipeRefreshLayout = bodyStandard.swipeLayout
-            emptyRefreshLayout = bodyEmpty.swipeLayoutEmpty
-            recyclerView = bodyStandard.recyclerView
-        }
         themeColor = if (filter.tint != 0) colorProvider.getThemeColor(filter.tint, true) else defaultThemeColor
         (filter as? AstridOrderingFilter)?.filterOverride = null
 
         // set up list adapters
         taskAdapter = taskAdapterProvider.createTaskAdapter(filter)
         listViewModel.setFilter(filter)
-        (recyclerView.itemAnimator as DefaultItemAnimator).supportsChangeAnimations = false
-        // ListDetailPaneScaffold in adaptive-layout 1.2 briefly measures 0x0 without AnimatedPane,
-        // which causes recycler view to lose scroll position. AnimatedPane was janky, and this is
-        // getting replaced eventually, so here is a hack
-        recyclerView.layoutManager = object : LinearLayoutManager(context) {
-            override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
-                if (height > 0) {
-                    super.onLayoutChildren(recycler, state)
-                }
-            }
-        }
-
-        val baseFooterHeight = resources.getDimensionPixelSize(R.dimen.task_list_footer_height)
-        val additionalFabSpace = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            96f,
-            resources.displayMetrics
-        ).toInt()
-        recyclerView.updatePadding(bottom = baseFooterHeight + additionalFabSpace)
+        val list = TaskListState(
+            adapter = taskAdapter,
+            filter = filter,
+            listState = LazyListState(
+                savedInstanceState?.getInt(EXTRA_SCROLL_INDEX) ?: 0,
+                savedInstanceState?.getInt(EXTRA_SCROLL_OFFSET) ?: 0,
+            ),
+            isSelecting = { isActionModeActive },
+            stopSelecting = ::finishActionMode,
+            toggleSelection = ::toggleSelection,
+            reload = ::loadTaskListContent,
+        )
+        listState = list
+        taskAdapter.setDataSource(list)
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewHolderFactory.dateFormatter = DateFormatter.create(requireContext().is24HourFormat)
+                taskRows.dateFormatter = DateFormatter.create(requireContext().is24HourFormat)
                 listViewModel.updateBannerState()
                 launch {
                     listViewModel.banner.collect { banner ->
-                        val wasAtTop = !recyclerView.canScrollVertically(-1)
-                        bannerAdapter.showBanner = banner != null
+                        val wasAtTop = !list.listState.canScrollBackward
+                        list.showBanner = banner != null
                         if (banner != null && wasAtTop) {
-                            recyclerView.scrollToPosition(0)
+                            list.listState.requestScrollToItem(0)
                         }
                     }
                 }
                 if (TasksBuildConfig.DEBUG) {
                     launch {
                         database.dirtyDao().getDirtyTaskIds().collect { ids ->
-                            dirtyTaskIds = ids.toSet()
-                            recyclerAdapter?.dirtyTaskIds = dirtyTaskIds
+                            list.dirtyTaskIds = ids.toSet()
                         }
                     }
                 }
                 listViewModel.state.collect {
                     val results = it.tasks
                     if (results is TasksResults.Results) {
-                        submitList(results.tasks)
+                        list.submit(results.tasks)
                         val open = results.tasks.openCount
                         subtitle =
                             resources.getQuantityString(R.plurals.Ntasks, open, open)
                         hasOverdue = taskDao.countOverdue(currentTimeMillis().startOfDay()) > 0
-                        if (results.tasks.isEmpty()) {
-                            swipeRefreshLayout.visibility = View.GONE
-                            emptyRefreshLayout.visibility = View.VISIBLE
-                        } else {
-                            swipeRefreshLayout.visibility = View.VISIBLE
-                            emptyRefreshLayout.visibility = View.GONE
-                        }
-                        swipeRefreshLayout.isRefreshing = it.syncOngoing
-                        emptyRefreshLayout.isRefreshing = it.syncOngoing
+                        list.refreshing = it.syncOngoing
                         reportFullyDrawn()
                     }
                 }
-            }
-        }
-        setupRefresh(swipeRefreshLayout)
-        setupRefresh(emptyRefreshLayout)
-        binding.bodyEmpty.emptyState.setContent {
-            TasksTheme(
-                theme = theme.themeBase.index,
-                primary = theme.themeColor.primaryColor,
-            ) {
-                EmptyTaskList()
             }
         }
         setupTopBar()
@@ -450,125 +407,163 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         val scrimColor = typedValue.data
         binding.systemBarScrim.setBackgroundColor((scrimColor and 0x00FFFFFF) or 0xCC000000.toInt()) // 80% opacity
         setupBottomBar()
-        bannerAdapter.content = {
-            val context = LocalContext.current
-            val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
-            val state = listViewModel.state.collectAsStateWithLifecycle().value
-            val banner = listViewModel.banner.collectAsStateWithLifecycle().value
+        setupList(list)
+        ViewCompat.requestApplyInsets(binding.topBar)
+        return binding.root
+    }
+
+    private fun setupList(list: TaskListState) {
+        val dirtyColor = themeColor.primaryColor
+        binding.taskList.setContent {
             TasksTheme(
                 theme = theme.themeBase.index,
                 primary = theme.themeColor.primaryColor,
             ) {
-                val notificationPermissions = if (AndroidUtilities.atLeastTiramisu()) {
-                    rememberPermissionState(
-                        Manifest.permission.POST_NOTIFICATIONS,
-                        onPermissionResult = { success ->
-                            if (success) {
-                                NotificationSchedulerWork.enqueueWork(context)
-                                listViewModel.dismissBanner(tookAction = true)
-                            }
-                        }
-                    )
-                } else {
-                    null
-                }
+                TaskListContent(
+                    state = list,
+                    onRefresh = ::onRefresh,
+                    banner = { TaskListBanner() },
+                    header = { section ->
+                        taskRows.Header(
+                            section = section,
+                            filter = filter,
+                            groupMode = list.groupMode,
+                            onToggle = { listViewModel.toggleCollapsed(it) },
+                            onReschedule = ::rescheduleOverdue,
+                        )
+                    },
+                    task = { row ->
+                        taskRows.Task(
+                            state = list,
+                            task = (row.item as UiItem.Task).task,
+                            filter = filter,
+                            dirtyColor = dirtyColor,
+                            callbacks = this@TaskListFragment,
+                        )
+                    },
+                )
+            }
+        }
+    }
 
-                if (banner != null) {
-                    val offsetX = remember(banner) { Animatable(0f) }
-                    val scope = rememberCoroutineScope()
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset { IntOffset(offsetX.value.roundToInt(), 0) }
-                            .pointerInput(banner) {
-                                detectHorizontalDragGestures(
-                                    onDragEnd = {
-                                        scope.launch {
-                                            if (abs(offsetX.value) > size.width * 0.4f) {
-                                                val target = if (offsetX.value > 0) {
-                                                    size.width.toFloat()
-                                                } else {
-                                                    -size.width.toFloat()
-                                                }
-                                                offsetX.animateTo(target)
-                                                listViewModel.dismissBanner()
+    @OptIn(ExperimentalPermissionsApi::class)
+    @Composable
+    private fun TaskListBanner() {
+        val context = LocalContext.current
+        val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
+        val state = listViewModel.state.collectAsStateWithLifecycle().value
+        val banner = listViewModel.banner.collectAsStateWithLifecycle().value
+        TasksTheme(
+            theme = theme.themeBase.index,
+            primary = theme.themeColor.primaryColor,
+        ) {
+            val notificationPermissions = if (AndroidUtilities.atLeastTiramisu()) {
+                rememberPermissionState(
+                    Manifest.permission.POST_NOTIFICATIONS,
+                    onPermissionResult = { success ->
+                        if (success) {
+                            NotificationSchedulerWork.enqueueWork(context)
+                            listViewModel.dismissBanner(tookAction = true)
+                        }
+                    }
+                )
+            } else {
+                null
+            }
+
+            if (banner != null) {
+                val offsetX = remember(banner) { Animatable(0f) }
+                val scope = rememberCoroutineScope()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                        .pointerInput(banner) {
+                            detectHorizontalDragGestures(
+                                onDragEnd = {
+                                    scope.launch {
+                                        if (abs(offsetX.value) > size.width * 0.4f) {
+                                            val target = if (offsetX.value > 0) {
+                                                size.width.toFloat()
                                             } else {
-                                                offsetX.animateTo(0f)
+                                                -size.width.toFloat()
                                             }
-                                        }
-                                    },
-                                    onDragCancel = {
-                                        scope.launch { offsetX.animateTo(0f) }
-                                    },
-                                    onHorizontalDrag = { change, dragAmount ->
-                                        change.consume()
-                                        scope.launch {
-                                            offsetX.snapTo(offsetX.value + dragAmount)
+                                            offsetX.animateTo(target)
+                                            listViewModel.dismissBanner()
+                                        } else {
+                                            offsetX.animateTo(0f)
                                         }
                                     }
-                                )
-                            }
-                    ) {
-                        when (banner) {
-                            is Banner.NotificationsDisabled ->
-                                NotificationsDisabledBanner(
-                                    settings = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        if (notificationPermissions?.status?.shouldShowRationale == true) {
-                                            context.openAppNotificationSettings()
-                                        } else {
-                                            notificationPermissions?.launchPermissionRequest()
-                                        }
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            Banner.AlarmsDisabled ->
-                                AlarmsDisabledBanner(
-                                    settings = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openReminderSettings()
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            Banner.WarnGoogleTasks ->
-                                SyncWarningGoogleTasks(
-                                    moreInfo = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openUri(R.string.url_google_tasks)
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            Banner.AppUpdated ->
-                                AppUpdatedBanner(
-                                    whatsNew = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openUri(TasksUrls.CHANGELOG)
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            is Banner.BlogAnnouncement ->
-                                BlogBanner(
-                                    title = banner.post.title,
-                                    body = banner.post.description,
-                                    readMore = {
-                                        listViewModel.dismissBanner(tookAction = true)
-                                        context.openUri(banner.post.link)
-                                    },
-                                    dismiss = { listViewModel.dismissBanner() },
-                                )
-
-                            else -> {}
+                                },
+                                onDragCancel = {
+                                    scope.launch { offsetX.animateTo(0f) }
+                                },
+                                onHorizontalDrag = { change, dragAmount ->
+                                    change.consume()
+                                    scope.launch {
+                                        offsetX.snapTo(offsetX.value + dragAmount)
+                                    }
+                                }
+                            )
                         }
+                ) {
+                    when (banner) {
+                        is Banner.NotificationsDisabled ->
+                            NotificationsDisabledBanner(
+                                settings = {
+                                    listViewModel.dismissBanner(tookAction = true)
+                                    if (notificationPermissions?.status?.shouldShowRationale == true) {
+                                        context.openAppNotificationSettings()
+                                    } else {
+                                        notificationPermissions?.launchPermissionRequest()
+                                    }
+                                },
+                                dismiss = { listViewModel.dismissBanner() },
+                            )
+
+                        Banner.AlarmsDisabled ->
+                            AlarmsDisabledBanner(
+                                settings = {
+                                    listViewModel.dismissBanner(tookAction = true)
+                                    context.openReminderSettings()
+                                },
+                                dismiss = { listViewModel.dismissBanner() },
+                            )
+
+                        Banner.WarnGoogleTasks ->
+                            SyncWarningGoogleTasks(
+                                moreInfo = {
+                                    listViewModel.dismissBanner(tookAction = true)
+                                    context.openUri(R.string.url_google_tasks)
+                                },
+                                dismiss = { listViewModel.dismissBanner() },
+                            )
+
+                        Banner.AppUpdated ->
+                            AppUpdatedBanner(
+                                whatsNew = {
+                                    listViewModel.dismissBanner(tookAction = true)
+                                    context.openUri(TasksUrls.CHANGELOG)
+                                },
+                                dismiss = { listViewModel.dismissBanner() },
+                            )
+
+                        is Banner.BlogAnnouncement ->
+                            BlogBanner(
+                                title = banner.post.title,
+                                body = banner.post.description,
+                                readMore = {
+                                    listViewModel.dismissBanner(tookAction = true)
+                                    context.openUri(banner.post.link)
+                                },
+                                dismiss = { listViewModel.dismissBanner() },
+                            )
+
+                        else -> {}
                     }
                 }
             }
         }
-        ViewCompat.requestApplyInsets(binding.topBar)
-        return binding.root
     }
 
     private fun setupTopBar() {
@@ -599,32 +594,6 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         }
     }
 
-    private fun submitList(tasks: SectionedDataSource) {
-        if (recyclerAdapter !is DragAndDropRecyclerAdapter) {
-            setAdapter(
-                    DragAndDropRecyclerAdapter(
-                        adapter = taskAdapter,
-                        recyclerView = binding.bodyStandard.recyclerView,
-                        viewHolderFactory = viewHolderFactory,
-                        taskList = this,
-                        tasks = tasks,
-                        preferences = preferences,
-                        toggleCollapsed = { listViewModel.toggleCollapsed(it) },
-                    )
-            )
-        } else {
-            recyclerAdapter?.submitList(tasks)
-        }
-    }
-
-    private fun setAdapter(adapter: DragAndDropRecyclerAdapter) {
-        recyclerAdapter = adapter
-        adapter.dirtyTaskIds = dirtyTaskIds
-        adapter.dirtyColor = themeColor.primaryColor
-        binding.bodyStandard.recyclerView.adapter = ConcatAdapter(bannerAdapter, adapter)
-        taskAdapter.setDataSource(adapter)
-    }
-
     /** Abre o seletor de data do app para todas as tarefas atrasadas desta lista. */
     fun rescheduleOverdue() {
         lifecycleScope.launch {
@@ -644,24 +613,11 @@ class TaskListFragment : Fragment(), OnRefreshListener,
     }
 
 
-    private fun setupRefresh(layout: SwipeRefreshLayout) {
-        layout.setOnRefreshListener(this)
-        layout.setColorSchemeColors(
-                colorProvider.getPriorityColor(0),
-                colorProvider.getPriorityColor(1),
-                colorProvider.getPriorityColor(2),
-                colorProvider.getPriorityColor(3))
-    }
-
     override fun onResume() {
         super.onResume()
         listViewModel.invalidate()
         localBroadcastManager.registerTaskCompletedReceiver(repeatConfirmationReceiver)
-        recyclerAdapter?.let { it.notifyItemRangeChanged(0, it.itemCount) }
-        recyclerViewState?.let { state ->
-            binding.bodyStandard.recyclerView.layoutManager?.onRestoreInstanceState(state)
-            recyclerViewState = null
-        }
+        listState?.invalidate()
     }
 
     internal fun makeSnackbar(@StringRes res: Int, vararg args: Any?): Snackbar? {
@@ -686,7 +642,6 @@ class TaskListFragment : Fragment(), OnRefreshListener,
 
     override fun onPause() {
         super.onPause()
-        recyclerViewState = binding.bodyStandard.recyclerView.layoutManager?.onSaveInstanceState()
         localBroadcastManager.unregisterReceiver(repeatConfirmationReceiver)
     }
 
@@ -767,7 +722,7 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         this.mode = null
         if (taskAdapter.numSelected > 0) {
             taskAdapter.clearSelections()
-            recyclerAdapter?.notifyDataSetChanged()
+            listState?.invalidate()
         }
     }
 
@@ -788,7 +743,6 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         if (mode == null) {
             mode = (activity as AppCompatActivity).startSupportActionMode(this)
             updateModeTitle()
-            Flags.set(Flags.TLFP_NO_INTERCEPT_TOUCH)
         }
     }
 
@@ -806,7 +760,7 @@ class TaskListFragment : Fragment(), OnRefreshListener,
     internal fun setSelected(tasks: List<Long>) {
         taskAdapter.setSelected(tasks)
         updateModeTitle()
-        recyclerAdapter?.notifyDataSetChanged()
+        listState?.invalidate()
     }
 
     override fun onCompletedTask(task: TaskContainer, newState: Boolean) {
@@ -821,19 +775,29 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         }
     }
 
-    override fun onLinkClicked(vh: TaskViewHolder, url: String) =
+    private fun toggleSelection(task: TaskContainer) {
+        taskAdapter.toggleSelection(task)
+        listState?.invalidate()
+        if (taskAdapter.getSelected().isEmpty()) {
+            finishActionMode()
+        } else {
+            updateModeTitle()
+        }
+    }
+
+    override fun onLinkClicked(task: TaskContainer, url: String) =
         if (isActionModeActive) {
-            recyclerAdapter?.toggle(vh)
+            toggleSelection(task)
             true
         } else {
             false
         }
 
-    override fun onClick(taskViewHolder: TaskViewHolder) {
+    override fun onClick(task: TaskContainer) {
         if (isActionModeActive) {
-            recyclerAdapter?.toggle(taskViewHolder)
+            toggleSelection(task)
         } else {
-            onTaskListItemClicked(taskViewHolder.task.task)
+            onTaskListItemClicked(task.task)
         }
     }
 
@@ -843,12 +807,16 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         }
     }
 
-    override fun onLongPress(taskViewHolder: TaskViewHolder): Boolean {
-        if (recyclerAdapter?.dragAndDropEnabled() != true) {
-            startActionMode()
+    override fun onLongPress(task: TaskContainer): Boolean {
+        val list = listState ?: return false
+        if (list.dragged != null) {
+            return true
         }
-        if (isActionModeActive && !taskViewHolder.moving) {
-            recyclerAdapter?.toggle(taskViewHolder)
+        // dragging starts selection mode too, it ends as soon as the task moves
+        val dragging = list.startDrag(task)
+        startActionMode()
+        if (!dragging) {
+            toggleSelection(task)
         }
         return true
     }
@@ -881,7 +849,8 @@ class TaskListFragment : Fragment(), OnRefreshListener,
         const val ACTION_RELOAD = "action_reload"
         const val ACTION_DELETED = "action_deleted"
         private const val EXTRA_SELECTED_TASK_IDS = "extra_selected_task_ids"
-        private const val EXTRA_RECYCLER_STATE = "extra_recycler_state"
+        private const val EXTRA_SCROLL_INDEX = "extra_scroll_index"
+        private const val EXTRA_SCROLL_OFFSET = "extra_scroll_offset"
         internal const val VOICE_RECOGNITION_REQUEST_CODE = 1234
         private const val EXTRA_QUICK_ADD = "extra_quick_add"
         const val EXTRA_FILTER = "extra_filter"

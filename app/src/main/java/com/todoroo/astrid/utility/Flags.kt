@@ -2,7 +2,6 @@ package com.todoroo.astrid.utility
 
 object Flags {
     /** If set, indicates that TaskListFragmentPager should not intercept touch events */
-    const val TLFP_NO_INTERCEPT_TOUCH = 1 shl 7
 
     private var state = 0
 
