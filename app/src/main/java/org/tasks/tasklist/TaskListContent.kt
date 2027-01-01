@@ -17,11 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.tasks.compose.chips.LocalQuietChips
@@ -35,6 +33,7 @@ fun TaskListContent(
     banner: @Composable () -> Unit,
     header: @Composable (AdapterSection) -> Unit,
     task: @Composable (ListRow) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val indentWidth = with(density) { INDENT_STEP_DP.dp.toPx() }
@@ -51,10 +50,8 @@ fun TaskListContent(
     PullToRefreshBox(
         isRefreshing = state.refreshing,
         onRefresh = onRefresh,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            // hides the top bar, which belongs to the parent view
-            .nestedScroll(rememberNestedScrollInteropConnection())
             // rows start a drag with a long press, then it is followed here before the list
             // gets a chance to scroll
             .pointerInput(state) {

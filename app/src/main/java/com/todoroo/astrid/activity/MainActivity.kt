@@ -31,7 +31,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.view.ActionMode
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
@@ -142,7 +141,6 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
     private var currentNightMode = 0
-    private var actionMode: ActionMode? = null
     private var navController: NavController? = null
     private var isReady = false
     private var upgrading = false
@@ -624,14 +622,10 @@ class MainActivity : AppCompatActivity() {
         Timber.d("onPause")
     }
 
-    override fun onSupportActionModeStarted(mode: ActionMode) {
-        super.onSupportActionModeStarted(mode)
-        actionMode = mode
-    }
-
     fun finishActionMode() {
-        actionMode?.finish()
-        actionMode = null
+        supportFragmentManager.fragments
+            .filterIsInstance<TaskListFragment>()
+            .forEach { it.finishActionMode() }
     }
 
     fun restartActivity() {

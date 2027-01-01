@@ -1,7 +1,6 @@
 package com.todoroo.astrid.activity
 
 import android.content.Intent
-import android.view.MenuItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.core.app.ShareCompat
@@ -25,10 +24,10 @@ import org.tasks.dialogs.PriorityPicker.Companion.newPriorityPicker
 import org.tasks.filters.FilterImpl
 import org.tasks.tags.TagPickerActivity
 
-internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
+internal fun TaskListFragment.onMultiSelectItem(action: SelectionAction) {
     val selected = taskAdapter.getSelected()
-    return when (item.itemId) {
-        R.id.edit_tags -> {
+    when (action) {
+        SelectionAction.TAGS -> {
             logMultiSelect("edit_tags", selected.size)
             lifecycleScope.launch {
                 val tags = tagDataDao.getTagSelections(selected)
@@ -41,9 +40,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                         TagPickerActivity.EXTRA_SELECTED, ArrayList(tagDataDao.getByUuid(tags.second!!)))
                 startActivityForResult(intent, REQUEST_TAG_TASKS)
             }
-            true
         }
-        R.id.edit_priority -> {
+        SelectionAction.PRIORITY -> {
             logMultiSelect("edit_priority", selected.size)
             lifecycleScope.launch {
                 taskDao
@@ -55,9 +53,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                             .show(parentFragmentManager, FRAG_TAG_PRIORITY_PICKER)
                     }
             }
-            true
         }
-        R.id.move_tasks -> {
+        SelectionAction.MOVE -> {
             logMultiSelect("move", selected.size)
             lifecycleScope.launch {
                 val singleFilter = taskMover.getSingleFilter(selected)
@@ -67,9 +64,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                     listsOnly = true,
                 )
             }
-            true
         }
-        R.id.reschedule -> {
+        SelectionAction.RESCHEDULE -> {
             logMultiSelect("reschedule", selected.size)
             lifecycleScope.launch {
                 taskDao
@@ -84,9 +80,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                         }
             }
             finishActionMode()
-            true
         }
-        R.id.menu_select_all -> {
+        SelectionAction.SELECT_ALL -> {
             logMultiSelect("select_all", selected.size)
             lifecycleScope.launch {
                 val ids = withContext(Dispatchers.Default) {
@@ -95,9 +90,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                 }
                 setSelected(ids)
             }
-            true
         }
-        R.id.menu_share -> {
+        SelectionAction.SHARE -> {
             logMultiSelect("share", selected.size)
             lifecycleScope.launch {
                 val tasks = withContext(Dispatchers.Default) {
@@ -116,9 +110,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                 }
                 send(tasks)
             }
-            true
         }
-        R.id.delete -> {
+        SelectionAction.DELETE -> {
             logMultiSelect("delete", selected.size)
             dialogBuilder
                     .newDialog(R.string.delete_selected_tasks)
@@ -126,9 +119,8 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                             R.string.ok) { _, _ -> deleteSelectedItems(selected) }
                     .setNegativeButton(R.string.cancel, null)
                     .show()
-            true
         }
-        R.id.copy_tasks -> {
+        SelectionAction.COPY -> {
             logMultiSelect("copy", selected.size)
             dialogBuilder
                     .newDialog(R.string.copy_selected_tasks)
@@ -136,9 +128,7 @@ internal fun TaskListFragment.onMultiSelectItem(item: MenuItem): Boolean {
                             R.string.ok) { _, _ -> copySelectedItems(selected) }
                     .setNegativeButton(R.string.cancel, null)
                     .show()
-            true
         }
-        else -> false
     }
 }
 
@@ -178,7 +168,7 @@ internal fun TaskListFragment.deleteSelectedItems(tasks: List<Long>) = lifecycle
     if (tasks.contains(mainViewModel.state.value.task?.id)) {
         mainViewModel.setTask(null)
     }
-    makeSnackbar(R.string.delete_multiple_tasks_confirmation, result.size.toString())?.show()
+    showSnackbar(getString(R.string.delete_multiple_tasks_confirmation, result.size.toString()))
 }
 
 internal fun TaskListFragment.copySelectedItems(tasks: List<Long>) = lifecycleScope.launch {
@@ -187,5 +177,5 @@ internal fun TaskListFragment.copySelectedItems(tasks: List<Long>) = lifecycleSc
     }
     onTaskCreated(duplicates)
     setSelected(duplicates.map(Task::id))
-    makeSnackbar(R.string.copy_multiple_tasks_confirmation, duplicates.size.toString())?.show()
+    showSnackbar(getString(R.string.copy_multiple_tasks_confirmation, duplicates.size.toString()))
 }

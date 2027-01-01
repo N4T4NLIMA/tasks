@@ -36,6 +36,8 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.board
 import tasks.kmp.generated.resources.collapse_subtasks
 import tasks.kmp.generated.resources.expand_subtasks
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 
 enum class TaskListAction {
     BOARD,
@@ -124,6 +126,7 @@ fun TaskListTopBar(
     showBoard: Boolean,
     showSubtaskActions: Boolean,
     topInset: Dp,
+    scrollBehavior: TopAppBarScrollBehavior,
     onAction: (TaskListAction) -> Unit,
 ) {
     val (actions, overflow) =
@@ -135,6 +138,10 @@ fun TaskListTopBar(
     ) {
         TopAppBar(
             windowInsets = WindowInsets(0, 0, 0, 0),
+            scrollBehavior = scrollBehavior,
+            colors = TopAppBarDefaults.topAppBarColors(
+                scrolledContainerColor = MaterialTheme.colorScheme.surface,
+            ),
             title = {
                 Column {
                     Text(
