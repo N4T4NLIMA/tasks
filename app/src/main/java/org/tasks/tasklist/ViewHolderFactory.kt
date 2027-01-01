@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
 import com.todoroo.andlib.utility.AndroidUtilities
 import dagger.hilt.android.qualifiers.ActivityContext
 import org.tasks.R
@@ -41,13 +42,13 @@ class ViewHolderFactory @Inject constructor(
     lateinit var dateFormatter: DateFormatter
 
     fun newHeaderViewHolder(
-        parent: ViewGroup?,
         callback: (Long) -> Unit,
         onReschedule: () -> Unit,
     ) =
             HeaderViewHolder(
                     context,
-                    LayoutInflater.from(context).inflate(R.layout.task_adapter_header, parent, false),
+                    ComposeView(context),
+                    theme,
                     callback,
                     onReschedule,
             )

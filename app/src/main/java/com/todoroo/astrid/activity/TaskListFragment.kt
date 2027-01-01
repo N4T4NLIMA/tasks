@@ -134,6 +134,7 @@ import org.tasks.tasklist.TaskViewHolder
 import org.tasks.tasklist.TasksResults
 import org.tasks.tasklist.ViewHolderFactory
 import org.tasks.themes.ColorProvider
+import org.tasks.tasklist.EmptyTaskList
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeColor
@@ -442,6 +443,14 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
         setupRefresh(swipeRefreshLayout)
         setupRefresh(emptyRefreshLayout)
+        binding.bodyEmpty.emptyState.setContent {
+            TasksTheme(
+                theme = theme.themeBase.index,
+                primary = theme.themeColor.primaryColor,
+            ) {
+                EmptyTaskList()
+            }
+        }
         binding.toolbar.title = filter.title
         binding.toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Tasks_ListTitle)
         binding.toolbar.setSubtitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
