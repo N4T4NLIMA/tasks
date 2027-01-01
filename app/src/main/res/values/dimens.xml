@@ -11,7 +11,6 @@
   <item format="float" name="alpha_secondary" type="dimen">0.54</item>
   <item format="float" name="alpha_disabled" type="dimen">0.38</item>
 
-  <dimen name="elevation_toolbar">8dp</dimen>
   <dimen name="elevation_app_bar">4dp</dimen>
 
   <dimen name="widget_padding_compact">6dp</dimen>

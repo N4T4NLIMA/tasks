@@ -1,13 +1,27 @@
 package org.tasks.preferences
 
-import android.graphics.Color
+import android.graphics.Color as AndroidColor
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.LinearLayout
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.fragment.app.FragmentContainerView
+import org.tasks.themes.TasksTheme
 import android.os.Bundle
-import android.view.ViewGroup
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.widget.Toolbar
-import androidx.core.view.ViewCompat
-import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.filter
@@ -15,7 +29,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.analytics.Firebase
-import org.tasks.databinding.ActivityPreferencesBinding
 import org.tasks.injection.ThemedInjectingAppCompatActivity
 import timber.log.Timber
 import javax.inject.Inject
@@ -27,53 +40,76 @@ abstract class BasePreferences : ThemedInjectingAppCompatActivity() {
     @Inject lateinit var firebase: Firebase
     @Inject lateinit var tasksPreferences: TasksPreferences
 
-    lateinit var toolbar: Toolbar
+    private var barTitle by mutableStateOf("")
+
+    override fun onTitleChanged(title: CharSequence?, color: Int) {
+        super.onTitleChanged(title, color)
+        barTitle = title?.toString().orEmpty()
+    }
+
+    /** Top bar and, below it, the container of the settings fragments */
+    @OptIn(ExperimentalMaterial3Api::class)
+    private fun createContentView() = LinearLayout(this).apply {
+        val surface = tasksTheme.themeBase.getSettingsSurfaceColor(this@BasePreferences)
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(surface)
+        val topBar = ComposeView(context).apply {
+            setContent {
+                TasksTheme(
+                    theme = tasksTheme.themeBase.index,
+                    primary = tasksTheme.themeColor.primaryColor,
+                ) {
+                    TopAppBar(
+                        title = { Text(barTitle) },
+                        navigationIcon = {
+                            IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_outline_arrow_back_24px),
+                                    contentDescription = stringResource(R.string.back),
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(surface)),
+                    )
+                }
+            }
+        }
+        addView(topBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        addView(
+            FragmentContainerView(context).apply { id = R.id.settings },
+            LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
-                lightScrim = Color.TRANSPARENT,
-                darkScrim = Color.TRANSPARENT
+                lightScrim = AndroidColor.TRANSPARENT,
+                darkScrim = AndroidColor.TRANSPARENT
             ),
             navigationBarStyle = if (tasksTheme.themeBase.isDarkTheme(this)) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
+                SystemBarStyle.dark(AndroidColor.TRANSPARENT)
             } else {
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
             }
         )
 
-        val binding = ActivityPreferencesBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        title = savedInstanceState?.getCharSequence(EXTRA_TITLE) ?: getString(getRootTitle())
+        setContentView(createContentView())
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val systemBars = insets.getSystemWindowInsets()
-            toolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = systemBars.top
-            }
-            insets
-        }
-
-        toolbar = binding.toolbar.toolbar
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
                 .replace(R.id.settings, getRootPreference())
                 .commit()
-            toolbar.title = getString(getRootTitle())
-        } else {
-            toolbar.title = savedInstanceState.getCharSequence(EXTRA_TITLE)
         }
         supportFragmentManager.addOnBackStackChangedListener {
             if (supportFragmentManager.backStackEntryCount == 0) {
-                toolbar.title = getString(getRootTitle())
+                title = getString(getRootTitle())
             }
         }
-        toolbar.navigationIcon =
-            getDrawable(R.drawable.ic_outline_arrow_back_24px)
-        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
-
         lifecycleScope.launch {
             tasksPreferences
                 .flow(TasksPreferences.needsCloudOnboarding, false)
@@ -90,7 +126,7 @@ abstract class BasePreferences : ThemedInjectingAppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putCharSequence(EXTRA_TITLE, toolbar.title)
+        outState.putCharSequence(EXTRA_TITLE, title)
     }
 
     fun startPreference(
@@ -105,7 +141,7 @@ abstract class BasePreferences : ThemedInjectingAppCompatActivity() {
                 .replace(R.id.settings, fragment)
                 .addToBackStack(null)
                 .commit()
-        toolbar.title = title
+        this.title = title
         return true
     }
 }

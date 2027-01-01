@@ -20,8 +20,6 @@ import org.tasks.compose.accounts.AddAccountActivity
 import org.tasks.compose.settings.AndroidMainSettingsScreen
 import org.tasks.compose.settings.SettingsDestination
 import org.tasks.data.entity.CaldavAccount
-import android.view.View
-import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.MainPreferences
 import org.tasks.preferences.MainSettingsViewModel
 import org.tasks.preferences.Preferences
@@ -71,20 +69,6 @@ class MainSettingsComposeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         preferencesViewModel.updateBackups()
-        val surfaceColor = theme.themeBase.getSettingsSurfaceColor(requireActivity())
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(surfaceColor)
-            (toolbar.parent as? View)?.setBackgroundColor(surfaceColor)
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        val defaultColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.content_background)
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(defaultColor)
-            (toolbar.parent as? View)?.setBackgroundColor(defaultColor)
-        }
     }
 
     private fun handleAccountClick(account: CaldavAccount) {
