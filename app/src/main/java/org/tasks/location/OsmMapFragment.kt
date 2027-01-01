@@ -33,7 +33,7 @@ class OsmMapFragment @Inject constructor(
     private var locationOverlay: MyLocationNewOverlay? = null
     private var circle: Polygon? = null
 
-    override fun init(activity: AppCompatActivity, callback: MapFragmentCallback, dark: Boolean, parent: ViewGroup?) {
+    override fun init(activity: AppCompatActivity, callback: MapFragmentCallback, dark: Boolean, parent: ViewGroup) {
         this.callback = callback
         Configuration.getInstance()
                 .load(activity, PreferenceManager.getDefaultSharedPreferences(activity))
@@ -48,8 +48,7 @@ class OsmMapFragment @Inject constructor(
             val copyright = CopyrightOverlay(activity)
             copyright.setTextColor(MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurface, 0))
             overlays.add(copyright)
-            if (parent != null) parent.addView(this)
-            else activity.findViewById<ViewGroup>(R.id.map).addView(this)
+            parent.addView(this)
         }
         callback.onMapReady(this)
     }
