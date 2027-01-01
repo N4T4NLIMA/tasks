@@ -30,7 +30,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
-import androidx.appcompat.widget.Toolbar
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -45,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -136,6 +136,7 @@ import org.tasks.tasklist.ViewHolderFactory
 import org.tasks.themes.ColorProvider
 import org.tasks.tasklist.EmptyTaskList
 import org.tasks.themes.TasksTheme
+import org.tasks.board.isBoardSupported
 import org.tasks.themes.Theme
 import org.tasks.themes.ThemeColor
 import org.tasks.ui.Banner
@@ -152,7 +153,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
-class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickListener,
+class TaskListFragment : Fragment(), OnRefreshListener,
         ActionMode.Callback,
         TaskViewHolder.ViewHolderCallbacks {
     private val repeatConfirmationReceiver = RepeatConfirmationReceiver()
@@ -195,6 +196,8 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     internal var onClickMenu: () -> Unit = {}
     internal lateinit var binding: FragmentTaskListBinding
     private var windowInsets: PaddingValues? = null
+    private var topInset by mutableStateOf(0.dp)
+    private var subtitle by mutableStateOf<String?>(null)
     private var recyclerViewState: Parcelable? = null
     internal var hasWritableList = true
     internal var hasOverdue by mutableStateOf(false)
@@ -333,22 +336,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         val viewLayoutDir = view?.layoutDirection ?: resources.configuration.layoutDirection
         val composeLayoutDirection =
             if (viewLayoutDir == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
-        val topInset = (windowInsets.calculateTopPadding().value * density).toInt()
         val bottomInset = (windowInsets.calculateBottomPadding().value * density).toInt()
         val (startInset, endInset) =
             (windowInsets.calculateStartPadding(composeLayoutDirection).value * density).toInt().let {
             if (viewLayoutDir == LAYOUT_DIRECTION_LTR) it to 0 else 0 to it
         }
-        with(binding.toolbar) {
-            val actionBarHeight = TypedValue.complexToDimensionPixelSize(
-                getData(requireContext(), android.R.attr.actionBarSize),
-                resources.displayMetrics
-            )
-            val params = layoutParams
-            params.height = actionBarHeight + topInset
-            layoutParams = params
-            updatePadding(top = topInset)
-        }
+        topInset = windowInsets.calculateTopPadding()
         binding.taskListCoordinator.updatePadding(
             left = startInset,
             right = endInset,
@@ -424,7 +417,7 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                     if (results is TasksResults.Results) {
                         submitList(results.tasks)
                         val open = results.tasks.openCount
-                        binding.toolbar.subtitle =
+                        subtitle =
                             resources.getQuantityString(R.plurals.Ntasks, open, open)
                         hasOverdue = taskDao.countOverdue(currentTimeMillis().startOfDay()) > 0
                         if (results.tasks.isEmpty()) {
@@ -451,17 +444,12 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 EmptyTaskList()
             }
         }
-        binding.toolbar.title = filter.title
-        binding.toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Tasks_ListTitle)
-        binding.toolbar.setSubtitleTextAppearance(requireContext(), com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
-        binding.toolbar.setTitleTextColor(MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0))
-        binding.toolbar.setSubtitleTextColor(MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
+        setupTopBar()
         val typedValue = TypedValue()
         requireContext().theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true)
         val scrimColor = typedValue.data
         binding.systemBarScrim.setBackgroundColor((scrimColor and 0x00FFFFFF) or 0xCC000000.toInt()) // 80% opacity
         setupBottomBar()
-        setupToolbarMenu()
         bannerAdapter.content = {
             val context = LocalContext.current
             val mainActivityState = mainViewModel.state.collectAsStateWithLifecycle().value
@@ -579,8 +567,29 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
                 }
             }
         }
-        ViewCompat.requestApplyInsets(binding.toolbar)
+        ViewCompat.requestApplyInsets(binding.topBar)
         return binding.root
+    }
+
+    private fun setupTopBar() {
+        val showBoard = isBoardSupported(requireContext())
+        val showSubtaskActions =
+            filter.supportsSubtasks() && !taskAdapter.supportsAstridSorting()
+        binding.topBar.setContent {
+            TasksTheme(
+                theme = theme.themeBase.index,
+                primary = theme.themeColor.primaryColor,
+            ) {
+                TaskListTopBar(
+                    filter = filter,
+                    subtitle = subtitle,
+                    showBoard = showBoard,
+                    showSubtaskActions = showSubtaskActions,
+                    topInset = topInset,
+                    onAction = ::onToolbarAction,
+                )
+            }
+        }
     }
 
     private fun reportFullyDrawn() {
@@ -634,7 +643,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         }
     }
 
-    override fun onMenuItemClick(item: MenuItem) = onToolbarMenuItem(item)
 
     private fun setupRefresh(layout: SwipeRefreshLayout) {
         layout.setOnRefreshListener(this)
