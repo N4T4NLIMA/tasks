@@ -5,7 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import org.tasks.data.entity.Place
 
 interface MapFragment {
-    fun init(activity: AppCompatActivity, callback: MapFragmentCallback, dark: Boolean, parent: ViewGroup? = null)
+    fun init(activity: AppCompatActivity, callback: MapFragmentCallback, dark: Boolean, parent: ViewGroup)
 
     val mapPosition: MapPosition?
 

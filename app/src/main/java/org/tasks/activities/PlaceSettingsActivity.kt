@@ -135,7 +135,6 @@ class PlaceSettingsActivity : BaseListSettingsActivity(),
                         factory = { ctx ->
                             viewHolder = LinearLayout(ctx).apply {
                                 layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-                                id = R.id.map
                             }
                             map.init(
                                 this@PlaceSettingsActivity,
