@@ -94,7 +94,7 @@ fun TaskListRow(
     preferences: Preferences,
     chipProvider: ChipProvider,
     dateFormatter: DateFormatter,
-    callbacks: TaskViewHolder.ViewHolderCallbacks,
+    callbacks: TaskRowCallbacks,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {

@@ -87,12 +87,6 @@
     <item name="android:background">?attr/dividerHorizontal</item>
   </style>
 
-  <style name="vertical_divider">
-    <item name="android:layout_width">0dp</item>
-    <item name="android:layout_height">0dp</item>
-    <item name="android:visibility">gone</item>
-  </style>
-
   <style name="horizontal_divider" parent="BaseHorizontalDivider">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">1dp</item>
@@ -100,10 +94,6 @@
 
   <style name="task_edit_row_divider" parent="horizontal_divider">
     <item name="android:layout_gravity">end|bottom</item>
-  </style>
-
-  <style name="task_list_container">
-    <item name="android:elevation" tools:ignore="NewApi">@dimen/elevation_refresh_indicator</item>
   </style>
 
   <style name="AlertButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog.Flush">
