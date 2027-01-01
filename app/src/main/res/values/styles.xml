@@ -29,12 +29,6 @@
     <item name="android:windowIsFloating">false</item>
   </style>
 
-  <style name="ToolbarTheme" parent="ThemeOverlay.Material3.Light">
-    <item name="toolbarNavigationButtonStyle">@style/BlackNavigation</item>
-    <item name="iconTint">?attr/colorOnSurface</item>
-    <item name="android:actionOverflowButtonStyle">@style/BlackOverflow</item>
-  </style>
-
   <style name="WhiteNavigation" parent="Widget.AppCompat.Toolbar.Button.Navigation">
     <item name="android:tint">@color/white_100</item>
   </style>

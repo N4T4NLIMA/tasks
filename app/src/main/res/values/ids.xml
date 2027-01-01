@@ -2,4 +2,5 @@
 <resources>
     <item name="task_title" type="id"/>
     <item name="menu_delete_account" type="id"/>
+    <item name="settings" type="id"/>
 </resources>

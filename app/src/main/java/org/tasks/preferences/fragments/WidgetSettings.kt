@@ -3,16 +3,13 @@ package org.tasks.preferences.fragments
 import android.appwidget.AppWidgetManager
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.compose.content
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.tasks.LocalBroadcastManager
-import org.tasks.R
 import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
 import org.tasks.dialogs.ColorPalettePicker.Companion.newColorPalette
@@ -23,7 +20,6 @@ import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.dialogs.ThemePickerDialog.Companion.newThemePickerDialog
 import org.tasks.filters.AstridOrderingFilter
 import org.tasks.filters.Filter
-import org.tasks.preferences.BasePreferences
 import org.tasks.preferences.DefaultFilterProvider
 import org.tasks.preferences.Preferences
 import org.tasks.themes.Theme
@@ -103,21 +99,9 @@ class WidgetSettings : Fragment() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        setToolbarColor(theme.themeBase.getSettingsSurfaceColor(requireActivity()))
-    }
-
     override fun onPause() {
         super.onPause()
         localBroadcastManager.reconfigureWidget(appWidgetId)
-    }
-
-    private fun setToolbarColor(color: Int) {
-        (activity as? BasePreferences)?.toolbar?.let { toolbar ->
-            toolbar.setBackgroundColor(color)
-            (toolbar.parent as? View)?.setBackgroundColor(color)
-        }
     }
 
     private fun pickFilter() {
