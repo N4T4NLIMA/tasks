@@ -23,7 +23,7 @@ import javax.inject.Inject
 class NotificationDialog : DialogFragment() {
     @Inject lateinit var theme: Theme
 
-    private var title by mutableStateOf<String?>(null)
+    private var heading by mutableStateOf<String?>(null)
     private lateinit var handler: NotificationHandler
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -41,7 +41,7 @@ class NotificationDialog : DialogFragment() {
         }
         return composeDialog(theme) {
             DialogCard(
-                title = title,
+                title = heading,
                 dismiss = DialogAction(getString(R.string.cancel)) {
                     handler.dismiss()
                     dismiss()
@@ -64,7 +64,7 @@ class NotificationDialog : DialogFragment() {
     }
 
     fun setTitle(title: String?) {
-        this.title = title
+        heading = title
     }
 
     interface NotificationHandler {
