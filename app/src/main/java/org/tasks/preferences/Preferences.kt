@@ -12,7 +12,6 @@ import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -313,12 +312,43 @@ class Preferences @JvmOverloads constructor(
         prefs.edit().clear().commit()
     }
 
+    /** Writes the initial value of the settings that were never changed */
     fun setDefaults() {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_notifications, true)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_task_defaults, true)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_date_and_time, true)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_backups, true)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_advanced, true)
+        val editor = prefs.edit()
+        fun missing(key: Int) = context.getString(key).takeUnless { prefs.contains(it) }
+        listOf(
+            R.string.p_rmd_persistent,
+            R.string.p_wearable_notifications,
+            R.string.p_bundle_notifications,
+            R.string.p_rmd_time_enabled,
+            R.string.p_add_to_top,
+            R.string.p_backups_enabled,
+            R.string.p_backups_android_backup_enabled,
+            R.string.p_end_at_deadline,
+        ).forEach { key -> missing(key)?.let { editor.putBoolean(it, true) } }
+        listOf(
+            R.string.p_voiceRemindersEnabled,
+            R.string.p_rmd_swipe_to_snooze_enabled,
+            R.string.p_badges_enabled,
+            R.string.p_rmd_enable_quiet,
+            R.string.p_always_display_full_date,
+            R.string.p_auto_dismiss_datetime_list_screen,
+            R.string.p_auto_dismiss_datetime_edit_screen,
+            R.string.p_auto_dismiss_datetime_widget,
+            R.string.p_backups_ignore_warnings,
+            R.string.p_astrid_sort_enabled,
+        ).forEach { key -> missing(key)?.let { editor.putBoolean(it, false) } }
+        listOf(
+            R.string.p_rmd_swipe_to_snooze_time_minutes to "15",
+            R.string.p_default_importance_key to "2",
+            R.string.p_default_hideUntil_key to "0",
+            R.string.p_default_urgency_key to "0",
+            R.string.p_default_recurrence_from to "0",
+            R.string.p_default_reminders_mode_key to "0",
+            R.string.p_default_location_reminder_key to "0",
+            R.string.p_location_update_interval to "15",
+        ).forEach { (key, value) -> missing(key)?.let { editor.putString(it, value) } }
+        editor.apply()
         BeastModePreferences.setDefaultOrder(this, context)
     }
 

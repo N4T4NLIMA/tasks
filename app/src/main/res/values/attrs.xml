@@ -8,8 +8,4 @@
   <!-- theme attributes -->
   <attr format="integer" name="horizontal_divider_visibility"/>
 
-  <declare-styleable name="TimePreference">
-    <attr format="string" name="time_summary"/>
-  </declare-styleable>
-
 </resources>
