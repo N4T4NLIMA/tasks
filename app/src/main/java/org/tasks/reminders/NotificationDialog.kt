@@ -1,12 +1,19 @@
 package org.tasks.reminders
 
+import org.tasks.themes.Theme
+import org.tasks.dialogs.composeDialog
+import org.tasks.dialogs.DialogItem
+import org.tasks.dialogs.DialogCard
+import org.tasks.dialogs.DialogAction
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.reminders.NotificationActivity.Companion.EXTRA_COMPLETE_LABEL
 import org.tasks.reminders.NotificationActivity.Companion.EXTRA_SNOOZE_LABEL
 import org.tasks.reminders.NotificationActivity.Companion.EXTRA_READ_ONLY
@@ -14,9 +21,9 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class NotificationDialog : DialogFragment() {
-    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
 
-    private var title: String? = null
+    private var title by mutableStateOf<String?>(null)
     private lateinit var handler: NotificationHandler
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -32,11 +39,22 @@ class NotificationDialog : DialogFragment() {
                 add(completeLabel.orEmpty() to handler::complete)
             }
         }
-        return dialogBuilder
-            .newDialog(title)
-            .setItems(actions.map { it.first }) { _, which -> actions[which].second() }
-            .setNegativeButton(R.string.cancel) { _, _ -> handler.dismiss() }
-            .show()
+        return composeDialog(theme) {
+            DialogCard(
+                title = title,
+                dismiss = DialogAction(getString(R.string.cancel)) {
+                    handler.dismiss()
+                    dismiss()
+                },
+            ) {
+                actions.forEach { (label, action) ->
+                    DialogItem(label) {
+                        action()
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 
     override fun onCancel(dialog: DialogInterface) {
@@ -47,7 +65,6 @@ class NotificationDialog : DialogFragment() {
 
     fun setTitle(title: String?) {
         this.title = title
-        dialog?.setTitle(title)
     }
 
     interface NotificationHandler {

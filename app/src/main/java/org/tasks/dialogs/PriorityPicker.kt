@@ -1,5 +1,10 @@
 package org.tasks.dialogs
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import android.app.Dialog
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
@@ -20,7 +25,6 @@ import org.tasks.themes.Theme
 @AndroidEntryPoint
 class PriorityPicker : DialogFragment() {
 
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var theme: Theme
     @Inject lateinit var taskDao: TaskDao
     @Inject lateinit var taskSaver: TaskSaver
@@ -44,19 +48,20 @@ class PriorityPicker : DialogFragment() {
     private val priorityPickerViewModel: PriorityPickerViewModel by viewModels()
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        dialogBuilder
-            .newDialog(R.string.change_priority)
-            .setContent {
-                DialogTheme(theme) {
+        composeDialog(theme) {
+            DialogCard(
+                title = stringResource(R.string.change_priority),
+                confirm = DialogAction(stringResource(R.string.ok), ::changePriority),
+                dismiss = DialogAction(stringResource(R.string.cancel)) { dismiss() },
+            ) {
+                Box(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
                     Priority(
                         selected = priorityPickerViewModel.priority.collectAsStateWithLifecycle().value,
                         onClick = { priorityPickerViewModel.setPriority(it) },
                     )
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.ok) { _, _ -> changePriority() }
-            .create()
+        }
 
     private fun changePriority() {
         val ids = taskIds.toList()

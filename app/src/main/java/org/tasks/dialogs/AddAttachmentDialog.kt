@@ -1,5 +1,6 @@
 package org.tasks.dialogs
 
+import org.tasks.themes.Theme
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
@@ -18,7 +19,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class AddAttachmentDialog : DialogFragment() {
     @Inject lateinit var context: Activity
-    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
     @Inject lateinit var device: Device
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -36,10 +37,16 @@ class AddAttachmentDialog : DialogFragment() {
         actions.add { pickFromGallery() }
         entries.add(getString(R.string.pick_from_storage))
         actions.add { pickFromStorage() }
-        return dialogBuilder
-                .newDialog()
-                .setItems(entries) { _, which -> actions[which].run() }
-                .show()
+        return composeDialog(theme) {
+            DialogCard {
+                entries.forEachIndexed { index, entry ->
+                    DialogItem(entry) {
+                        actions[index].run()
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 
     private fun takePicture() {

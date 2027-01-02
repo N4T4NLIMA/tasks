@@ -28,7 +28,6 @@ import org.tasks.themes.Theme
 
 @AndroidEntryPoint
 class GeofenceDialog : DialogFragment() {
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var theme: Theme
     @Inject lateinit var permissionChecker: PermissionChecker
 
@@ -45,28 +44,26 @@ class GeofenceDialog : DialogFragment() {
             }
         arrival = geofence.isArrival
         departure = geofence.isDeparture
-        return dialogBuilder
-            .newDialog(original.displayName)
-            .setContent {
-                DialogTheme(theme) {
-                    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-                        DialogSwitchRow(
-                            label = stringResource(R.string.location_remind_arrival),
-                            checked = arrival,
-                            onCheckedChange = { arrival = it },
-                        )
-                        DialogSwitchRow(
-                            label = stringResource(R.string.location_remind_departure),
-                            checked = departure,
-                            onCheckedChange = { departure = it },
-                        )
-                    }
+        return composeDialog(theme) {
+            DialogCard(
+                title = original.displayName,
+                confirm = DialogAction(stringResource(R.string.ok), ::sendResult),
+                dismiss = DialogAction(stringResource(R.string.cancel)) { dismiss() },
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                    DialogSwitchRow(
+                        label = stringResource(R.string.location_remind_arrival),
+                        checked = arrival,
+                        onCheckedChange = { arrival = it },
+                    )
+                    DialogSwitchRow(
+                        label = stringResource(R.string.location_remind_departure),
+                        checked = departure,
+                        onCheckedChange = { departure = it },
+                    )
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnCancelListener { sendResult() }
-            .setPositiveButton(R.string.ok) { _, _ -> sendResult() }
-            .create()
+        }
     }
 
     override fun onCancel(dialog: DialogInterface) = sendResult()
