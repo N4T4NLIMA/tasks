@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.color.MaterialColors
-import androidx.preference.PreferenceManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -36,7 +35,10 @@ class OsmMapFragment @Inject constructor(
     override fun init(activity: AppCompatActivity, callback: MapFragmentCallback, dark: Boolean, parent: ViewGroup) {
         this.callback = callback
         Configuration.getInstance()
-                .load(activity, PreferenceManager.getDefaultSharedPreferences(activity))
+                .load(
+                    activity,
+                    activity.getSharedPreferences("${activity.packageName}_preferences", Context.MODE_PRIVATE),
+                )
         map = MapView(activity).apply {
             isTilesScaledToDpi = true
             setTileSource(TileSourceFactory.MAPNIK)

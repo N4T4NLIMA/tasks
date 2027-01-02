@@ -215,7 +215,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.preference)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.timber)
     implementation(libs.locale) {
