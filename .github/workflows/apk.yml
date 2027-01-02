@@ -10,6 +10,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-gradle
+      - name: Chave de assinatura
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Sem chave fixa, o APK usa uma chave temporaria"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/tasks.keystore"
+          {
+            echo "ORG_GRADLE_PROJECT_tasksStoreFile=$RUNNER_TEMP/tasks.keystore"
+            echo "ORG_GRADLE_PROJECT_tasksStorePassword=$PASSWORD"
+            echo "ORG_GRADLE_PROJECT_tasksKeyPassword=$PASSWORD"
+            echo "ORG_GRADLE_PROJECT_tasksKeyAlias=tasks"
+          } >> "$GITHUB_ENV"
       - run: ./gradlew app:assembleGenericDebug
       - uses: actions/upload-artifact@v7
         with:
