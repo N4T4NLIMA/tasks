@@ -40,7 +40,6 @@ dependencyResolutionManagement {
             url = uri("https://jitpack.io")
             content {
                 includeModule("com.github.franmontiel", "PersistentCookieJar")
-                includeModule("com.github.jheld", "colorpicker")
                 includeModule("com.github.tasks", "ical4android")
             }
         }

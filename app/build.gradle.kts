@@ -228,7 +228,6 @@ dependencies {
     implementation(libs.google.api.drive)
     implementation(libs.google.oauth2)
     implementation(libs.androidx.work)
-    implementation(libs.colorpicker)
     implementation(libs.osmdroid)
 
     implementation(platform(libs.androidx.compose))

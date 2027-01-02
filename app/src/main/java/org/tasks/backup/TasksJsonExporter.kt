@@ -1,13 +1,10 @@
 package org.tasks.backup
 
-import android.app.Activity
-import android.app.ProgressDialog
 import android.app.backup.BackupManager
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import com.google.common.io.Files
-import com.todoroo.andlib.utility.DialogUtilities
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -59,20 +56,23 @@ class TasksJsonExporter @Inject constructor(
 ) {
     private var context: Context? = null
     private var exportCount = 0
-    private var progressDialog: ProgressDialog? = null
+    private var onProgress: (Int, Int) -> Unit = { _, _ -> }
     private var handler: Handler? = null
 
     private fun post(runnable: () -> Unit) = handler?.post(runnable)
 
     private fun setProgress(taskNumber: Int, total: Int) = post {
-        progressDialog?.max = total
-        progressDialog?.progress = taskNumber
+        onProgress(taskNumber, total)
     }
 
-    suspend fun exportTasks(context: Context?, exportType: ExportType, progressDialog: ProgressDialog?) {
+    suspend fun exportTasks(
+        context: Context?,
+        exportType: ExportType,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ) {
         this.context = context
         exportCount = 0
-        this.progressDialog = progressDialog
+        this.onProgress = onProgress
         if (exportType == ExportType.EXPORT_TYPE_MANUAL) {
             handler = Handler()
         }
@@ -104,13 +104,6 @@ class TasksJsonExporter @Inject constructor(
             }
         } catch (e: IOException) {
             Timber.e(e)
-        } finally {
-            post {
-                if (progressDialog != null && progressDialog!!.isShowing
-                        && context is Activity) {
-                    DialogUtilities.dismissDialog(context as Activity?, progressDialog)
-                }
-            }
         }
     }
 

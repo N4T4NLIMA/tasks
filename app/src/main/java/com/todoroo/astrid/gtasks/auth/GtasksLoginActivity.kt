@@ -5,35 +5,34 @@
  */
 package com.todoroo.astrid.gtasks.auth
 
-import android.app.ProgressDialog
+import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.todoroo.andlib.utility.DialogUtilities
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.auth.PlatformSignIn
-import org.tasks.dialogs.DialogBuilder
+import org.tasks.dialogs.showProgress
 import org.tasks.gtasks.accountErrorMessage
+import org.tasks.themes.Theme
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class GtasksLoginActivity : AppCompatActivity() {
-    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
     @Inject lateinit var googleSignIn: PlatformSignIn
 
-    private var progressDialog: ProgressDialog? = null
+    private var progressDialog: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
             try {
                 googleSignIn.signIn(loginHint = null) {
-                    progressDialog = dialogBuilder.newProgressDialog(R.string.gtasks_GLA_authenticating)
-                        .apply { show() }
+                    progressDialog = showProgress(theme, getString(R.string.gtasks_GLA_authenticating))
                 }
                 setResult(RESULT_OK)
             } catch (e: CancellationException) {
@@ -41,7 +40,7 @@ class GtasksLoginActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 setResult(RESULT_CANCELED, Intent().putExtra(EXTRA_ERROR, accountErrorMessage(e)))
             } finally {
-                progressDialog?.let { DialogUtilities.dismissDialog(this@GtasksLoginActivity, it) }
+                progressDialog?.dismiss()
                 finish()
             }
         }

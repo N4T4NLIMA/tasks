@@ -70,7 +70,7 @@ class BackupServiceTests : InjectingTestCase() {
     @Test
     fun testBackup() = runBlocking {
         assertEquals(0, temporaryDirectory.list()!!.size)
-        jsonExporter.exportTasks(InstrumentationRegistry.getTargetContext(), ExportType.EXPORT_TYPE_SERVICE, null)
+        jsonExporter.exportTasks(InstrumentationRegistry.getTargetContext(), ExportType.EXPORT_TYPE_SERVICE)
 
         // assert file created
         val files = temporaryDirectory.listFiles()
