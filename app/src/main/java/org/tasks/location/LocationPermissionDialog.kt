@@ -1,5 +1,8 @@
 package org.tasks.location
 
+import org.tasks.dialogs.composeDialog
+import org.tasks.dialogs.DialogCard
+import org.tasks.dialogs.DialogAction
 import android.app.Activity.RESULT_CANCELED
 import android.app.Activity.RESULT_OK
 import android.app.Dialog
@@ -29,9 +32,7 @@ import javax.inject.Inject
 import org.tasks.BuildConfig
 import org.tasks.PermissionUtil.verifyPermissions
 import org.tasks.R
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.dialogs.DialogSwitchRow
-import org.tasks.dialogs.DialogTheme
 import org.tasks.preferences.FragmentPermissionRequestor
 import org.tasks.preferences.PermissionChecker
 import org.tasks.preferences.PermissionRequestor.Companion.REQUEST_BACKGROUND_LOCATION
@@ -41,7 +42,6 @@ import timber.log.Timber
 @AndroidEntryPoint
 class LocationPermissionDialog : DialogFragment() {
 
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var permissionChecker: PermissionChecker
     @Inject lateinit var permissionRequestor: FragmentPermissionRequestor
 
@@ -51,16 +51,21 @@ class LocationPermissionDialog : DialogFragment() {
     private var hasBackground by mutableStateOf(false)
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        dialogBuilder.newDialog(R.string.missing_permissions)
-            .setContent { DialogTheme(theme) { Content() } }
-            .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.cancel() }
-            .setNeutralButton(R.string.TLA_menu_settings) { _, _ ->
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    addCategory(Intent.CATEGORY_DEFAULT)
-                    data = Uri.parse("package:${BuildConfig.APPLICATION_ID}")
-                })
+        composeDialog(theme) {
+            DialogCard(
+                title = stringResource(R.string.missing_permissions),
+                dismiss = DialogAction(stringResource(R.string.cancel)) { dialog?.cancel() },
+                neutral = DialogAction(stringResource(R.string.TLA_menu_settings)) {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        addCategory(Intent.CATEGORY_DEFAULT)
+                        data = Uri.parse("package:${BuildConfig.APPLICATION_ID}")
+                    })
+                    dismiss()
+                },
+            ) {
+                Content()
             }
-            .create()
+        }
 
     @Composable
     private fun Content() {
