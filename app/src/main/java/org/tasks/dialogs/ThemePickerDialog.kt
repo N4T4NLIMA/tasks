@@ -1,5 +1,6 @@
 package org.tasks.dialogs
 
+import androidx.compose.ui.res.stringResource
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -42,7 +43,6 @@ class ThemePickerDialog : DialogFragment() {
         }
     }
 
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var theme: Theme
 
     private var selected by mutableStateOf(-1)
@@ -54,28 +54,26 @@ class ThemePickerDialog : DialogFragment() {
             .getStringArray(if (widget) R.array.widget_themes else R.array.base_theme_names)
             .let { if (widget && preS()) it.dropLast(1).toTypedArray() else it }
 
-        return dialogBuilder
-            .newDialog()
-            .setTitle(R.string.theme)
-            .setContent {
-                DialogTheme(theme) {
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        themes.forEachIndexed { index, name ->
-                            RadioRow(
-                                selected = index == selected,
-                                onClick = {
-                                    selected = index
-                                    deliverResult()
-                                },
-                            ) {
-                                Text(text = name, style = MaterialTheme.typography.bodyLarge)
-                            }
+        return composeDialog(theme) {
+            DialogCard(
+                title = stringResource(R.string.theme),
+                confirm = DialogAction(stringResource(R.string.ok), ::deliverResult),
+            ) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    themes.forEachIndexed { index, name ->
+                        RadioRow(
+                            selected = index == selected,
+                            onClick = {
+                                selected = index
+                                deliverResult()
+                            },
+                        ) {
+                            Text(text = name, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
-            .setPositiveButton(R.string.ok) { _, _ -> deliverResult() }
-            .create()
+        }
     }
 
     override fun onCancel(dialog: DialogInterface) {
