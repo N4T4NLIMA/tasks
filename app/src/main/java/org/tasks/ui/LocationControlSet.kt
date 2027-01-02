@@ -1,5 +1,7 @@
 package org.tasks.ui
 
+import org.tasks.themes.Theme
+import org.tasks.dialogs.showOptions
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -22,7 +24,6 @@ import org.tasks.data.displayName
 import org.tasks.data.entity.Geofence
 import org.tasks.data.entity.Place
 import org.tasks.data.open
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.dialogs.GeofenceDialog
 import org.tasks.extensions.Context.openUri
 import org.tasks.location.LocationPermissionDialog.Companion.newLocationPermissionDialog
@@ -35,7 +36,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class LocationControlSet : TaskEditControlFragment() {
     @Inject lateinit var preferences: Preferences
-    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
     @Inject lateinit var permissionChecker: PermissionChecker
 
     private fun showGeofenceOptions() {
@@ -79,13 +80,11 @@ class LocationControlSet : TaskEditControlFragment() {
                                 null
                             )
                         })
-                        val items = options.map { requireContext().getString(it.first!!) }
-                        dialogBuilder
-                            .newDialog(location.displayName)
-                            .setItems(items) { _, which: Int ->
-                                options[which].second!!()
-                            }
-                            .show()
+                        requireContext().showOptions(
+                            theme = theme,
+                            title = location.displayName,
+                            options = options.map { requireContext().getString(it.first!!) to it.second!! },
+                        )
                     }
                     ?: chooseLocation()
             },

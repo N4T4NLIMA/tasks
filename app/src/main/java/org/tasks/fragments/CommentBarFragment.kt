@@ -1,7 +1,7 @@
 package org.tasks.fragments
 
+import org.tasks.dialogs.showOptions
 import android.app.Activity
-import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -50,7 +50,6 @@ import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.activities.CameraActivity
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.preferences.Device
 import org.tasks.preferences.Preferences
 import org.tasks.ui.TaskEditViewModel
@@ -59,7 +58,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class CommentBarFragment : Fragment() {
     @Inject lateinit var activity: Activity
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var device: Device
     @Inject lateinit var preferences: Preferences
 
@@ -220,13 +218,8 @@ class CommentBarFragment : Fragment() {
         if (runnables.size == 1) {
             runnables[0]()
         } else {
-            val listener = DialogInterface.OnClickListener { d: DialogInterface, which: Int ->
-                runnables[which]()
-                d.dismiss()
-            }
-
             // show a menu of available options
-            dialogBuilder.newDialog().setItems(options, listener).show().setOwnerActivity(activity)
+            requireContext().showOptions(theme = theme, options = options.zip(runnables))
         }
     }
 
