@@ -1,5 +1,7 @@
 package org.tasks.dialogs
 
+import org.tasks.R
+import android.content.Context
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -34,16 +36,70 @@ import org.tasks.themes.Theme
  * cancel it, so [DialogFragment.onCancel] works as usual.
  */
 fun DialogFragment.composeDialog(theme: Theme, content: @Composable () -> Unit): Dialog =
-    ComponentDialog(requireContext()).apply {
-        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        setContentView(
-            ComposeView(context).apply {
+    requireContext().composeDialog(theme) { content() }
+
+/** [content] receives the dialog, to dismiss it */
+fun Context.composeDialog(theme: Theme, content: @Composable (Dialog) -> Unit): Dialog =
+    ComponentDialog(this).also { dialog ->
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setContentView(
+            ComposeView(dialog.context).apply {
                 setContent {
-                    DialogTheme(theme, content)
+                    DialogTheme(theme) { content(dialog) }
                 }
             }
         )
     }
+
+/** Asks before doing something, with OK and Cancel */
+fun Context.showConfirmation(
+    theme: Theme,
+    title: String,
+    message: String? = null,
+    cancelable: Boolean = true,
+    onConfirm: () -> Unit = {},
+) {
+    composeDialog(theme) { dialog ->
+        DialogCard(
+            title = title,
+            confirm = DialogAction(getString(R.string.ok)) {
+                dialog.dismiss()
+                onConfirm()
+            },
+            dismiss = if (cancelable) {
+                DialogAction(getString(R.string.cancel)) { dialog.dismiss() }
+            } else {
+                null
+            },
+        ) {
+            message?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }.show()
+}
+
+/** A list of things to do, picking one closes the dialog */
+fun Context.showOptions(
+    theme: Theme,
+    title: String? = null,
+    options: List<Pair<String, () -> Unit>>,
+) {
+    composeDialog(theme) { dialog ->
+        DialogCard(title = title) {
+            options.forEach { (label, action) ->
+                DialogItem(label) {
+                    dialog.dismiss()
+                    action()
+                }
+            }
+        }
+    }.show()
+}
 
 class DialogAction(val text: String, val onClick: () -> Unit)
 

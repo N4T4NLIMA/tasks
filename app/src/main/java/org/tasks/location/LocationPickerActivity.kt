@@ -1,5 +1,6 @@
 package org.tasks.location
 
+import org.tasks.dialogs.showConfirmation
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -29,7 +30,6 @@ import org.tasks.data.PlaceUsage
 import org.tasks.data.dao.LocationDao
 import org.tasks.data.entity.Place
 import org.tasks.data.mapPosition
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.extensions.Context.toast
 import org.tasks.extensions.hideKeyboard
 import org.tasks.filters.PlaceFilter
@@ -49,7 +49,6 @@ class LocationPickerActivity : AppCompatActivity(), MapFragmentCallback {
     @Inject lateinit var locationDao: LocationDao
     @Inject lateinit var permissionChecker: PermissionChecker
     @Inject lateinit var permissionRequestor: ActivityPermissionRequestor
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var map: MapFragment
     @Inject lateinit var geocoder: Geocoder
     @Inject lateinit var colorProvider: ColorProvider
@@ -173,11 +172,12 @@ class LocationPickerActivity : AppCompatActivity(), MapFragmentCallback {
                 map.showMyLocation()
                 moveToCurrentLocation(true)
             } else {
-                dialogBuilder
-                        .newDialog(R.string.missing_permissions)
-                        .setMessage(R.string.location_permission_required_location)
-                        .setPositiveButton(R.string.ok, null)
-                        .show()
+                showConfirmation(
+                    theme = theme,
+                    title = getString(R.string.missing_permissions),
+                    message = getString(R.string.location_permission_required_location),
+                    cancelable = false,
+                )
             }
         } else {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults)

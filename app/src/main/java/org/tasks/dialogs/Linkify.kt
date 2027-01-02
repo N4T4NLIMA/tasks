@@ -1,5 +1,6 @@
 package org.tasks.dialogs
 
+import org.tasks.themes.Theme
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -30,7 +31,7 @@ import javax.inject.Inject
 
 class Linkify @Inject constructor(
     @ActivityContext private val context: Context,
-    private val dialogBuilder: DialogBuilder
+    private val theme: Theme
 ) {
     fun linkify(tv: TextView) {
         if (tv.length() == 0) {
@@ -111,21 +112,16 @@ class Linkify @Inject constructor(
             owner.lifecycleScope.launch {
                 val actionLabel = uri.actionLabel()
                 owner.withStarted {
-                    dialogBuilder
-                        .newDialog(title)
-                        .setItems(
-                            listOf(
-                                actionLabel,
-                                context.getString(R.string.TAd_actionEditTask),
-                            )
-                        ) { _, selected ->
-                            if (selected == 0) {
+                    context.showOptions(
+                        theme = theme,
+                        title = title,
+                        options = listOf(
+                            actionLabel to {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                            } else {
-                                rowClickHandler()
-                            }
-                        }
-                        .show()
+                            },
+                            context.getString(R.string.TAd_actionEditTask) to rowClickHandler,
+                        ),
+                    )
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.todoroo.astrid.activity
 
+import org.tasks.dialogs.showConfirmation
 import android.content.Intent
 import android.os.Parcelable
 import androidx.lifecycle.lifecycleScope
@@ -70,20 +71,19 @@ internal fun TaskListFragment.onToolbarAction(action: TaskListAction) {
                 if (tasks.isEmpty()) {
                     context?.toast(R.string.delete_multiple_tasks_confirmation, countString)
                 } else {
-                    dialogBuilder
-                        .newDialog(R.string.clear_completed_tasks_confirmation)
-                        .setMessage(R.string.delete_tasks_warning, countString)
-                        .setPositiveButton(R.string.ok) { _, _ ->
-                            lifecycleScope.launch {
-                                listViewModel.markDeleted(tasks)
-                                context?.toast(
-                                    R.string.delete_multiple_tasks_confirmation,
-                                    countString
-                                )
-                            }
+                    requireContext().showConfirmation(
+                        theme = theme,
+                        title = getString(R.string.clear_completed_tasks_confirmation),
+                        message = getString(R.string.delete_tasks_warning, countString),
+                    ) {
+                        lifecycleScope.launch {
+                            listViewModel.markDeleted(tasks)
+                            context?.toast(
+                                R.string.delete_multiple_tasks_confirmation,
+                                countString
+                            )
                         }
-                        .setNegativeButton(R.string.cancel, null)
-                        .show()
+                    }
                 }
             }
         }

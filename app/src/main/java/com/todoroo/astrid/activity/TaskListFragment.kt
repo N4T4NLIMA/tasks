@@ -81,7 +81,6 @@ import org.tasks.data.entity.Task
 import org.tasks.data.fetchTasks
 import org.tasks.data.open
 import org.tasks.dialogs.DateTimePicker.Companion.newDateTimePicker
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.dialogs.SortSettingsActivity
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.extensions.Context.openAppNotificationSettings
@@ -137,7 +136,6 @@ class TaskListFragment : Fragment(),
 
     @Inject lateinit var syncAdapters: SyncAdapters
     @Inject lateinit var preferences: Preferences
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var taskCreator: TaskCreator
     @Inject lateinit var timerPlugin: TimerPlugin
     @Inject lateinit var taskRows: TaskRows

@@ -1,5 +1,6 @@
 package com.todoroo.astrid.activity
 
+import org.tasks.dialogs.showConfirmation
 import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -113,21 +114,21 @@ internal fun TaskListFragment.onMultiSelectItem(action: SelectionAction) {
         }
         SelectionAction.DELETE -> {
             logMultiSelect("delete", selected.size)
-            dialogBuilder
-                    .newDialog(R.string.delete_selected_tasks)
-                    .setPositiveButton(
-                            R.string.ok) { _, _ -> deleteSelectedItems(selected) }
-                    .setNegativeButton(R.string.cancel, null)
-                    .show()
+            requireContext().showConfirmation(
+                theme = theme,
+                title = getString(R.string.delete_selected_tasks),
+            ) {
+                deleteSelectedItems(selected)
+            }
         }
         SelectionAction.COPY -> {
             logMultiSelect("copy", selected.size)
-            dialogBuilder
-                    .newDialog(R.string.copy_selected_tasks)
-                    .setPositiveButton(
-                            R.string.ok) { _, _ -> copySelectedItems(selected) }
-                    .setNegativeButton(R.string.cancel, null)
-                    .show()
+            requireContext().showConfirmation(
+                theme = theme,
+                title = getString(R.string.copy_selected_tasks),
+            ) {
+                copySelectedItems(selected)
+            }
         }
     }
 }
