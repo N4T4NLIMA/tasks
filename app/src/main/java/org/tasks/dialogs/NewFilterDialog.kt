@@ -1,5 +1,11 @@
 package org.tasks.dialogs
 
+import org.tasks.themes.Theme
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
 import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
@@ -21,7 +27,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class NewFilterDialog : DialogFragment() {
 
-    @Inject lateinit var dialogBuilder: DialogBuilder
+    @Inject lateinit var theme: Theme
     @Inject lateinit var provider: FilterCriteriaProvider
     @Inject lateinit var firebase: Firebase
 
@@ -51,12 +57,17 @@ class NewFilterDialog : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return dialogBuilder.newDialog()
-                .setItems(options.map { getString(it) }) { _, which ->
-                    newCustomFilter(options[which])
+        return composeDialog(theme) {
+            DialogCard(
+                dismiss = DialogAction(stringResource(R.string.cancel)) { dismiss() },
+            ) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    options.forEach { option ->
+                        DialogItem(stringResource(option)) { newCustomFilter(option) }
+                    }
                 }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            }
+        }
     }
 
     private fun newCustomFilter(title: Int) {

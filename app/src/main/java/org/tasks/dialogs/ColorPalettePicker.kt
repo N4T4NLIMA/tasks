@@ -1,5 +1,6 @@
 package org.tasks.dialogs
 
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +80,6 @@ class ColorPalettePicker : DialogFragment() {
         fun onColorPicked(index: Int)
     }
 
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var colorProvider: ColorProvider
     @Inject lateinit var theme: Theme
 
@@ -100,19 +100,26 @@ class ColorPalettePicker : DialogFragment() {
             Palette.WIDGET -> colorProvider.getWidgetColors()
         }
 
-        val builder =
-            dialogBuilder
-                .newDialog()
-                .setContent { DialogTheme(theme) { ColorGrid() } }
-        if (palette == Palette.COLORS || palette == Palette.WIDGET) {
-            builder.setNeutralButton(R.string.color_wheel) { _, _ ->
-                val selected = arguments?.getInt(EXTRA_SELECTED) ?: 0
-                newColorWheel(requestKey, selected)
-                    .show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
+        val hasColorWheel = palette == Palette.COLORS || palette == Palette.WIDGET
+        return composeDialog(theme) {
+            DialogCard(
+                dismiss = DialogAction(stringResource(R.string.cancel)) { dismiss() },
+                neutral = if (hasColorWheel) {
+                    DialogAction(stringResource(R.string.color_wheel), ::openColorWheel)
+                } else {
+                    null
+                },
+            ) {
+                ColorGrid()
             }
         }
-        builder.setNegativeButton(R.string.cancel, null)
-        return builder.create()
+    }
+
+    private fun openColorWheel() {
+        val selected = arguments?.getInt(EXTRA_SELECTED) ?: 0
+        newColorWheel(requestKey, selected)
+            .show(parentFragmentManager, FRAG_TAG_COLOR_PICKER)
+        dismiss()
     }
 
     @Composable

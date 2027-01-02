@@ -1,5 +1,7 @@
 package org.tasks.repeats
 
+import org.tasks.dialogs.composeDialog
+import org.tasks.dialogs.DialogCard
 import android.app.Activity.RESULT_OK
 import android.app.Dialog
 import android.os.Bundle
@@ -10,18 +12,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.compose.pickers.BasicRecurrence
 import org.tasks.compose.pickers.BasicRecurrenceOption
 import org.tasks.compose.pickers.isCustomRecurrence
-import org.tasks.dialogs.DialogBuilder
 import org.tasks.repeats.CustomRecurrenceActivity.Companion.newIntent
 import org.tasks.repeats.RecurrenceUtils.newRecur
 import org.tasks.repeats.Recur
-import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
 import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class BasicRecurrenceDialog : DialogFragment() {
-    @Inject lateinit var dialogBuilder: DialogBuilder
     @Inject lateinit var repeatRuleToString: RepeatRuleToString
     @Inject lateinit var theme: Theme
 
@@ -50,21 +49,15 @@ class BasicRecurrenceDialog : DialogFragment() {
         val customPicked = rrule?.isCustomRecurrence() == true
         val customLabel = if (customPicked) repeatRuleToString.toStringBlocking(rule) else null
         val selectedFrequency = if (!customPicked) rrule?.frequency else null
-        return dialogBuilder
-            .newDialog()
-            .setContent {
-                TasksTheme(
-                    theme = theme.themeBase.index,
-                    primary = theme.themeColor.primaryColor,
-                ) {
-                    BasicRecurrence(
-                        customLabel = customLabel,
-                        selectedFrequency = selectedFrequency,
-                        onSelected = { option -> onSelected(option, rule, args) },
-                    )
-                }
+        return composeDialog(theme) {
+            DialogCard {
+                BasicRecurrence(
+                    customLabel = customLabel,
+                    selectedFrequency = selectedFrequency,
+                    onSelected = { option -> onSelected(option, rule, args) },
+                )
             }
-            .show()
+        }
     }
 
     private fun onSelected(option: BasicRecurrenceOption, rule: String?, args: Bundle) {
