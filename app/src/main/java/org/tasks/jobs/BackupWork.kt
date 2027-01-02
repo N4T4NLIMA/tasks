@@ -47,7 +47,7 @@ class BackupWork @AssistedInject constructor(
         }
         try {
             tasksJsonExporter.exportTasks(
-                    context, TasksJsonExporter.ExportType.EXPORT_TYPE_SERVICE, null)
+                    context, TasksJsonExporter.ExportType.EXPORT_TYPE_SERVICE)
         } catch (e: Exception) {
             Timber.e(e)
         }

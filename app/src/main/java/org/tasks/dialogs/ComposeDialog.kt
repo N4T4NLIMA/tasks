@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -100,6 +101,25 @@ fun Context.showOptions(
         }
     }.show()
 }
+
+/** Shows that something is happening, cannot be canceled by the user */
+fun Context.showProgress(theme: Theme, message: String): Dialog =
+    composeDialog(theme) {
+        DialogCard {
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator()
+                Text(text = message, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }.apply {
+        setCancelable(false)
+        setCanceledOnTouchOutside(false)
+        show()
+    }
 
 class DialogAction(val text: String, val onClick: () -> Unit)
 

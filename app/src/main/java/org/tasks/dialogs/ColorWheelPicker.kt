@@ -2,16 +2,13 @@ package org.tasks.dialogs
 
 import android.app.Activity
 import android.app.Dialog
-import android.content.DialogInterface
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import com.flask.colorpicker.ColorPickerView
-import com.flask.colorpicker.builder.ColorPickerDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import org.tasks.R
-import org.tasks.resources.getString
+import org.tasks.compose.ColorWheelCard
+import org.tasks.themes.Theme
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ColorWheelPicker : DialogFragment() {
@@ -30,39 +27,29 @@ class ColorWheelPicker : DialogFragment() {
         }
     }
 
+    @Inject lateinit var theme: Theme
+
     interface ColorPickedCallback {
         fun onColorPicked(color: Int)
     }
 
-
-    var dialog: AlertDialog? = null
-    var selected = -1
-    var callback: ColorPickedCallback? = null
+    private var selected = 0
+    private var callback: ColorPickedCallback? = null
 
     private val requestKey: String
         get() = requireArguments().getString(EXTRA_REQUEST_KEY)!!
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         selected = savedInstanceState?.getInt(EXTRA_SELECTED) ?: requireArguments().getInt(EXTRA_SELECTED, 0)
-
-        val builder = ColorPickerDialogBuilder
-                .with(activity)
-                .wheelType(ColorPickerView.WHEEL_TYPE.CIRCLE)
-                .density(7)
-                .setOnColorChangedListener { which ->
-                    selected = which
-                }
-                .setOnColorSelectedListener { which ->
-                    selected = which
-                }
-                .lightnessSliderOnly()
-                .setPositiveButton(getString(R.string.ok)) { _, _, _ -> deliverSelection() }
-                .setNegativeButton(R.string.cancel, null)
-        if (selected != 0) {
-            builder.initialColor(selected)
+        val initial = selected
+        return composeDialog(theme) {
+            ColorWheelCard(
+                initialColor = initial,
+                onConfirm = { deliverSelection(it) },
+                onCancel = { dismiss() },
+                onColorChanged = { selected = it },
+            )
         }
-        dialog = builder.build()
-        return dialog as Dialog
     }
 
     override fun onAttach(activity: Activity) {
@@ -73,20 +60,16 @@ class ColorWheelPicker : DialogFragment() {
         }
     }
 
-    private fun deliverSelection() {
-        dialog?.dismiss()
+    private fun deliverSelection(color: Int) {
         if (callback != null) {
-            callback?.onColorPicked(selected)
+            callback?.onColorPicked(color)
         } else {
             parentFragmentManager.setFragmentResult(
                 requestKey,
-                bundleOf(EXTRA_SELECTED to selected)
+                bundleOf(EXTRA_SELECTED to color)
             )
         }
-    }
-
-    override fun onCancel(dialog: DialogInterface) {
-        // no result on cancel
+        dismiss()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

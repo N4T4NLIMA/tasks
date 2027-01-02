@@ -13,9 +13,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,13 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.flask.colorpicker.ColorPickerView
-import com.flask.colorpicker.builder.ColorPickerDialogBuilder
 import org.tasks.R
+import org.tasks.compose.ColorWheelDialog
 import org.tasks.compose.Constants
 import org.tasks.kmp.org.tasks.compose.settings.SettingRow
 import org.tasks.themes.ColorTone
@@ -70,44 +66,12 @@ fun SelectColorRow(
         )
     }
     if (showColorWheel) {
-        BackHandler {
-            showColorWheel = false
-            showColorPicker = true
-        }
-        val context = LocalContext.current
-        var selected by remember { mutableIntStateOf(0) }
-        LaunchedEffect(showColorWheel) {
-            if (!showColorWheel) return@LaunchedEffect
-            ColorPickerDialogBuilder
-                .with(context)
-                .wheelType(ColorPickerView.WHEEL_TYPE.CIRCLE)
-                .density(7)
-                .setOnColorChangedListener { which ->
-                    selected = which
-                }
-                .setOnColorSelectedListener { which ->
-                    selected = which
-                }
-                .lightnessSliderOnly()
-                .setPositiveButton(R.string.ok) { _, _, _ ->
-                    selectColor(selected)
-                }
-                .setNegativeButton(R.string.cancel) { _, _ ->
-                    showColorPicker = true
-                }
-                .apply {
-                    if (color != 0) {
-                        initialColor(color)
-                    }
-                }
-                .build()
-                .apply {
-                    setOnDismissListener {
-                        showColorWheel = false
-                    }
-                }
-                .show()
-        }
+        ColorWheelDialog(
+            initialColor = color,
+            onColorSelected = selectColor,
+            onCancel = { showColorPicker = true },
+            onDismiss = { showColorWheel = false },
+        )
     }
     SettingRow(
         modifier = Modifier.clickable(onClick = { showColorPicker = true }),
